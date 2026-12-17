@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2024 Auxio Project
- * JInputStream.cpp is part of Auxio.
+ * JInputStream.cpp is part of Auxio
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -27,7 +27,7 @@
 JInputStream::JInputStream(JNIEnv *env, jobject jInputStream) : env(env), jInputStream(
         jInputStream) {
     JClassRef jInputStreamClass = { env,
-            "org/oxycblt/musikr/metadata/NativeInputStream" };
+            "com/abdullah4xx/sawt/musikr/metadata/NativeInputStream" };
     if (!env->IsInstanceOf(jInputStream, *jInputStreamClass)) {
         throw std::runtime_error("Object is not NativeInputStream");
     }

@@ -1,191 +1,185 @@
-<p align="center"><img src="fastlane/metadata/android/en-US/images/icon.png" width="150"></p>
-<h1 align="center"><b>Auxio</b></h1>
-<h4 align="center">A simple, rational music player for Android.</h4>
-<p align="center">
-    <a href="https://github.com/oxygencobalt/Auxio/releases/tag/v4.1.5">
-        <img alt="Latest Version" src="https://img.shields.io/static/v1?label=tag&message=v4.1.5&color=64B5F6&style=flat">
-    </a>
-    <a href="https://github.com/oxygencobalt/Auxio/releases/">
-        <img alt="Releases" src="https://img.shields.io/github/downloads/OxygenCobalt/Auxio/total.svg?color=4B95DE&style=flat">
-    </a>
-    <a href="https://www.gnu.org/licenses/gpl-3.0">
-        <img src="https://img.shields.io/badge/license-GPL%20v3-2B6DBE.svg?style=flat">
-    </a>
-    <img alt="Minimum SDK Version" src="https://img.shields.io/badge/API-24%2B-1450A8?style=flat">
-</p>
-<h4 align="center"><a href="/CHANGELOG.md">Changelog</a> | <a href="https://github.com/OxygenCobalt/Auxio/wiki">Wiki</a> | <a href="https://github.com/OxygenCobalt/Auxio#Donate">Donate</a></h4>
-<p align="center">
-    <a href="https://f-droid.org/app/org.oxycblt.auxio"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" width="250"></a>
-    <a href="https://accrescent.app/app/org.oxycblt.auxio">
-        <img alt="Get it on Accrescent" src="https://accrescent.app/badges/get-it-on.png" width="250">
-    </a>
-</p>
-<p align="center">
-    <a href="https://hosted.weblate.org/engage/auxio/"><img height=64 src="https://hosted.weblate.org/widgets/auxio/-/strings/287x66-grey.png" alt="Translation status" /></a>
-</p>
-
-## About
-
-Auxio is a local music player with a fast, reliable UI/UX without the many useless features present in other music players. Built off of modern media playback libraries, Auxio has superior library support and listening quality compared to other apps that use outdated Android functionality. In short, **It plays music.**
-
-**The default branch is the development version of the repository. For a stable version, see the master branch.**
-
-## Screenshots
+<p align="center"><img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="120"></p>
+<h1 align="center"><b>Sawt</b></h1>
+<h4 align="center">A fast, offline music player for Android.</h4>
 
 <p align="center">
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/shot0.png" width=250>
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/shot1.png" width=250>
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/shot2.png" width=250>
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/shot3.png" width=250>
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/shot4.png" width=250>
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/shot5.png" width=250>
+    <a href="https://github.com/abdullah4xx/Sawt/blob/dev/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat"></a>
+    <img alt="Minimum SDK" src="https://img.shields.io/badge/API-24%2B-blue?style=flat">
+    <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-2.4-7F52FF?style=flat">
 </p>
-
-
-## Features
-
-- Playback based on [Media3 ExoPlayer](https://developer.android.com/guide/topics/media/exoplayer)
-- Snappy UI derived from the latest Material Design guidelines
-- Opinionated UX that prioritizes ease of use over edge cases
-- Customizable behavior
-- Support for disc numbers, multiple artists, release types,
-precise/original dates, sort tags, and more
-- Advanced artist system that unifies artists and album artists
-- SD Card-aware folder management
-- Reliable playlisting functionality
-- Playback state persistence
-- Android Auto support
-- Automatic gapless playback
-- Full ReplayGain support (On MP3, FLAC, OGG, OPUS, and MP4 files)
-- External equalizer support (ex. Wavelet)
-- Edge-to-edge
-- Embedded covers support
-- Search functionality
-- Headset autoplay
-- Stylish widgets that automatically adapt to their size
-- Completely private and offline
-- No rounded album covers (if you want them)
-
-## Permissions
-
-- Storage (`READ_MEDIA_AUDIO`, `READ_EXTERNAL_STORAGE`) to read and play your music files
-- Services (`FOREGROUND_SERVICE`, `WAKE_LOCK`) to keep the music playing in the background
-- Notifications (`POST_NOTIFICATION`) to indicate ongoing playback and music loading
-
-## Donate
-
-You can support Auxio's development through [my Github Sponsors page](https://github.com/sponsors/OxygenCobalt). Get the ability to prioritize features and have your profile added to the README, Release Changelogs, and even the app itself!
-
-<h3 align="center">Legendary supporters:</h3>
-<p align="center">
-    <a href="https://github.com/bkkellyh"><img src="https://avatars.githubusercontent.com/u/248118457?v=4" width=250 /></a> 
-    <a href="ttps://github.com/gruntstumper"><img src="https://avatars.githubusercontent.com/u/308816080?v=4" width=125 /></a> 
-</p>
-<h3 align="center">
-    <a href="https://github.com/bkkellyh">@bkkellyh</a> - <i>$500!</i>, <a href="https://github.com/gruntstumper">@gruntstumper</a> - $100
-</h3>
-
-<hr />
-
-<p align="center"><b>$8/month supporters:</b></p>
 
 <p align="center">
-    <a href="https://github.com/uku3lig"><img src="https://avatars.githubusercontent.com/u/61147779?v=4" width=50 /></a>
-</p>
-<p align="center">
-    And **1** Private Sponsor!
+    <a href="#english">English</a> | <a href="#العربية">العربية</a>
 </p>
 
-## Building
+---
 
-Auxio relies on a patched version of Media3 that enables some extra playback features, alongside taglib for metadata
-parsing. This adds some caveats to the build process:
-1. `cmake` and `ninja-build` must be installed before building the project.
-2. The project uses submodules, so when cloning initially, use `git clone --recurse-submodules` to properly
-download the external code.
-3. You are **unable** to build this project on windows, as the custom Media3 build runs shell scripts that
-will only work on unix-based systems.
+<a id="english"></a>
 
-### Set up Android Studio
+## English
 
-#### Install Android Studio.
+**Sawt** (صوت, "sound") is a local music player for Android. It reads the audio files already on your phone and plays them, with no account, no ads, no analytics and no network connection of any kind.
+
+It is built on the codebase of [Auxio](https://github.com/OxygenCobalt/Auxio) by Alexander Capehart (OxygenCobalt), which is where the playback engine, the music library and the design come from. Sawt keeps that work intact and carries it forward as its own app; the credit section below says exactly what that means.
+
+### What it does
+
+- **Library browsing** by album, artist, genre, playlist and folder, with sorting and filtering on every list.
+- **Search** across the whole library, with the filters you choose.
+- **Real queue management**: play next, add to queue, drag to reorder, and the queue survives the app being closed.
+- **Gapless playback** and accurate seeking, on top of a modern media stack rather than the old Android `MediaPlayer`.
+- **ReplayGain** support, so tracks from different albums do not jump in volume.
+- **Wide format support**: FLAC, ALAC, MP3, AAC, Vorbis, Opus, WAV and more, read through taglib and the ffmpeg decoder extension.
+- **Proper tag reading**: multi-value artists, album artists, artwork, disc and track numbers, and compilations.
+- **Themes**: light, dark and black, with a dynamic accent colour picked from your own artwork.
+- **Home screen widgets** in several sizes, an Android Auto entry, and media controls on the lock screen and notification shade.
+- **Tasker** integration, so playback can be started and stopped from automation.
+- **Plays offline, always.** There is no network permission in the app.
+
+### Screenshots
+
+Screenshots are not in the repository yet. The build could not be run in the environment this README was written in, so rather than reuse the upstream project's screenshots, this section stays empty until they are taken from Sawt itself.
+
+### Requirements
+
+- JDK 21
+- Android SDK with platform 37 and build-tools for it
+- Android NDK `28.2.13676358`
+- `ninja` on the `PATH` (the taglib build script uses it)
+- Git submodules initialised
+
+### Build
 
 ```bash
-pkg -S android-studio
+git clone https://github.com/abdullah4xx/Sawt.git
+cd Sawt
+git submodule update --init --recursive
+
+./gradlew app:assembleDebug
 ```
 
-#### Configuring Android Studio:
-
-- Be sure to have NDK tools, version 28.2.13676358. You can search it on Languages & Frameworks > Android SDK.
-- Install Java-21 with your system package manager
-
-    ```bash
-    sudo pkg -S jdk21-openjdk
-    ```
-    Additionally: Set java version to jdk21-openjdk
-
-- Run ./gradlew assembleDebug
-
-#### Connecting to your Android Device
-
-You can connect your Mobile Phone through USB to run the app. 
-
-1. **Enable Developer Options on your phone**
-   - Go to **Settings > About phone**  
-   - Tap **Build number** 7 times until you see *"You are now a developer!"*
-
-2. **Enable USB debugging**
-   - Go to **Settings > Developer options**  
-   - Turn on **USB debugging**
-
-3. **Connect your phone to the computer**
-   - Use a USB cable  
-   - On your phone, accept the *Allow USB debugging?* prompt
-
-4. **Verify that your device is detected**
-   ```bash
-   cd ~/Android/Sdk/platform-tools
-   ./adb devices
-   ```
-
-Android Studio also offers virtual devices that come with this pre-configured.
-
-#### Install the app on the Android Phone
-To install the app on your physical device or emulator, run this command:
+The debug APK lands in `app/build/outputs/apk/debug/app-debug.apk`. The release build is minified with R8:
 
 ```bash
-./gradlew installDebug
+./gradlew app:assembleRelease
 ```
 
-Auxio should now appear in the list of Apps
-
-#### Load music to Auxio (Optional)
-
-You can move files from your pc to your device / emulator to test the music using this command:
+Code formatting is enforced with spotless (ktfmt for Kotlin, the Eclipse CDT profile for C++), and the licence header in `NOTICE` is applied to every source file:
 
 ```bash
-cd ~/Android/Sdk/platform-tools
-./adb push ~Music/ /sdcard/Music
+./gradlew spotlessApply    # format
+./gradlew spotlessCheck    # what CI runs
 ```
 
-## Contributing
+### Installing
 
-Auxio accepts most contributions as long as they follow the [Contribution Guidelines](/.github/CONTRIBUTING.md).
+```bash
+adb install app/build/outputs/apk/debug/app-debug.apk
+```
 
-However, feature additions and major UI changes are less likely to be accepted. See
-[Why Are These Features Missing?](https://github.com/OxygenCobalt/Auxio/wiki/Why-Are-These-Features-Missing%3F)
-for more information.
+The debug build uses the application id `com.abdullah4xx.sawt.debug`, so it installs next to a release build instead of replacing it.
 
+### Project layout
 
+| Path | What it is |
+| --- | --- |
+| `app/` | The Android application: UI, playback service, settings, widgets, Tasker plugin |
+| `musikr/` | The music library: file scanning, tag parsing, the Room database, and the taglib JNI bindings |
+| `media/` | Git submodule: a patched AndroidX Media3 used for playback |
+| `musikr/src/main/cpp/taglib/` | Git submodule: taglib, built with the NDK |
 
-## License
+### Licence
 
-[![GNU GPLv3 Image](https://www.gnu.org/graphics/gplv3-127x51.png)](http://www.gnu.org/licenses/gpl-3.0.en.html)
+Sawt is free software, licensed under the **GNU General Public License v3.0**. You can use it, study it, share it and modify it under the terms of that licence. The full text is in [LICENSE](LICENSE), and the GPL requires that any distributed modified version stays under the same licence.
 
-Auxio is Free Software: You can use, study share and improve it at your
-will. Specifically you can redistribute and/or modify it under the terms of the
-[GNU General Public License](https://www.gnu.org/licenses/gpl.html) as
-published by the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
+### Credit
 
-More information can be found [here](https://github.com/OxygenCobalt/Auxio/wiki/Licenses).
+Sawt is built on **Auxio**, Copyright (c) the Auxio Project, by Alexander Capehart ([OxygenCobalt](https://github.com/OxygenCobalt)), released under the GPL-3.0. The upstream copyright notice is kept in every source file, and the original project remains at [github.com/OxygenCobalt/Auxio](https://github.com/OxygenCobalt/Auxio). What changed here is the product identity: the name, the application id and the package, not the licence and not the authorship of the code Sawt is built from.
+
+Sawt also uses [AndroidX Media3](https://github.com/androidx/media), [taglib](https://taglib.org/), [FFmpeg](https://ffmpeg.org/), [Kotlin](https://kotlinlang.org/), [Hilt](https://dagger.dev/hilt/), [Coil](https://coil-kt.github.io/coil/) and [Material Components for Android](https://github.com/material-components/material-components-android), each under its own licence.
+
+---
+
+<a id="العربية"></a>
+
+## العربية
+
+**صوت** مشغّل موسيقى محلي لأندرويد. يقرأ ملفات الصوت الموجودة على هاتفك ويشغّلها، من غير حساب ولا إعلانات ولا تتبّع ولا أي اتصال بالشبكة.
+
+بُني التطبيق على شيفرة [Auxio](https://github.com/OxygenCobalt/Auxio) للمطوّر Alexander Capehart (OxygenCobalt)، ومنه جاء محرّك التشغيل ومكتبة الموسيقى والتصميم. يحافظ صوت على هذا العمل كما هو ويكمل به كتطبيق مستقل، وقسم الحقوق في آخر هذا الملف يوضّح معنى ذلك بدقة.
+
+### ما يفعله التطبيق
+
+- **تصفّح المكتبة** حسب الألبوم والفنان والتصنيف وقائمة التشغيل والمجلد، مع ترتيب وفلترة في كل قائمة.
+- **بحث** في المكتبة كلها، مع الفلاتر التي تختارها.
+- **إدارة حقيقية لقائمة الانتظار**: تشغيل تالٍ، وإضافة إلى القائمة، وإعادة الترتيب بالسحب، والقائمة تبقى محفوظة بعد إغلاق التطبيق.
+- **تشغيل متصل بلا فراغات** وتنقّل دقيق، على بنية وسائط حديثة لا على `MediaPlayer` القديم في أندرويد.
+- **دعم ReplayGain** حتى لا تتفاوت الأصوات بين مقطوعات من ألبومات مختلفة.
+- **دعم واسع للصيغ**: FLAC وALAC وMP3 وAAC وVorbis وOpus وWAV وغيرها، تُقرأ عبر taglib وملحق فكّ الترميز ffmpeg.
+- **قراءة صحيحة للوسوم**: تعدّد الفنانين، وفنان الألبوم، وصور الغلاف، وأرقام الأقراص والمقطوعات، والألبومات المشتركة.
+- **سمات**: فاتحة وداكنة وسوداء، مع لون تمييز يُستخرج من غلاف ما تشغّله.
+- **ودجات** للشاشة الرئيسية بعدة أحجام، ودخول من Android Auto، وأدوات تحكّم في شاشة القفل وشريط الإشعارات.
+- **تكامل مع Tasker**، فيمكن تشغيل التشغيل وإيقافه من الأتمتة.
+- **يعمل بلا إنترنت دائمًا.** التطبيق لا يطلب صلاحية الشبكة أصلًا.
+
+### لقطات الشاشة
+
+لا توجد لقطات في المستودع بعد. لم يكن بالإمكان تشغيل البناء في البيئة التي كُتب فيها هذا الملف، وبدلًا من إعادة استخدام لقطات المشروع الأصلي، يبقى هذا القسم فارغًا حتى تُلتقط من صوت نفسه.
+
+### المتطلّبات
+
+- JDK 21
+- حزمة تطوير أندرويد مع المنصّة 37 وأدوات البناء الخاصة بها
+- Android NDK بإصدار `28.2.13676358`
+- أداة `ninja` في `PATH` (يستخدمها سكربت بناء taglib)
+- تهيئة الـsubmodules
+
+### البناء
+
+```bash
+git clone https://github.com/abdullah4xx/Sawt.git
+cd Sawt
+git submodule update --init --recursive
+
+./gradlew app:assembleDebug
+```
+
+يخرج ملف APK للتطوير في `app/build/outputs/apk/debug/app-debug.apk`. ونسخة الإصدار تُبنى مع تصغير R8:
+
+```bash
+./gradlew app:assembleRelease
+```
+
+تنسيق الشيفرة مفروض بأداة spotless (ktfmt لـKotlin وملف Eclipse CDT لـC++)، ورأس الرخصة الموجود في `NOTICE` يُطبَّق على كل ملف مصدري:
+
+```bash
+./gradlew spotlessApply    # للتنسيق
+./gradlew spotlessCheck    # ما يشغّله التكامل المستمر
+```
+
+### التثبيت
+
+```bash
+adb install app/build/outputs/apk/debug/app-debug.apk
+```
+
+نسخة التطوير تستخدم المعرّف `com.abdullah4xx.sawt.debug`، فتُثبَّت بجانب نسخة الإصدار بدل أن تحلّ محلّها.
+
+### بنية المشروع
+
+| المسار | ما هو |
+| --- | --- |
+| `app/` | تطبيق أندرويد: الواجهة، وخدمة التشغيل، والإعدادات، والودجات، وملحق Tasker |
+| `musikr/` | مكتبة الموسيقى: فحص الملفات، وقراءة الوسوم، وقاعدة بيانات Room، وروابط JNI مع taglib |
+| `media/` | Submodule: نسخة معدّلة من AndroidX Media3 تُستخدم في التشغيل |
+| `musikr/src/main/cpp/taglib/` | Submodule: مكتبة taglib، تُبنى بالـNDK |
+
+### الرخصة
+
+صوت برنامج حر، مرخّص بموجب **رخصة جنو العمومية العامة الإصدار الثالث (GPL-3.0)**. يمكنك استخدامه ودراسته ومشاركته وتعديله وفق شروط تلك الرخصة. النص الكامل في [LICENSE](LICENSE)، والرخصة تُلزم بأن تبقى أي نسخة معدّلة تُوزّع تحت الرخصة نفسها.
+
+### الحقوق والإسناد
+
+بُني صوت على **Auxio**، حقوق نشره محفوظة لمشروع Auxio وللمطوّر Alexander Capehart ([OxygenCobalt](https://github.com/OxygenCobalt))، الصادر تحت رخصة GPL-3.0. إشعار حقوق النشر الأصلي محفوظ في كل ملف مصدري، والمشروع الأصلي باقٍ على [github.com/OxygenCobalt/Auxio](https://github.com/OxygenCobalt/Auxio). ما تغيّر هنا هو هوية المنتج: الاسم ومعرّف التطبيق والحزمة، لا الرخصة ولا نسبة الشيفرة التي بُني عليها صوت.
+
+يستخدم صوت كذلك [AndroidX Media3](https://github.com/androidx/media) و[taglib](https://taglib.org/) و[FFmpeg](https://ffmpeg.org/) و[Kotlin](https://kotlinlang.org/) و[Hilt](https://dagger.dev/hilt/) و[Coil](https://coil-kt.github.io/coil/) و[Material Components for Android](https://github.com/material-components/material-components-android)، وكلٌّ منها تحت رخصته الخاصة.

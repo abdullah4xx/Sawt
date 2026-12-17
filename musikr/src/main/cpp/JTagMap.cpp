@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2024 Auxio Project
- * JTagMap.cpp is part of Auxio.
+ * JTagMap.cpp is part of Auxio
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,7 +22,7 @@
 
 JTagMap::JTagMap(JNIEnv *env) : env(env) {
     auto jTagMapClass = std::make_unique < JClassRef
-            > (env, "org/oxycblt/musikr/metadata/NativeTagMap");
+            > (env, "com/abdullah4xx/sawt/musikr/metadata/NativeTagMap");
     auto jTagMapInitMethod = jTagMapClass->method("<init>", "()V");
     jTagMap = std::move(
             std::make_unique < JObjectRef

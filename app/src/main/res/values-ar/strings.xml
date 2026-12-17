@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="info_app_desc">مشغّل صوتيات بسيطٌ وعمليٌّ لنظام أندرويد.</string>
+    <string name="info_app_desc">مشغّل صوتيات سريع يعمل بدون إنترنت لنظام أندرويد.</string>
     <string name="lbl_observing">يُراقب مكتبة الصوتيات</string>
     <string name="lbl_retry">إعادة المحاولة</string>
     <string name="lbl_albums">الألبومات</string>
@@ -71,7 +71,7 @@
     <string name="lbl_about">حول</string>
     <string name="lbl_version">الإصدار</string>
     <string name="lbl_code">شفرة المصدر</string>
-    <string name="lbl_wiki">الموسوعة</string>
+    <string name="lbl_wiki">مبني على Auxio</string>
     <string name="lbl_licenses">التراخيص</string>
     <string name="lbl_library_counts">إحصائيات المكتبة</string>
     <string name="set_replay_gain_mode_off">إيقاف التشغيل</string>
@@ -125,7 +125,7 @@
     <string name="desc_no_cover">غلاف الألبوم</string>
     <string name="err_export_failed">غير قادر على تصدير قائمة التشغيل إلى هذا الملف</string>
     <string name="desc_music_location_delete">إزالة المجلد</string>
-    <string name="desc_auxio_icon">رمز مساعد</string>
+    <string name="desc_sawt_icon">أيقونة Sawt</string>
     <string name="fmt_list">%1$s، %2$s</string>
     <string name="clr_dynamic">متحرك</string>
     <string name="lbl_mixtapes">البومات ما قبل الإطلاق</string>
@@ -141,7 +141,7 @@
     <string name="set_keep_shuffle">تذكر خاصية الخلط</string>
     <string name="lng_playlist_exported">تم تصدير قائمة التشغيل</string>
     <string name="lng_playlist_deleted">تم حذف قائمة التشغيل</string>
-    <string name="lng_supporters_promo">تبرع إلى المشروع لإضافة اسمك هنا!</string>
+    <string name="lng_supporters_promo">داعمو مشروع Auxio الأصلي.</string>
     <string name="set_lib_tabs">علامات تبويب المكتبة</string>
     <string name="set_lib_tabs_desc">تغيير مرئية وترتيب علامات تبويب المكتبة</string>
     <string name="set_bar_action">إجراء شريط التشغيل المخصص</string>
@@ -301,8 +301,8 @@
     <string name="lng_empty_genres">سوف تظهر أنواعك هنا.</string>
     <string name="lbl_replaygain_album">تعديل الألبوم ReplayGain</string>
     <string name="lbl_replaygain_track">تعديل مسار ReplayGain</string>
-    <string name="lbl_author_name">ألكساندر كيبهارت</string>
-    <string name="lbl_donate">تبرّع</string>
+    <string name="lbl_author_name">عبدالله محمد</string>
+    <string name="lbl_donate">ادعم Auxio</string>
     <string name="lbl_author">المؤلف</string>
     <string name="lbl_import_playlist">استورد قائمة التشغيل</string>
     <string name="lbl_path">المسار</string>
@@ -310,7 +310,7 @@
     <string name="lbl_error_info">معلومات الخطأ</string>
     <string name="lbl_copied">نُسخت</string>
     <string name="lbl_report">إبلاغ</string>
-    <string name="lng_tasker_start">يبدأ Auxio باستخدام الحالة المحفوظة مسبقًا. إذا لم تتوفر حالة محفوظة، فسيتم خلط جميع الأغاني. سيبدأ التشغيل على الفور. \n\nتحذير: احرص على التحكم في هذه الخدمة، إذا قمت بإغلاقها ثم حاول استخدامها مرة أخرى، فمن المحتمل أن ينهار التطبيق.</string>
+    <string name="lng_tasker_start">يبدأ Sawt باستخدام الحالة المحفوظة مسبقًا. إذا لم تتوفر حالة محفوظة، فسيتم خلط جميع الأغاني. سيبدأ التشغيل على الفور. \n\nتحذير: احرص على التحكم في هذه الخدمة، إذا قمت بإغلاقها ثم حاول استخدامها مرة أخرى، فمن المحتمل أن ينهار التطبيق.</string>
     <string name="lbl_windows_paths">استخدم مسارات متوافقة مع Windows</string>
     <string name="set_cover_mode_save_space">وفر المساحة</string>
     <plurals name="fmt_album_count">

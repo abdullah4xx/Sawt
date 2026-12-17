@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2024 Auxio Project
- * taglib_jni.cpp is part of Auxio.
+ * taglib_jni.cpp is part of Auxio
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -237,9 +237,9 @@ bool dispatchAndParse(const std::string &name, TagLib::File *file,
 
 static jobject metadataResultSuccess(JNIEnv *env, jobject metadata) {
     JClassRef jSuccessClass { env,
-            "org/oxycblt/musikr/metadata/MetadataResult$Success" };
+            "com/abdullah4xx/sawt/musikr/metadata/MetadataResult$Success" };
     jmethodID jInitMethod = jSuccessClass.method("<init>",
-            "(Lorg/oxycblt/musikr/metadata/Metadata;)V");
+            "(Lcom/abdullah4xx/sawt/musikr/metadata/Metadata;)V");
     return env->NewObject(*jSuccessClass, jInitMethod, metadata);
 }
 
@@ -253,21 +253,21 @@ static jobject metadataResultObject(JNIEnv *env, const char *classpath) {
 
 static jobject metadataResultNoMetadata(JNIEnv *env) {
     return metadataResultObject(env,
-            "org/oxycblt/musikr/metadata/MetadataResult$NoMetadata");
+            "com/abdullah4xx/sawt/musikr/metadata/MetadataResult$NoMetadata");
 }
 
 static jobject metadataResultNotAudio(JNIEnv *env) {
     return metadataResultObject(env,
-            "org/oxycblt/musikr/metadata/MetadataResult$NotAudio");
+            "com/abdullah4xx/sawt/musikr/metadata/MetadataResult$NotAudio");
 }
 
 static jobject metadataResultProviderFailed(JNIEnv *env) {
     return metadataResultObject(env,
-            "org/oxycblt/musikr/metadata/MetadataResult$ProviderFailed");
+            "com/abdullah4xx/sawt/musikr/metadata/MetadataResult$ProviderFailed");
 }
 
 extern "C" JNIEXPORT jobject JNICALL
-Java_org_oxycblt_musikr_metadata_TagLibJNI_openNative(JNIEnv *env,
+Java_com_abdullah4xx_sawt_musikr_metadata_TagLibJNI_openNative(JNIEnv *env,
         jobject /* this */,
         jobject inputStream) {
     std::string name = "unknown file";
