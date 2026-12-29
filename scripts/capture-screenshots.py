@@ -125,12 +125,12 @@ def main():
                 labels.append(text)
         print("on screen:", " | ".join(labels[:25]))
 
-    # Onboarding: "Skip" ends it; "Next" walks through it.
-    for _ in range(6):
-        if tap("Skip", scrolls=0, settle=1.6):
-            continue
-        if not tap("Next", scrolls=0, settle=1.6):
+    # Onboarding: walk the pages with "Next"; the last page finishes it.
+    for _ in range(7):
+        if not tap("Next", scrolls=0, settle=1.8):
             break
+    tap("Done", scrolls=0, settle=1.5)
+    tap("Get started", scrolls=0, settle=1.5)
 
     root = tree()
     if root is not None:
