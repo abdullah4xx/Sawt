@@ -10,7 +10,9 @@ import kotlinx.coroutines.withContext
 
 class MediaStoreRepository(private val context: Context) {
     private companion object {
-        @Volatile var cachedGenreGeneration: Long = Long.MIN_VALUE
+        const val GENRE_CACHE_TTL_MS = 5L * 60L * 1000L
+
+        @Volatile var cachedGenresAt: Long = 0L
         @Volatile var cachedGenres: Map<Long, String> = emptyMap()
     }
 
@@ -180,15 +182,10 @@ class MediaStoreRepository(private val context: Context) {
     }
 
     private fun loadGenres(): Map<Long, String> {
-        // Enumerating genres costs one MediaStore query per genre, so the result is reused until
-        // MediaStore reports a different generation.
-        val generation =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                runCatching { MediaStore.getGeneration(context) }.getOrDefault(0L)
-            } else {
-                0L
-            }
-        if (generation != 0L && generation == cachedGenreGeneration) return cachedGenres
+        // Enumerating genres costs one MediaStore query per genre, so a scan that runs soon after
+        // the previous one reuses the result instead of walking every genre again.
+        val now = System.currentTimeMillis()
+        if (cachedGenres.isNotEmpty() && now - cachedGenresAt < GENRE_CACHE_TTL_MS) return cachedGenres
         val map = mutableMapOf<Long, String>()
         runCatching {
             val genresUri = MediaStore.Audio.Genres.EXTERNAL_CONTENT_URI
@@ -225,10 +222,8 @@ class MediaStoreRepository(private val context: Context) {
                 }
             }
         }
-        if (generation != 0L) {
-            cachedGenreGeneration = generation
-            cachedGenres = map
-        }
+        cachedGenresAt = now
+        cachedGenres = map
         return map
     }
 
