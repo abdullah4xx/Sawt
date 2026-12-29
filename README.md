@@ -27,8 +27,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/now-playing.png" width="30%" alt="Now playing" />
-  <img src="docs/img/settings.png" width="30%" alt="Settings (Liquid Glass)" />
+  <img src="docs/img/shot-1.png" width="23%" alt="Library" />
+  <img src="docs/img/shot-2.png" width="23%" alt="Now playing" />
+  <img src="docs/img/shot-3.png" width="23%" alt="Queue" />
+  <img src="docs/img/shot-4.png" width="23%" alt="Settings" />
 </p>
 
 ## What it is
