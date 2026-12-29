@@ -25,6 +25,11 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
       - name: Download the APK
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -47,6 +52,12 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: |
+            adb wait-for-device
+            tries=0
+            until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] || [ "$tries" -ge 30 ]; do
+              tries=$((tries + 1))
+              sleep 5
+            done
             adb install -r app.apk
             adb shell pm grant com.abdullah4xx.sawt android.permission.READ_MEDIA_AUDIO
             adb shell pm grant com.abdullah4xx.sawt android.permission.POST_NOTIFICATIONS
