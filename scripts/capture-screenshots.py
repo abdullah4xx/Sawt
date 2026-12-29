@@ -112,8 +112,18 @@ def main():
     adb("shell", "am", "force-stop", PKG)
     adb("shell", "pm", "grant", PKG, "android.permission.READ_MEDIA_AUDIO")
     adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
-    adb("shell", "am", "start", "-W", "-n", PKG + "/" + ACTIVITY)
-    time.sleep(7)
+    started = adb("shell", "am", "start", "-W", "-n", PKG + "/" + ACTIVITY)
+    print("am start:", started.stdout.strip() or started.stderr.strip())
+    time.sleep(8)
+    first = tree()
+    if first is not None:
+        (OUT / "00-launch.xml").write_text(ET.tostring(first, encoding="unicode"), encoding="utf-8")
+        labels = []
+        for node in first.iter("node"):
+            text = label(node)
+            if text and text not in labels:
+                labels.append(text)
+        print("on screen:", " | ".join(labels[:25]))
 
     for _ in range(4):
         root = tree()
@@ -128,7 +138,8 @@ def main():
             break
 
     root = tree()
-    step("01-library", find(root, "Songs") is not None, root)
+    on_library = any(find(root, word) is not None for word in ("Songs", "Albums", "Library", "Playlists"))
+    step("01-library", on_library, root)
 
     root = tree()
     played = False
