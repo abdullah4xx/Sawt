@@ -25,15 +25,15 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Resolve the APK
+      - name: Download the APK
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           URL="${{ inputs.apk_url }}"
           if [ -z "$URL" ]; then
-            URL=$(gh release view --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.name | endswith(".apk")) | .url' | head -1)
-            echo "using asset $URL"
-            gh api "$URL" -H "Accept: application/octet-stream" > app.apk
+            ASSET=$(gh release view --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.name | endswith(".apk")) | .url' | head -1)
+            echo "release asset: $ASSET"
+            gh api "$ASSET" -H "Accept: application/octet-stream" > app.apk
           else
             curl -sSL "$URL" -o app.apk
           fi
@@ -47,26 +47,25 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: |
-            set -e
             adb install -r app.apk
+            adb shell pm grant com.abdullah4xx.sawt android.permission.READ_MEDIA_AUDIO
+            adb shell pm grant com.abdullah4xx.sawt android.permission.POST_NOTIFICATIONS
 
-            # A small library, so the screens show real rows instead of an empty state.
             mkdir -p music
-            i=0
-            for track in "Amber Light|Nour Ensemble|First Light" "Slow Tide|Mira Salim|Harbour" "Night Walk|Kareem Fouad|After Hours"; do
-              i=$((i + 1))
-              title=${track%%|*}
-              rest=${track#*|}
-              artist=${rest%%|*}
-              album=${rest#*|}
-              ffmpeg -loglevel error -y -f lavfi -i "color=c=0x1b2a4a:s=600x600" -frames:v 1 "cover$i.png"
-              ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=$((220 + i * 60)):duration=42" -i "cover$i.png" -map 0:a -map 1:v -c:a libmp3lame -b:a 192k -c:v mjpeg -id3v2_version 3 -metadata title="$title" -metadata artist="$artist" -metadata album="$album" -metadata genre="Ambient" -metadata track="$i" "music/$i-$title.mp3"
-            done
+            ffmpeg -loglevel error -y -f lavfi -i "color=c=0x1b2a4a:s=600x600" -frames:v 1 cover1.png
+            ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=260:duration=40" -i cover1.png -map 0:a -map 1:v -c:a libmp3lame -b:a 192k -c:v mjpeg -id3v2_version 3 -metadata title="Amber Light" -metadata artist="Nour Ensemble" -metadata album="First Light" -metadata genre="Ambient" -metadata track="1" "music/1-amber-light.mp3"
+
+            ffmpeg -loglevel error -y -f lavfi -i "color=c=0x24323f:s=600x600" -frames:v 1 cover2.png
+            ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=320:duration=38" -i cover2.png -map 0:a -map 1:v -c:a libmp3lame -b:a 192k -c:v mjpeg -id3v2_version 3 -metadata title="Slow Tide" -metadata artist="Mira Salim" -metadata album="Harbour" -metadata genre="Ambient" -metadata track="2" "music/2-slow-tide.mp3"
+
+            ffmpeg -loglevel error -y -f lavfi -i "color=c=0x2d2440:s=600x600" -frames:v 1 cover3.png
+            ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=380:duration=44" -i cover3.png -map 0:a -map 1:v -c:a libmp3lame -b:a 192k -c:v mjpeg -id3v2_version 3 -metadata title="Night Walk" -metadata artist="Kareem Fouad" -metadata album="After Hours" -metadata genre="Ambient" -metadata track="3" "music/3-night-walk.mp3"
+
             adb push music /sdcard/Music
-            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music || true
-            adb shell content call --uri content://media --method scan_volume --arg external_primary || true
-            sleep 8
-            adb shell content query --uri content://media/external/audio/media --projection _id:title | head -5
+            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music
+            adb shell content call --uri content://media --method scan_volume --arg external_primary
+            sleep 10
+            adb shell content query --uri content://media/external/audio/media --projection _id:title
 
             python3 scripts/capture-screenshots.py screenshots
 
@@ -74,5 +73,5 @@ jobs:
         if: always()
         with:
           name: screenshots
-          path: screenshots/*.png
+          path: screenshots/
           if-no-files-found: warn
