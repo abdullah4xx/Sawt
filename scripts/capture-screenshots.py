@@ -57,6 +57,17 @@ def centre(node):
     return (x1 + x2) // 2, (y1 + y2) // 2
 
 
+def clickable_centre(root, node):
+    """Tap the nearest clickable ancestor: Compose keeps the label on a child."""
+    parent = {child: par for par in root.iter() for child in par}
+    current = node
+    while current is not None:
+        if current.get("clickable") == "true" and centre(current):
+            return centre(current)
+        current = parent.get(current)
+    return centre(node)
+
+
 def find(root, wanted, exact=False):
     if root is None:
         return None
@@ -73,9 +84,10 @@ def find(root, wanted, exact=False):
 
 def tap(wanted, exact=False, scrolls=2, settle=1.4):
     for attempt in range(scrolls + 1):
-        node = find(tree(), wanted, exact)
+        root = tree()
+        node = find(root, wanted, exact)
         if node:
-            x, y = centre(node)
+            x, y = clickable_centre(root, node)
             adb("shell", "input", "tap", str(x), str(y))
             time.sleep(settle)
             return True
