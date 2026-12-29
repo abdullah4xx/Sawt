@@ -208,10 +208,32 @@ def wait_for_songs(timeout=60):
     return root
 
 
-def open_dock():
-    for description in ("Open menu", "open menu", "Menu"):
-        if tap(description, scrolls=0):
-            return True
+def on_settings_screen(root):
+    if root is None:
+        return False
+    return (find(root, "Customize") is not None or find(root, "About") is not None) and find(root, "Close menu") is None
+
+
+def open_settings():
+    """FAB -> fan-out -> gear -> quick actions -> All settings.
+
+    Each step is a single tap and the whole walk is retried: tapping the gear
+    only springs out its quick actions, and repeated taps in a retry loop just
+    toggle the menu open and shut.
+    """
+    for _ in range(3):
+        root = tree()
+        if find(root, "Close menu") is not None:
+            tap("Close menu", scrolls=0, settle=1.2, tries=1)
+        if not tap("Open menu", scrolls=0, settle=1.8, tries=1):
+            continue
+        if tap("Settings", exact=True, scrolls=0, settle=2.2, tries=1):
+            if on_settings_screen(tree()):
+                return True
+        if tap("All settings", scrolls=0, settle=2.2, tries=1):
+            if on_settings_screen(tree()):
+                return True
+        time.sleep(1.0)
     return False
 
 
@@ -259,12 +281,9 @@ def main():
     adb("shell", "input", "keyevent", "4")
     time.sleep(1.5)
 
-    opened = open_dock() and tap("Settings", scrolls=0, settle=2.4)
+    opened = open_settings()
     root = tree()
-    on_settings = opened and any(
-        find(root, word) is not None for word in ("Playback", "Appearance", "About", "Storage")
-    )
-    step("04-settings", on_settings, root)
+    step("04-settings", opened and on_settings_screen(root), root)
 
     print("")
     print("captured: " + str(len(captured)) + " -> " + ", ".join(captured))
