@@ -1,0 +1,78 @@
+name: Screenshots
+
+# Regenerates the screenshots used by the README and the website.
+# Run it from the Actions tab, then download the "screenshots" artifact.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: "APK to install. Empty means the newest release asset."
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Resolve the APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          URL="${{ inputs.apk_url }}"
+          if [ -z "$URL" ]; then
+            URL=$(gh release view --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.name | endswith(".apk")) | .url' | head -1)
+            echo "using asset $URL"
+            gh api "$URL" -H "Accept: application/octet-stream" > app.apk
+          else
+            curl -sSL "$URL" -o app.apk
+          fi
+          ls -l app.apk
+
+      - name: Capture screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            set -e
+            adb install -r app.apk
+
+            # A small library, so the screens show real rows instead of an empty state.
+            mkdir -p music
+            i=0
+            for track in "Amber Light|Nour Ensemble|First Light" "Slow Tide|Mira Salim|Harbour" "Night Walk|Kareem Fouad|After Hours"; do
+              i=$((i + 1))
+              title=${track%%|*}
+              rest=${track#*|}
+              artist=${rest%%|*}
+              album=${rest#*|}
+              ffmpeg -loglevel error -y -f lavfi -i "color=c=0x1b2a4a:s=600x600" -frames:v 1 "cover$i.png"
+              ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=$((220 + i * 60)):duration=42" -i "cover$i.png" -map 0:a -map 1:v -c:a libmp3lame -b:a 192k -c:v mjpeg -id3v2_version 3 -metadata title="$title" -metadata artist="$artist" -metadata album="$album" -metadata genre="Ambient" -metadata track="$i" "music/$i-$title.mp3"
+            done
+            adb push music /sdcard/Music
+            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Music || true
+            adb shell content call --uri content://media --method scan_volume --arg external_primary || true
+            sleep 8
+            adb shell content query --uri content://media/external/audio/media --projection _id:title | head -5
+
+            python3 scripts/capture-screenshots.py screenshots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots/*.png
+          if-no-files-found: warn
