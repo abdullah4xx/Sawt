@@ -20,3 +20,13 @@ debug.keystore
 
 *.jks
 *.keystore
+
+# Build output
+*.apk
+*.aab
+out/
+captures/
+*.hprof
+
+# IDE
+.idea/

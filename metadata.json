@@ -1,6 +1,6 @@
 {
   "name": "Sawt",
-  "description": "A clean, privacy-first music player for Android with Bluetooth Audio Device Intelligence, Quran recitation protection, and tablet-adaptive design.",
+  "description": "Sawt: a clean, private Android music player built on Auxio, with Bluetooth device intelligence and Quran recitation protection.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

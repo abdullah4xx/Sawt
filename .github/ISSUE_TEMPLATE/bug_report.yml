@@ -1,0 +1,61 @@
+name: Bug report
+description: Something in Sawt behaves wrongly.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please fill in the details below; a report with the exact device and Android version is much easier to fix.
+  - type: input
+    id: version
+    attributes:
+      label: Sawt version
+      description: Settings → About shows the version, for example v1.0.1 (2).
+      placeholder: v1.0.1 (2)
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: OPPO Reno 12, Android 15
+    validations:
+      required: true
+  - type: dropdown
+    id: style
+    attributes:
+      label: Interface style
+      description: Settings → Look and feel.
+      options:
+        - Ink & paper
+        - Material 3
+        - Liquid Glass
+        - Blur
+        - Nothing OS
+        - Not sure
+    validations:
+      required: false
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what the app did instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the library
+        2. Play a track
+        3. Connect Bluetooth headphones
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Optional. A screen recording or a logcat excerpt helps for playback and Bluetooth issues.
+    validations:
+      required: false

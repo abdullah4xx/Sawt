@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Download the latest build
+    url: https://github.com/abdullah4xx/Sawt/releases/latest
+    about: Install or update Sawt from GitHub Releases.
+  - name: Website
+    url: https://abdullah4xx.github.io/Sawt/
+    about: Features, screenshots and the download link.
