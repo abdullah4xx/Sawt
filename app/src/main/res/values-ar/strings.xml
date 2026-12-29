@@ -392,4 +392,27 @@
     <string name="tablet_open_player">توسيع المشغّل</string>
     <string name="tablet_audio_devices">الأجهزة</string>
     <string name="tablet_toggle_theme">المظهر</string>
+    <string name="updater_downloading">بينزّل v%1$s…</string>
+    <string name="updater_downloading_pct">بينزّل v%1$s… %2$d%%</string>
+    <string name="updater_bytes">%1$s من %2$s</string>
+    <string name="updater_idle">بيتأكد من التحديثات كل ست ساعات من غير ما يسأل.</string>
+    <string name="updater_checking">بيدوّر على إصدار جديد…</string>
+    <string name="updater_uptodate">إنت على آخر إصدار.</string>
+    <string name="updater_ready">v%1$s جاهز للتثبيت.</string>
+    <string name="updater_fail_no_network">مفيش نت دلوقتي. الفحص هيتكرر أول ما الشبكة ترجع.</string>
+    <string name="updater_fail_unreachable">مش قادر أوصل لجت هب. ممكن الشبكة دي بتحجبه أو بطيئة؛ الفحص هيعيد المحاولة بعدين.</string>
+    <string name="updater_fail_download">التنزيل مكملش. جرّب تاني بعد شوية.</string>
+    <string name="updater_fail_signature">الملف ده مش موقّع بمفتاح التطبيق، فمستخدمش.</string>
+    <string name="updater_fail_other">الفحص مكملش.</string>
+    <string name="updater_fail_details">التفاصيل: %1$s</string>
+    <string name="updater_check_now">اتأكد دلوقتي</string>
+    <string name="updater_checking_short">بيتأكد…</string>
+    <string name="updater_install">ثبّت v%1$s</string>
+    <string name="updater_note">التحديث بيتنزّل من إصدارات التطبيق على جيت هب بس، وبيتثبت لو التوقيع هو نفس توقيع التطبيق.</string>
+    <string name="updater_notif_blocked">إشعارات التطبيق مقفولة، فإشعار التحديث مش هيوصلك.</string>
+    <string name="updater_notif_fix">افتح إعدادات الإشعارات</string>
+    <string name="updater_channel">تحديثات التطبيق</string>
+    <string name="updater_notif_title">تحديث جاهز</string>
+    <string name="updater_notif_body">الإصدار %1$s اتنزّل. افتح التطبيق لتثبيته.</string>
+    <string name="updater_size_unknown">الحجم مش معروف، بنعدّ اللي بيوصل</string>
 </resources>

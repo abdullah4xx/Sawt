@@ -38,9 +38,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,8 +66,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.AuxioSettings
 import com.example.data.formatDuration
-import com.example.update.UpdateCenter
-import com.example.update.UpdateState
+import com.example.update.Updater
 import com.example.ui.ActiveSheet
 import com.example.ui.AuxioViewModel
 import com.example.ui.SettingsCategory
@@ -196,6 +197,740 @@ private fun SettingsHub(
         } else {
             String.format(java.util.Locale.getDefault(), "%.2gx", playbackSpeed)
         }
+
+    BlurFloatingTopBarScaffold(
+        topBar = { haze ->
+            AuxioTopBar(title = stringResource(R.string.lbl_settings), blurHazeStateOverride = haze)
+        },
+    ) { topPad ->
+        val blurBottomPad = if (LocalAppVisualStyle.current == AppVisualStyle.BLUR_THEME || LocalAppVisualStyle.current == AppVisualStyle.LIQUID_GLASS) 128.dp else AuxioSpace.md
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = AuxioSpace.lg, end = AuxioSpace.lg, top = AuxioSpace.md + topPad, bottom = blurBottomPad),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item(key = "sec_customize") {
+                SettingSectionHeader(title = stringResource(R.string.set_sec_customize))
+            }
+            item(key = "cat_ui") {
+                CategoryHubCard(
+                    title = stringResource(R.string.set_ui),
+                    subtitle = stringResource(R.string.set_ui_desc),
+                    badge = themeName,
+                    icon = AuxioIcon.Palette,
+                    onClick = { onSelectCategory(SettingsCategory.UI) },
+                    testTag = "settings_cat_ui",
+                    seed = 2101,
+                )
+            }
+            item(key = "cat_audio") {
+                CategoryHubCard(
+                    title = stringResource(R.string.set_audio),
+                    subtitle = stringResource(R.string.set_audio_desc),
+                    badge = audioBadge,
+                    icon = AuxioIcon.Equalizer,
+                    onClick = { onSelectCategory(SettingsCategory.AUDIO) },
+                    testTag = "settings_cat_audio",
+                    seed = 2103,
+                )
+            }
+            item(key = "cat_music") {
+                CategoryHubCard(
+                    title = stringResource(R.string.set_music),
+                    subtitle = stringResource(R.string.set_content_desc),
+                    badge = stringResource(R.string.fmt_tabs_count, settings.visibleTabs.size),
+                    icon = AuxioIcon.LibraryMusic,
+                    onClick = { onSelectCategory(SettingsCategory.MUSIC) },
+                    testTag = "settings_cat_music",
+                    seed = 2104,
+                )
+            }
+            item(key = "sec_app") {
+                Spacer(modifier = Modifier.height(AuxioSpace.xs))
+                SettingSectionHeader(title = stringResource(R.string.set_sec_app))
+            }
+            item(key = "cat_language") {
+                LanguageHubCard(
+                    title = stringResource(R.string.set_language),
+                    subtitle = stringResource(R.string.set_language_desc),
+                    badge = languageBadge,
+                    onClick = onOpenLanguage,
+                    testTag = "settings_language_button",
+                    seed = 2106,
+                )
+            }
+            item(key = "cat_about") {
+                CategoryHubCard(
+                    title = stringResource(R.string.lbl_about),
+                    subtitle = stringResource(R.string.info_app_desc),
+                    badge = null,
+                    icon = AuxioIcon.Info,
+                    onClick = { onSelectCategory(SettingsCategory.ABOUT) },
+                    testTag = "settings_cat_about",
+                    seed = 2105,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingSectionHeader(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+        modifier = Modifier.padding(start = AuxioSpace.xs, end = AuxioSpace.xs, top = AuxioSpace.sm, bottom = AuxioSpace.xs),
+    )
+}
+
+@Composable
+private fun CategoryHubCard(
+    title: String,
+    subtitle: String,
+    badge: String?,
+    icon: AuxioIcon,
+    onClick: () -> Unit,
+    testTag: String,
+    seed: Int,
+) {
+    InkletCard(
+        modifier = Modifier.fillMaxWidth().testTag(testTag),
+        onClick = onClick,
+        containerColor = MaterialTheme.colorScheme.surface,
+        ink = MaterialTheme.colorScheme.outline,
+        cornerRadius = AuxioRadius.md,
+        seed = seed,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = AuxioSpace.lg, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(44.dp)
+                        .inkletSurface(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            ink = MaterialTheme.colorScheme.outline,
+                            cornerRadius = AuxioRadius.lg,
+                            seed = seed + 50,
+                        ),
+                contentAlignment = Alignment.Center,
+            ) {
+                AuxioThemedIcon(
+                    icon = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.size(21.dp),
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (!badge.isNullOrBlank()) {
+                InkletBadge(
+                    text = badge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    seed = seed + 80,
+                )
+            }
+            AuxioThemedIcon(
+                icon = AuxioIcon.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LanguageHubCard(
+    title: String,
+    subtitle: String,
+    badge: String,
+    onClick: () -> Unit,
+    testTag: String,
+    seed: Int,
+) {
+    InkletCard(
+        modifier = Modifier.fillMaxWidth().testTag(testTag),
+        onClick = onClick,
+        containerColor = MaterialTheme.colorScheme.surface,
+        ink = MaterialTheme.colorScheme.outline,
+        cornerRadius = AuxioRadius.md,
+        seed = seed,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = AuxioSpace.lg, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(44.dp)
+                        .inkletSurface(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            ink = MaterialTheme.colorScheme.outline,
+                            cornerRadius = AuxioRadius.lg,
+                            seed = seed + 50,
+                        ),
+                contentAlignment = Alignment.Center,
+            ) {
+                LanguageGlobeIcon(
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.size(21.dp),
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            InkletBadge(
+                text = badge,
+                color = MaterialTheme.colorScheme.primary,
+                seed = seed + 80,
+            )
+            AuxioThemedIcon(
+                icon = AuxioIcon.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LanguageGlobeIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val stroke = Stroke(width = 1.7.dp.toPx())
+        val r = minOf(w, h) * 0.44f
+        val cx = w / 2f
+        val cy = h / 2f
+        drawCircle(color = tint, radius = r, center = Offset(cx, cy), style = stroke)
+        drawOval(
+            color = tint,
+            topLeft = Offset(cx - r * 0.48f, cy - r),
+            size = Size(r * 0.96f, r * 2f),
+            style = stroke,
+        )
+        drawLine(
+            color = tint,
+            start = Offset(cx - r, cy),
+            end = Offset(cx + r, cy),
+            strokeWidth = 1.5.dp.toPx(),
+        )
+    }
+}
+
+@Composable
+private fun LanguageSelectorCard(
+    selectedLanguage: AppLanguage,
+    onSelect: (AppLanguage) -> Unit,
+) {
+    val options =
+        listOf(
+            AppLanguage.SYSTEM to stringResource(R.string.set_lang_system),
+            AppLanguage.ARABIC to stringResource(R.string.set_lang_ar),
+            AppLanguage.ENGLISH to stringResource(R.string.set_lang_en),
+        )
+    InkletCard(
+        modifier = Modifier.fillMaxWidth().testTag("ui_language_selector"),
+        containerColor = MaterialTheme.colorScheme.surface,
+        ink = MaterialTheme.colorScheme.outlineVariant,
+        cornerRadius = AuxioRadius.md,
+        seed = 2499,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(AuxioSpace.sm),
+            horizontalArrangement = Arrangement.spacedBy(AuxioSpace.sm),
+        ) {
+            options.forEach { (language, label) ->
+                val isSelected = selectedLanguage == language
+                val bgColor =
+                    if (isSelected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.surfaceVariant
+                val fgColor =
+                    if (isSelected) MaterialTheme.colorScheme.onPrimary
+                    else MaterialTheme.colorScheme.onSurfaceVariant
+                val borderColor =
+                    if (isSelected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.outlineVariant
+                val shape = RoundedCornerShape(AuxioRadius.md)
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .clip(shape)
+                            .background(bgColor)
+                            .border(1.dp, borderColor, shape)
+                            .clickable { onSelect(language) }
+                            .padding(vertical = 10.dp, horizontal = 6.dp)
+                            .testTag("ui_lang_chip_${language.name.lowercase()}"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = fgColor,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UiSettingsPage(
+    settings: AuxioSettings,
+    viewModel: AuxioViewModel,
+    onBack: () -> Unit,
+) {
+    val context = LocalContext.current
+    val activeLanguage = remember(settings.appLanguage) { AppLanguageManager.getSavedLanguage(context) }
+    BlurFloatingTopBarScaffold(
+        topBar = { haze ->
+            AuxioTopBar(title = stringResource(R.string.set_ui), showBack = true, blurHazeStateOverride = haze, onBack = onBack)
+        },
+    ) { topPad ->
+        val blurBottomPad = if (LocalAppVisualStyle.current == AppVisualStyle.BLUR_THEME || LocalAppVisualStyle.current == AppVisualStyle.LIQUID_GLASS) 128.dp else AuxioSpace.lg
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = AuxioSpace.lg, end = AuxioSpace.lg, top = AuxioSpace.md + topPad, bottom = blurBottomPad),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item(key = "sec_mode") {
+                SettingSectionHeader(title = stringResource(R.string.set_theme))
+            }
+            item(key = "theme_selector") {
+                AppearanceModeSelector(
+                    selectedMode = settings.themeMode,
+                    onSelect = { chosen ->
+                        viewModel.updateSettings { it.copy(themeMode = chosen) }
+                    },
+                )
+            }
+            item(key = "sec_language") {
+                Spacer(modifier = Modifier.height(AuxioSpace.xs))
+                SettingSectionHeader(title = stringResource(R.string.set_language))
+            }
+            item(key = "language_selector") {
+                LanguageSelectorCard(
+                    selectedLanguage = activeLanguage,
+                    onSelect = { chosen ->
+                        viewModel.updateSettings { it.copy(appLanguage = chosen) }
+                        AppLanguageManager.applyLanguage(context, chosen)
+                    },
+                )
+            }
+            item(key = "sec_visual_style") {
+                Spacer(modifier = Modifier.height(AuxioSpace.xs))
+                SettingSectionHeader(title = stringResource(R.string.set_visual_style))
+            }
+            item(key = "visual_style_grid") {
+                VisualStylePreviewGrid(
+                    selectedStyle = settings.visualStyle,
+                    onSelect = { chosen ->
+                        viewModel.updateSettings { it.copy(visualStyle = chosen) }
+                    },
+                )
+            }
+            item(key = "sec_display") {
+                Spacer(modifier = Modifier.height(AuxioSpace.xs))
+                SettingSectionHeader(title = stringResource(R.string.set_sec_display))
+            }
+            item(key = "round_covers") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_round_mode),
+                    subtitle = stringResource(R.string.set_round_mode_desc),
+                    checked = settings.roundCovers,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(roundCovers = checked) }
+                    },
+                    testTag = "setting_round_covers",
+                    seed = 2002,
+                )
+            }
+            item(key = "reduce_motion") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_reduce_motion),
+                    subtitle = stringResource(R.string.set_reduce_motion_desc),
+                    checked = settings.reduceMotion,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(reduceMotion = checked) }
+                    },
+                    testTag = "setting_reduce_motion",
+                    seed = 2003,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AudioSettingsPage(
+    settings: AuxioSettings,
+    playbackSpeed: Float,
+    sleepTimerRemainingSec: Long,
+    viewModel: AuxioViewModel,
+    onBack: () -> Unit,
+) {
+    val context = LocalContext.current
+    val eqUnavailableMsg = stringResource(R.string.msg_equalizer_unavailable)
+    val volumeState by viewModel.volumeState.collectAsStateWithLifecycle()
+    val timerText =
+        if (sleepTimerRemainingSec > 0L) {
+            formatDuration(sleepTimerRemainingSec * 1000L)
+        } else {
+            stringResource(R.string.lbl_timer_off)
+        }
+
+    BlurFloatingTopBarScaffold(
+        topBar = { haze ->
+            AuxioTopBar(title = stringResource(R.string.set_audio), showBack = true, blurHazeStateOverride = haze, onBack = onBack)
+        },
+    ) { topPad ->
+        val blurBottomPad = if (LocalAppVisualStyle.current == AppVisualStyle.BLUR_THEME || LocalAppVisualStyle.current == AppVisualStyle.LIQUID_GLASS) 128.dp else AuxioSpace.md
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = AuxioSpace.lg, end = AuxioSpace.lg, top = AuxioSpace.md + topPad, bottom = blurBottomPad),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item(key = "sec_volume_eq") {
+                SettingSectionHeader(title = stringResource(R.string.set_sec_volume_eq))
+            }
+            item(key = "audio_devices_entry") {
+                SettingActionRow(
+                    title = stringResource(R.string.audio_dev_settings_entry),
+                    subtitle = stringResource(R.string.audio_dev_settings_entry_desc),
+                    onClick = { viewModel.openSheet(ActiveSheet.AudioDevices) },
+                    testTag = "setting_audio_devices",
+                    seed = 2014,
+                )
+            }
+            item(key = "open_volume_bar") {
+                SettingActionRow(
+                    title = stringResource(R.string.lbl_open_volume_bar),
+                    subtitle = stringResource(R.string.fmt_volume_bar_desc, volumeState.effectivePercent),
+                    onClick = { viewModel.showVolumeHud() },
+                    testTag = "setting_open_volume_bar",
+                    seed = 2015,
+                )
+            }
+            item(key = "volume_boost_toggle") {
+                SettingToggleRow(
+                    title = stringResource(R.string.lbl_volume_boost),
+                    subtitle = stringResource(R.string.set_volume_boost_desc),
+                    checked = settings.volumeBoostEnabled,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(volumeBoostEnabled = checked) }
+                    },
+                    testTag = "setting_volume_boost",
+                    seed = 2016,
+                )
+            }
+            item(key = "equalizer") {
+                SettingActionRow(
+                    title = stringResource(R.string.lbl_equalizer),
+                    subtitle = stringResource(R.string.set_equalizer_desc),
+                    onClick = {
+                        val intent =
+                            Intent(AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL).apply {
+                                putExtra(AudioEffect.EXTRA_PACKAGE_NAME, context.packageName)
+                                putExtra(AudioEffect.EXTRA_CONTENT_TYPE, AudioEffect.CONTENT_TYPE_MUSIC)
+                            }
+                        runCatching { context.startActivity(intent) }.onFailure {
+                            Toast.makeText(context, eqUnavailableMsg, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    testTag = "setting_equalizer",
+                    seed = 2017,
+                )
+            }
+            item(key = "pre_amp") {
+                SettingActionRow(
+                    title = stringResource(R.string.set_replay_gain),
+                    subtitle = stringResource(R.string.fmt_pre_amp_db, settings.preAmpDb),
+                    onClick = { viewModel.openSheet(ActiveSheet.PreAmp) },
+                    testTag = "setting_pre_amp",
+                    seed = 2020,
+                )
+            }
+            item(key = "sec_playback_tools") {
+                Spacer(modifier = Modifier.height(AuxioSpace.xs))
+                SettingSectionHeader(title = stringResource(R.string.set_sec_playback_tools))
+            }
+            item(key = "playback_speed") {
+                SettingActionRow(
+                    title = stringResource(R.string.lbl_playback_speed),
+                    subtitle = String.format(java.util.Locale.getDefault(), "%.2gx", playbackSpeed),
+                    onClick = { viewModel.openSheet(ActiveSheet.PlaybackSpeed) },
+                    testTag = "setting_playback_speed",
+                    seed = 2019,
+                )
+            }
+            item(key = "crossfade") {
+                val crossfadeSubtitle =
+                    if (settings.crossfadeSec <= 0) {
+                        stringResource(R.string.lbl_crossfade_desc_off)
+                    } else {
+                        stringResource(R.string.fmt_crossfade_desc_on, settings.crossfadeSec)
+                    }
+                SettingActionRow(
+                    title = stringResource(R.string.lbl_crossfade),
+                    subtitle = crossfadeSubtitle,
+                    onClick = { viewModel.openSheet(ActiveSheet.Crossfade) },
+                    testTag = "setting_crossfade",
+                    seed = 2025,
+                )
+            }
+            item(key = "sleep_timer") {
+                SettingActionRow(
+                    title = stringResource(R.string.lbl_sleep_timer),
+                    subtitle = timerText,
+                    onClick = { viewModel.openSheet(ActiveSheet.SleepTimer) },
+                    testTag = "setting_sleep_timer",
+                    seed = 2018,
+                )
+            }
+            item(key = "sec_playback_behavior") {
+                Spacer(modifier = Modifier.height(AuxioSpace.xs))
+                SettingSectionHeader(title = stringResource(R.string.set_sec_playback_behavior))
+            }
+            item(key = "keep_shuffle") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_keep_shuffle),
+                    subtitle = stringResource(R.string.set_keep_shuffle_desc),
+                    checked = settings.keepShuffle,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(keepShuffle = checked) }
+                    },
+                    testTag = "setting_keep_shuffle",
+                    seed = 2021,
+                )
+            }
+            item(key = "remember_pause") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_remember_pause),
+                    subtitle = stringResource(R.string.set_remember_pause_desc),
+                    checked = settings.rememberPause,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(rememberPause = checked) }
+                    },
+                    testTag = "setting_remember_pause",
+                    seed = 2022,
+                )
+            }
+            item(key = "rewind_prev") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_rewind_prev),
+                    subtitle = stringResource(R.string.set_rewind_prev_desc),
+                    checked = settings.rewindBeforePrev,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(rewindBeforePrev = checked) }
+                    },
+                    testTag = "setting_rewind_prev",
+                    seed = 2023,
+                )
+            }
+            item(key = "repeat_pause") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_repeat_pause),
+                    subtitle = stringResource(R.string.set_repeat_pause_desc),
+                    checked = settings.repeatPause,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(repeatPause = checked) }
+                    },
+                    testTag = "setting_repeat_pause",
+                    seed = 2024,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MusicSettingsPage(
+    settings: AuxioSettings,
+    viewModel: AuxioViewModel,
+    onBack: () -> Unit,
+) {
+    BlurFloatingTopBarScaffold(
+        topBar = { haze ->
+            AuxioTopBar(title = stringResource(R.string.set_music), showBack = true, blurHazeStateOverride = haze, onBack = onBack)
+        },
+    ) { topPad ->
+        val blurBottomPad = if (LocalAppVisualStyle.current == AppVisualStyle.BLUR_THEME || LocalAppVisualStyle.current == AppVisualStyle.LIQUID_GLASS) 128.dp else AuxioSpace.md
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = AuxioSpace.lg, end = AuxioSpace.lg, top = AuxioSpace.md + topPad, bottom = blurBottomPad),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item(key = "sec_layout_sorting") {
+                SettingSectionHeader(title = stringResource(R.string.set_sec_layout_sorting))
+            }
+            item(key = "lib_tabs") {
+                SettingActionRow(
+                    title = stringResource(R.string.set_lib_tabs),
+                    subtitle = stringResource(R.string.set_lib_tabs_desc),
+                    onClick = { viewModel.openSheet(ActiveSheet.CustomizeTabs) },
+                    testTag = "setting_lib_tabs",
+                    seed = 2010,
+                )
+            }
+            item(key = "intelligent_sorting") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_intelligent_sorting),
+                    subtitle = stringResource(R.string.set_intelligent_sorting_desc),
+                    checked = settings.intelligentSorting,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(intelligentSorting = checked) }
+                    },
+                    testTag = "setting_intelligent_sorting",
+                    seed = 2011,
+                )
+            }
+            item(key = "sec_files_artists") {
+                Spacer(modifier = Modifier.height(AuxioSpace.xs))
+                SettingSectionHeader(title = stringResource(R.string.set_sec_files_artists))
+            }
+            item(key = "exclude_non_music") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_exclude_non_music),
+                    subtitle = stringResource(R.string.set_exclude_non_music_desc),
+                    checked = settings.excludeNonMusic,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(excludeNonMusic = checked) }
+                    },
+                    testTag = "setting_exclude_non_music",
+                    seed = 2030,
+                )
+            }
+            item(key = "hide_collaborators") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_hide_collaborators),
+                    subtitle = stringResource(R.string.set_hide_collaborators_desc),
+                    checked = settings.hideCollaborators,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(hideCollaborators = checked) }
+                    },
+                    testTag = "setting_hide_collaborators",
+                    seed = 2031,
+                )
+            }
+            item(key = "separators") {
+                SettingActionRow(
+                    title = stringResource(R.string.set_separators),
+                    subtitle = stringResource(R.string.set_separators_desc),
+                    onClick = { viewModel.openSheet(ActiveSheet.Separators) },
+                    testTag = "setting_separators",
+                    seed = 2032,
+                )
+            }
+            item(key = "sec_refresh") {
+                Spacer(modifier = Modifier.height(AuxioSpace.xs))
+                SettingSectionHeader(title = stringResource(R.string.set_sec_refresh))
+            }
+            item(key = "rescan") {
+                SettingActionRow(
+                    title = stringResource(R.string.set_rescan),
+                    subtitle = stringResource(R.string.set_rescan_desc),
+                    onClick = { viewModel.scanLibrary() },
+                    testTag = "setting_rescan",
+                    seed = 2033,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AboutSettingsPage(
+    onReplayTour: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val context = LocalContext.current
+    val currentVersion =
+        remember(context) {
+            runCatching {
+                val info = context.packageManager.getPackageInfo(context.packageName, 0)
+                val code =
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                        info.longVersionCode
+                    } else {
+                        @Suppress("DEPRECATION")
+                        info.versionCode.toLong()
+                    }
+                "v${info.versionName ?: "1.0"} ($code)"
+            }.getOrDefault("v1.0")
+        }
+    val updateState = Updater.state
+    val isDark = LocalLiquidDarkProgress.current >= 0.5f
+    val busy = updateState is Updater.State.Checking || updateState is Updater.State.Downloading
+    val latestLabel =
+        when (val current = updateState) {
+            is Updater.State.Downloading -> "v${current.version}"
+            is Updater.State.Ready -> "v${current.version}"
+            else -> stringResource(R.string.lbl_version_unknown)
+        }
+    val checkLabel =
+        if (busy) stringResource(R.string.updater_checking_short) else stringResource(R.string.updater_check_now)
+    val statusText =
+        when (val current = updateState) {
+            is Updater.State.UpToDate -> stringResource(R.string.updater_uptodate)
+            is Updater.State.Downloading -> {
+                val pct = current.percent
+                if (pct != null) {
+                    stringResource(R.string.updater_downloading_pct, current.version, pct)
+                } else {
+                    stringResource(R.string.updater_downloading, current.version)
+                }
+            }
+            is Updater.State.Ready -> stringResource(R.string.updater_ready, current.version)
+            is Updater.State.Failed ->
+                when (current.kind) {
+                    Updater.State.Failed.Kind.NO_NETWORK -> stringResource(R.string.updater_fail_no_network)
+                    Updater.State.Failed.Kind.UNREACHABLE -> stringResource(R.string.updater_fail_unreachable)
+                    Updater.State.Failed.Kind.DOWNLOAD -> stringResource(R.string.updater_fail_download)
+                    Updater.State.Failed.Kind.SIGNATURE -> stringResource(R.string.updater_fail_signature)
+                    Updater.State.Failed.Kind.OTHER -> stringResource(R.string.updater_fail_other)
+                }
+            is Updater.State.Checking -> stringResource(R.string.updater_checking)
+            Updater.State.Idle -> stringResource(R.string.updater_idle)
+        }
+    LaunchedEffect(Unit) { Updater.adoptDownloaded(context.applicationContext) }
 
     BlurFloatingTopBarScaffold(
         topBar = { haze ->
@@ -1048,31 +1783,60 @@ private fun AboutSettingsPage(
 
                         InkletDivider(seed = 2205)
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(AuxioSpace.md),
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = stringResource(R.string.lbl_auto_check_updates),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
+                        Text(
+                            text = statusText,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("about_update_status"),
+                        )
+
+                        if (updateState is Updater.State.Failed && updateState.detail.isNotBlank()) {
+                            Text(
+                                text = stringResource(R.string.updater_fail_details, updateState.detail),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.outline,
+                            )
+                        }
+
+                        // The download is what this card is about, so the bar shows real bytes
+                        if (updateState is Updater.State.Downloading) {
+                            val download = updateState as Updater.State.Downloading
+                            val fraction = download.percent
+                            if (fraction != null) {
+                                LinearProgressIndicator(
+                                    progress = { fraction / 100f },
+                                    modifier = Modifier.fillMaxWidth().testTag("about_update_progress"),
                                 )
-                                Text(
-                                    text = stringResource(R.string.lbl_auto_check_updates_desc),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                            } else {
+                                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                             }
-                            InkletToggle(
-                                checked = autoCheckEnabled,
-                                onCheckedChange = { enabled ->
-                                    autoCheckEnabled = enabled
-                                    UpdateCenter.setAutoCheckEnabled(context, enabled)
-                                },
-                                modifier = Modifier.testTag("about_auto_check_toggle"),
-                                seed = 2206,
+                            Text(
+                                text =
+                                    if (download.totalBytes > 0L) {
+                                        stringResource(R.string.updater_bytes, mb(download.doneBytes), mb(download.totalBytes))
+                                    } else {
+                                        stringResource(R.string.updater_size_unknown)
+                                    },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+
+                        // Notifications off means no update notice will ever arrive: say it here
+                        if (Updater.notificationsBlocked(context.applicationContext)) {
+                            Text(
+                                text = stringResource(R.string.updater_notif_blocked),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                            Text(
+                                text = stringResource(R.string.updater_notif_fix),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier =
+                                    Modifier.clickable {
+                                        Updater.openNotificationSettings(context.applicationContext)
+                                    },
                             )
                         }
 
@@ -1081,7 +1845,7 @@ private fun AboutSettingsPage(
                             horizontalArrangement = Arrangement.spacedBy(AuxioSpace.sm),
                         ) {
                             AdaptiveButton(
-                                onClick = { UpdateCenter.check(context) },
+                                onClick = { Updater.checkNow(context.applicationContext) },
                                 enabled = !busy,
                                 variant = InkletVariant.Outline,
                                 modifier = Modifier.weight(1f).testTag("about_check_update_button"),
@@ -1093,59 +1857,37 @@ private fun AboutSettingsPage(
                                     modifier = Modifier.size(18.dp),
                                 )
                                 Spacer(modifier = Modifier.width(AuxioSpace.xs))
-                                Text(
-                                    text = checkLabel,
-                                    maxLines = 1,
-                                )
+                                Text(text = checkLabel, maxLines = 1)
                             }
                             AdaptiveButton(
-                                onClick = { UpdateCenter.startUpdate(context) },
-                                enabled = canInstall,
+                                onClick = {
+                                    val ready = updateState
+                                    if (ready is Updater.State.Ready) {
+                                        Updater.install(context.applicationContext, ready.version)
+                                    }
+                                },
+                                enabled = updateState is Updater.State.Ready,
                                 variant = InkletVariant.Solid,
                                 modifier = Modifier.weight(1f).testTag("about_install_update_button"),
                                 seed = 2208,
                             ) {
+                                val ready = updateState
                                 Text(
-                                    text = installLabel,
+                                    text =
+                                        if (ready is Updater.State.Ready) {
+                                            stringResource(R.string.updater_install, ready.version)
+                                        } else {
+                                            stringResource(R.string.lbl_install_update)
+                                        },
                                     maxLines = 1,
                                 )
                             }
                         }
 
-                        statusText?.let { message ->
-                            Text(
-                                text = message,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.testTag("about_update_status"),
-                            )
-                        }
-                    }
-                }
-            }
-
-            item(key = "about_changelog") {
-                InkletCard(
-                    modifier = Modifier.fillMaxWidth().testTag("about_changelog_card"),
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    ink = MaterialTheme.colorScheme.outlineVariant,
-                    cornerRadius = AuxioRadius.md,
-                    seed = 2209,
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(AuxioSpace.md),
-                        verticalArrangement = Arrangement.spacedBy(AuxioSpace.xs),
-                    ) {
                         Text(
-                            text = stringResource(R.string.lbl_release_notes),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = notesText,
+                            text = stringResource(R.string.updater_note),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.testTag("about_release_notes"),
+                            color = MaterialTheme.colorScheme.outline,
                         )
                     }
                 }
@@ -1414,4 +2156,11 @@ private fun SettingActionRow(
             )
         }
     }
+}
+
+/** Readable size: 4.2 MB. */
+private fun mb(bytes: Long): String {
+    if (bytes <= 0L) return "0 MB"
+    val megabytes = bytes / (1024.0 * 1024.0)
+    return if (megabytes >= 10) "%.0f MB".format(megabytes) else "%.1f MB".format(megabytes)
 }

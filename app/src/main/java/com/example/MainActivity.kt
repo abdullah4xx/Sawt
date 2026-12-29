@@ -64,7 +64,8 @@ import com.example.ui.ActiveSheet
 import com.example.ui.AuxioViewModel
 import com.example.ui.RootDestination
 import com.example.update.EXTRA_OPEN_UPDATES
-import com.example.update.UpdateCenter
+import com.example.update.Updater
+import com.example.update.UpdateWorker
 import com.example.ui.SettingsCategory
 import androidx.compose.ui.zIndex
 import com.example.ui.components.AuxioDialogsHost
@@ -130,7 +131,9 @@ class MainActivity : ComponentActivity() {
         if (intent?.getBooleanExtra(EXTRA_OPEN_UPDATES, false) == true) {
             openUpdatesRequest.value += 1
         }
-        UpdateCenter.maybeAutoCheck(applicationContext)
+        Updater.adoptDownloaded(applicationContext)
+        Updater.maybeCheck(applicationContext)
+        UpdateWorker.schedule(applicationContext)
         setContent {
             AuxioInkApp(
                 openNowPlayingSignal = openNowPlayingRequest.value,

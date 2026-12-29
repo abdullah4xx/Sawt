@@ -392,4 +392,27 @@
     <string name="tablet_open_player">Expand player</string>
     <string name="tablet_audio_devices">Devices</string>
     <string name="tablet_toggle_theme">Theme</string>
+    <string name="updater_downloading">Downloading v%1$s…</string>
+    <string name="updater_downloading_pct">Downloading v%1$s… %2$d%%</string>
+    <string name="updater_bytes">%1$s of %2$s</string>
+    <string name="updater_idle">Checks for a new version every six hours without asking.</string>
+    <string name="updater_checking">Looking for a new version…</string>
+    <string name="updater_uptodate">You are on the latest version.</string>
+    <string name="updater_ready">v%1$s is ready to install.</string>
+    <string name="updater_fail_no_network">No internet connection right now. The check runs again when you are online.</string>
+    <string name="updater_fail_unreachable">Could not reach GitHub. This network may block or slow it down; the check tries again later.</string>
+    <string name="updater_fail_download">The download did not finish. Try again in a moment.</string>
+    <string name="updater_fail_signature">That file is not signed with this app\'s key, so it was not used.</string>
+    <string name="updater_fail_other">The update check did not finish.</string>
+    <string name="updater_fail_details">Details: %1$s</string>
+    <string name="updater_check_now">Check now</string>
+    <string name="updater_checking_short">Checking…</string>
+    <string name="updater_install">Install v%1$s</string>
+    <string name="updater_note">Updates come only from the app\'s own GitHub releases, and only install if the signature matches this app\'s.</string>
+    <string name="updater_notif_blocked">Notifications are off for this app, so an update notice cannot reach you.</string>
+    <string name="updater_notif_fix">Open notification settings</string>
+    <string name="updater_channel">App updates</string>
+    <string name="updater_notif_title">Update ready</string>
+    <string name="updater_notif_body">Version %1$s is downloaded. Open the app to install it.</string>
+    <string name="updater_size_unknown">Size unknown, counting what arrives</string>
 </resources>

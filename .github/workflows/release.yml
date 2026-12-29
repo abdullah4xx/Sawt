@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag to publish (must match versionName in app/build.gradle.kts), e.g. v1.0.1'
+        description: 'Tag to publish (must match versionName in app/build.gradle.kts), e.g. v1.0.3'
         required: true
 
 permissions:
@@ -58,28 +58,43 @@ jobs:
           fi
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
 
-      - name: Build signed release APK
+      - name: Build signed release APKs
         env:
           KEYSTORE_PATH: ${{ runner.temp }}/release.jks
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
 
-      - name: Collect APK
+      # Two files, the same split Tend uses: the universal APK is what the site hands out, the
+      # arm64 one is what the app downloads for itself.
+      - name: Collect the APKs
         run: |
           mkdir -p out
-          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
-          if [ -z "$APK" ]; then
+          VERSION="${{ steps.version.outputs.name }}"
+          UNIVERSAL=$(find app/build/outputs/apk/release -name '*-universal-release.apk' | head -1)
+          ARM64=$(find app/build/outputs/apk/release -name '*-arm64-v8a-release.apk' | head -1)
+          if [ -z "$UNIVERSAL" ]; then
+            UNIVERSAL=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          fi
+          if [ -z "$UNIVERSAL" ]; then
             echo "No APK produced"
             exit 1
           fi
-          cp "$APK" "out/sawt-${{ steps.version.outputs.name }}.apk"
+          cp "$UNIVERSAL" "out/Sawt-$VERSION.apk"
+          if [ -n "$ARM64" ]; then
+            cp "$ARM64" "out/Sawt-update.apk"
+          else
+            cp "$UNIVERSAL" "out/Sawt-update.apk"
+          fi
           ls -l out
 
-      - name: Verify APK signature
+      - name: Verify APK signatures
         run: |
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort | tail -1)
-          "$APKSIGNER" verify --print-certs "out/sawt-${{ steps.version.outputs.name }}.apk"
+          for apk in out/*.apk; do
+            echo "== $apk"
+            "$APKSIGNER" verify --print-certs "$apk"
+          done
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
@@ -91,6 +106,10 @@ jobs:
 
             versionCode: ${{ steps.version.outputs.code }}
 
+            Sawt-update.apk is the build the app downloads for itself; Sawt-${{ steps.version.outputs.name }}.apk is the universal build the website hands out.
+
             Signed with the app's fixed release key, so it installs straight over any earlier Sawt build. The app checks this release feed by itself and offers the install inside the app.
-          files: out/sawt-${{ steps.version.outputs.name }}.apk
+          files: |
+            out/Sawt-${{ steps.version.outputs.name }}.apk
+            out/Sawt-update.apk
           fail_on_unmatched_files: true
