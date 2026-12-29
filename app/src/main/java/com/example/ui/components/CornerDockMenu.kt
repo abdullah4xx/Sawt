@@ -1359,7 +1359,7 @@ private fun ArcCircleButton(
  * Drawn in a normalized 24×24 coordinate space so it stays crisp across all visual themes.
  */
 @Composable
-private fun AirPodsPairIcon(
+internal fun AirPodsPairIcon(
     tint: Color,
     modifier: Modifier = Modifier,
 ) {

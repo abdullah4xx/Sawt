@@ -40,6 +40,7 @@ class SettingsRepository(private val context: Context) {
         val VISIBLE_TABS = stringPreferencesKey("visible_tabs")
         val CROSSFADE_SEC = intPreferencesKey("crossfade_sec")
         val APP_LANGUAGE = stringPreferencesKey("app_language")
+        val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
     }
 
     val settings: Flow<AuxioSettings> =
@@ -79,6 +80,7 @@ class SettingsRepository(private val context: Context) {
                     prefs[Keys.APP_LANGUAGE]
                         ?.let { name -> AppLanguage.entries.find { it.name == name } }
                         ?: AppLanguageManager.getSavedLanguage(context),
+                onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
             )
         }
 
@@ -118,6 +120,7 @@ class SettingsRepository(private val context: Context) {
                         prefs[Keys.APP_LANGUAGE]
                             ?.let { name -> AppLanguage.entries.find { it.name == name } }
                             ?: AppLanguageManager.getSavedLanguage(context),
+                    onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
                 )
             val next = transform(current)
             prefs[Keys.THEME_MODE] = next.themeMode.name
@@ -141,6 +144,7 @@ class SettingsRepository(private val context: Context) {
                 next.visibleTabs.ifEmpty { LibraryTab.entries }.joinToString(",") { it.key }
             prefs[Keys.CROSSFADE_SEC] = next.crossfadeSec.coerceIn(0, 10)
             prefs[Keys.APP_LANGUAGE] = next.appLanguage.name
+            prefs[Keys.ONBOARDING_COMPLETED] = next.onboardingCompleted
         }
     }
 }

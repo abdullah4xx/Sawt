@@ -44,6 +44,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -219,6 +220,12 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
         )
     val sortOptions: StateFlow<Map<LibraryTab, SortOption>> = _sortOptions.asStateFlow()
 
+    private val _settingsLoaded = MutableStateFlow(false)
+    val settingsLoaded: StateFlow<Boolean> = _settingsLoaded.asStateFlow()
+
+    private val _replayOnboarding = MutableStateFlow(false)
+    val replayOnboarding: StateFlow<Boolean> = _replayOnboarding.asStateFlow()
+
     val settings: StateFlow<AuxioSettings> =
         settingsRepository.settings.stateIn(
             scope = viewModelScope,
@@ -278,6 +285,10 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
                 ContextCompat.RECEIVER_EXPORTED,
             )
             volumeReceiverRegistered = true
+        }
+        viewModelScope.launch {
+            settingsRepository.settings.first()
+            _settingsLoaded.value = true
         }
         viewModelScope.launch {
             settings.collect { current ->
@@ -795,6 +806,15 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         }
+    }
+
+    fun openOnboardingTour() {
+        _replayOnboarding.value = true
+    }
+
+    fun completeOnboarding() {
+        _replayOnboarding.value = false
+        updateSettings { it.copy(onboardingCompleted = true) }
     }
 
     fun sortedSongs(songs: List<Song>, option: SortOption, intelligent: Boolean): List<Song> {

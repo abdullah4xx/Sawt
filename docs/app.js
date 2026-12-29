@@ -5,7 +5,7 @@
 
   const dict = {
     ar: {
-      pageTitle: "صوت (Sawt) — مشغّل موسيقى احترافي لأندرويد",
+      pageTitle: "Sawt — مشغّل موسيقى احترافي لأندرويد",
       navFeatures: "المزايا",
       navBluetooth: "البلوتوث الذكي",
       navQuran: "حماية التلاوات",
@@ -81,7 +81,7 @@
       b5Desc: "تحكم بالتشغيل مباشرة من الشاشة الرئيسية مع عرض اسم المقطع والأزرار الأساسية.",
       b6Title: "مفتوح المصدر",
       b6Desc: "الكود الكامل متاح على GitHub تحت رخصة GPL-3.0 مبني على Auxio وInklet وAndroidX Media3.",
-      ctaTitle: "جاهز لتجربة صوت؟",
+      ctaTitle: "جاهز لتجربة Sawt؟",
       ctaDesc: "نزّل أحدث إصدار مباشرة من GitHub Releases وثبّته على جهازك الأندرويد في ثوانٍ.",
       verifyPrefix: "أحدث إصدار متاح:",
       verifySuffix: "• ملف APK موقّع وآمن",

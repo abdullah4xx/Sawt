@@ -2,7 +2,7 @@
   <img src="docs/assets/hero-listening.jpg" width="100%" alt="Sawt — Android Music Player" />
 </p>
 
-<h1 align="center">Sawt • صوت</h1>
+<h1 align="center">Sawt</h1>
 
 <p align="center">
   <strong>A clean, privacy-first music player for Android with Bluetooth Audio Device Intelligence, Quran recitation protection, and five handcrafted visual styles.</strong>

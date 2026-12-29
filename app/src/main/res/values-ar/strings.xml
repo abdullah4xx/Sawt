@@ -354,4 +354,39 @@
     <string name="dev_cat_smart_display_case">علبة بشاشة</string>
     <string name="dev_cat_specialty">تصميم خاص</string>
     <string name="dev_cat_generic">جهاز صوتي</string>
+
+    <!-- First-launch onboarding tour & tablet layout -->
+    <string name="tour_skip">تخطّي</string>
+    <string name="tour_back">السابق</string>
+    <string name="tour_next">التالي</string>
+    <string name="tour_start">ابدأ الاستماع</string>
+    <string name="tour_replay">إعادة الجولة التعريفية</string>
+    <string name="tour_replay_desc">استعراض مزايا Sawt واختيار اللغة والمظهر من جديد</string>
+    <string name="tour_step_fmt">%1$d / %2$d</string>
+
+    <string name="tour_welcome_title">مرحبًا بك في Sawt</string>
+    <string name="tour_welcome_desc">مشغّل صوتيات هادئ يحترم خصوصيتك ويعرض مكتبتك على جهازك مباشرةً. اختر لغتك المفضلة للبدء.</string>
+
+    <string name="tour_library_title">مكتبتك كاملة في متناول يدك</string>
+    <string name="tour_library_desc">تصفّح الأغاني والألبومات والفنانين والأنواع وقوائم التشغيل عبر محرّك Media3، واستخدم القائمة العائمة للوصول السريع للبحث والبلوتوث والمظهر والإعدادات.</string>
+    <string name="tour_chip_offline">بدون إنترنت</string>
+    <string name="tour_chip_media3">محرّك Media3</string>
+    <string name="tour_chip_widget">ويدجت أنيق</string>
+
+    <string name="tour_bt_title">ذكاء أجهزة البلوتوث</string>
+    <string name="tour_bt_desc">يعرض قراءات البطارية الحقيقية فقط من مصادر متعددة مع معلومات الترميز و14 مجسمًا أصليًا تتطابق تلقائيًا مع سماعتك.</string>
+    <string name="tour_bt_hint">اسحب أو اضغط على المجسم للتجربة</string>
+
+    <string name="tour_quran_title">حماية التلاوات ومضاعفة الصوت</string>
+    <string name="tour_quran_desc">التلاوات القرآنية والأذان والرقية والدعاء والأذكار لا تُدمج مع غيرها ولا يُخفَّض صوتها مبكرًا داخل محرّك التشغيل نفسه.</string>
+    <string name="tour_boost_note">مع إمكانية مضاعفة الصوت تدريجيًا حتى 300% للمقاطع الهادئة عند الحاجة.</string>
+
+    <string name="tour_style_title">اختر المظهر الذي يناسبك</string>
+    <string name="tour_style_desc">جرّب أنماط التصميم الخمسة والوضع الفاتح أو الداكن الآن، وتتكيّف أيقونة التطبيق تلقائيًا مع اختيارك.</string>
+
+    <string name="tablet_empty_title">لا يوجد تشغيل حاليًا</string>
+    <string name="tablet_empty_desc">اختر أي مقطع من المكتبة أو ابدأ التشغيل العشوائي للمكتبة كاملة.</string>
+    <string name="tablet_open_player">توسيع المشغّل</string>
+    <string name="tablet_audio_devices">الأجهزة</string>
+    <string name="tablet_toggle_theme">المظهر</string>
 </resources>

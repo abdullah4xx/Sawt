@@ -214,7 +214,7 @@ object UpdateCenter {
         scope.launch {
             try {
                 val directory = File(context.cacheDir, "updates").apply { mkdirs() }
-                val fileName = release.apkName.ifEmpty { "auxio-${release.versionName}.apk" }
+                val fileName = release.apkName.ifEmpty { "sawt-${release.versionName}.apk" }
                 val target = File(directory, fileName)
                 if (target.exists()) target.delete()
                 downloadFile(release.apkUrl, target) { percent ->

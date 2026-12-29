@@ -161,6 +161,7 @@ fun SettingsScreen(
 
             SettingsCategory.ABOUT ->
                 AboutSettingsPage(
+                    onReplayTour = { viewModel.openOnboardingTour() },
                     onBack = { viewModel.openSettingsCategory(SettingsCategory.HUB) },
                 )
         }
@@ -875,7 +876,10 @@ private fun MusicSettingsPage(
 }
 
 @Composable
-private fun AboutSettingsPage(onBack: () -> Unit) {
+private fun AboutSettingsPage(
+    onReplayTour: () -> Unit,
+    onBack: () -> Unit,
+) {
     val context = LocalContext.current
     val currentVersion =
         remember(context) {
@@ -1243,6 +1247,14 @@ private fun AboutSettingsPage(onBack: () -> Unit) {
                             ) {
                                 Text(stringResource(R.string.about_link_issues), maxLines = 1)
                             }
+                        }
+                        AdaptiveButton(
+                            onClick = onReplayTour,
+                            variant = InkletVariant.Outline,
+                            modifier = Modifier.fillMaxWidth().testTag("about_replay_tour_button"),
+                            seed = 2216,
+                        ) {
+                            Text(stringResource(R.string.tour_replay), maxLines = 1)
                         }
                     }
                 }

@@ -33,7 +33,9 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,6 +71,9 @@ import com.example.ui.components.AuxioDialogsHost
 import com.example.ui.components.CornerDockMenu
 import com.example.ui.components.LaunchIntroOverlay
 import com.example.ui.components.MiniPlaybackBar
+import com.example.ui.components.OnboardingTourOverlay
+import com.example.ui.components.TabletNavigationRail
+import com.example.ui.components.TabletNowPlayingPane
 import com.example.ui.components.VolumeBoostOverlay
 import com.example.ui.screens.AudioDevicesScreen
 import com.example.ui.screens.DetailRouteScreen
@@ -179,6 +184,8 @@ private fun AuxioInkApp(
 ) {
     val context = LocalContext.current
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val settingsLoaded by viewModel.settingsLoaded.collectAsStateWithLifecycle()
+    val replayOnboarding by viewModel.replayOnboarding.collectAsStateWithLifecycle()
     val libraryState by viewModel.libraryState.collectAsStateWithLifecycle()
     val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
     val rootDestination by viewModel.rootDestination.collectAsStateWithLifecycle()
@@ -357,32 +364,50 @@ private fun AuxioInkApp(
                 }
             }
 
-            // Layer 1: Scrolling UI content tagged ONLY for floating MiniPlaybackBar, CornerDockMenu & In-Window Dialogs
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .then(
-                            when {
-                                isBlurStyle && overlayBlurHazeState != null ->
-                                    Modifier.hazeSource(overlayBlurHazeState)
-                                isLiquidStyle && overlayLiquidState != null ->
-                                    Modifier.layerBackdrop(overlayLiquidState)
-                                else -> Modifier
-                            },
-                        ),
-            ) {
+            // Container-based responsive breakpoint (Expanded tablet / landscape >= 840.dp)
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val isExpandedTablet = maxWidth >= 840.dp
+
+                // Layer 1: Scrolling UI content tagged ONLY for floating MiniPlaybackBar, CornerDockMenu & In-Window Dialogs
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .then(
+                                when {
+                                    isBlurStyle && overlayBlurHazeState != null ->
+                                        Modifier.hazeSource(overlayBlurHazeState)
+                                    isLiquidStyle && overlayLiquidState != null ->
+                                        Modifier.layerBackdrop(overlayLiquidState)
+                                    else -> Modifier
+                                },
+                            ),
+                ) {
                 if (isBlurStyle) {
                     BlurAmbientBackdrop(
                         ambientState = blurAmbientState,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
-                Column(modifier = Modifier.fillMaxSize()) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        val activeDetail = detailStack.lastOrNull()
-                        val effectiveDetail =
-                            if (rootDestination == RootDestination.LIBRARY) activeDetail else null
+                Row(modifier = Modifier.fillMaxSize()) {
+                    if (isExpandedTablet) {
+                        TabletNavigationRail(
+                            selected = rootDestination,
+                            isDark = resolvedDark,
+                            onSelectDestination = { viewModel.selectRoot(it) },
+                            onOpenAudioDevices = { viewModel.openSheet(ActiveSheet.AudioDevices) },
+                            onToggleTheme = {
+                                viewModel.updateSettings { current ->
+                                    current.copy(themeMode = if (resolvedDark) ThemeMode.LIGHT else ThemeMode.DARK)
+                                }
+                            },
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            val activeDetail = detailStack.lastOrNull()
+                            val effectiveDetail =
+                                if (rootDestination == RootDestination.LIBRARY) activeDetail else null
                         val isM3Style = settings.visualStyle == AppVisualStyle.MATERIAL3
                         AnimatedContent(
                             targetState = rootDestination to effectiveDetail,
@@ -495,7 +520,7 @@ private fun AuxioInkApp(
                     }
                     // In BLUR_THEME and LIQUID_GLASS, let scrolling rows glide directly beneath the floating
                     // mini player & corner dock so Haze/Liquid genuinely blur & refract live items underneath.
-                    if (!isBlurStyle && !isLiquidStyle) {
+                    if (!isExpandedTablet && !isBlurStyle && !isLiquidStyle) {
                         if (playbackState.currentSong != null) {
                             Spacer(modifier = Modifier.navigationBarsPadding().padding(bottom = 84.dp))
                         } else {
@@ -503,48 +528,76 @@ private fun AuxioInkApp(
                         }
                     }
                 }
-            }
+                if (isExpandedTablet) {
+                    val activeSong = playbackState.currentSong
+                    TabletNowPlayingPane(
+                        playbackState = playbackState,
+                        roundCovers = settings.roundCovers,
+                        isFavorite = activeSong != null && activeSong.id in favoriteIds,
+                        canShuffleAll = library.songs.isNotEmpty(),
+                        onShuffleAll = {
+                            if (library.songs.isNotEmpty()) {
+                                viewModel.playSongs(library.songs, startIndex = 0, shuffle = true)
+                            }
+                        },
+                        onTogglePlay = { viewModel.togglePlayPause() },
+                        onPrevious = { viewModel.skipToPrevious() },
+                        onNext = { viewModel.skipToNext() },
+                        onSeekTo = { viewModel.seekTo(it) },
+                        onToggleShuffle = { viewModel.toggleShuffle() },
+                        onCycleRepeat = { viewModel.cycleRepeatMode() },
+                        onToggleFavorite = {
+                            activeSong?.let { viewModel.toggleFavorite(it.id) }
+                        },
+                        onOpenQueue = { viewModel.openSheet(ActiveSheet.Queue) },
+                        onExpandNowPlaying = { viewModel.openSheet(ActiveSheet.NowPlaying) },
+                    )
+                }
+                }
+                }
 
-            // Floating MiniPlaybackBar sits OUTSIDE .layerBackdrop() so it genuinely refracts the scrolling songs & aurora
-            if (playbackState.currentSong != null) {
-                MiniPlaybackBar(
-                    playbackState = playbackState,
-                    roundCovers = settings.roundCovers,
-                    onExpand = {
-                        dockMenuExpanded = false
-                        viewModel.openSheet(ActiveSheet.NowPlaying)
-                    },
-                    onTogglePlay = { viewModel.togglePlayPause() },
-                    onNext = { viewModel.skipToNext() },
-                    modifier =
-                        Modifier
-                            .align(androidx.compose.ui.Alignment.BottomCenter)
-                            .navigationBarsPadding()
-                            .absolutePadding(right = 76.dp)
-                            .padding(bottom = AuxioSpace.md),
-                )
-            }
-
-            // Animated bottom-right corner expandable dock menu (sits OUTSIDE .layerBackdrop() for real glass refraction!)
-            CornerDockMenu(
-                selected = rootDestination,
-                selectedSettingsCategory = settingsCategory,
-                isDark = resolvedDark,
-                isPlaying = playbackState.isPlaying,
-                expanded = dockMenuExpanded,
-                onExpandedChange = { dockMenuExpanded = it },
-                onSelectDestination = { viewModel.selectRoot(it) },
-                onOpenSettingsCategory = { viewModel.openSettings(it) },
-                onToggleTheme = {
-                    viewModel.updateSettings { current ->
-                        current.copy(themeMode = if (resolvedDark) ThemeMode.LIGHT else ThemeMode.DARK)
+                // Phone-only floating MiniPlaybackBar & CornerDockMenu (outside layerBackdrop/hazeSource for real refraction!)
+                if (!isExpandedTablet) {
+                    if (playbackState.currentSong != null) {
+                        MiniPlaybackBar(
+                            playbackState = playbackState,
+                            roundCovers = settings.roundCovers,
+                            onExpand = {
+                                dockMenuExpanded = false
+                                viewModel.openSheet(ActiveSheet.NowPlaying)
+                            },
+                            onTogglePlay = { viewModel.togglePlayPause() },
+                            onNext = { viewModel.skipToNext() },
+                            modifier =
+                                Modifier
+                                    .align(androidx.compose.ui.Alignment.BottomCenter)
+                                    .navigationBarsPadding()
+                                    .absolutePadding(right = 76.dp)
+                                    .padding(bottom = AuxioSpace.md),
+                        )
                     }
-                },
-                onOpenAudioDevices = {
-                    dockMenuExpanded = false
-                    viewModel.openSheet(ActiveSheet.AudioDevices)
-                },
-            )
+
+                    CornerDockMenu(
+                        selected = rootDestination,
+                        selectedSettingsCategory = settingsCategory,
+                        isDark = resolvedDark,
+                        isPlaying = playbackState.isPlaying,
+                        expanded = dockMenuExpanded,
+                        onExpandedChange = { dockMenuExpanded = it },
+                        onSelectDestination = { viewModel.selectRoot(it) },
+                        onOpenSettingsCategory = { viewModel.openSettings(it) },
+                        onToggleTheme = {
+                            viewModel.updateSettings { current ->
+                                current.copy(themeMode = if (resolvedDark) ThemeMode.LIGHT else ThemeMode.DARK)
+                            }
+                        },
+                        onOpenAudioDevices = {
+                            dockMenuExpanded = false
+                            viewModel.openSheet(ActiveSheet.AudioDevices)
+                        },
+                    )
+                }
+            }
 
             // Full-screen Now Playing overlay with asymmetric Decelerate-Enter / Accelerate-Exit curves
             val isM3NowPlaying = settings.visualStyle == AppVisualStyle.MATERIAL3
@@ -665,6 +718,29 @@ private fun AuxioInkApp(
                 LaunchIntroOverlay(
                     reduceMotion = settings.reduceMotion,
                     onFinished = { showIntro = false },
+                )
+            }
+
+            // Interactive first-launch onboarding tour (or replayed from Settings -> About)
+            AnimatedVisibility(
+                visible = settingsLoaded && !showIntro && (!settings.onboardingCompleted || replayOnboarding),
+                enter = fadeIn(if (settings.reduceMotion) tween(1) else tween(320)),
+                exit = fadeOut(if (settings.reduceMotion) tween(1) else tween(220)),
+                modifier = Modifier.zIndex(40f),
+            ) {
+                OnboardingTourOverlay(
+                    settings = settings,
+                    onSelectLanguage = { chosen ->
+                        viewModel.updateSettings { it.copy(appLanguage = chosen) }
+                        AppLanguageManager.applyLanguage(context, chosen)
+                    },
+                    onSelectStyle = { chosen ->
+                        viewModel.updateSettings { it.copy(visualStyle = chosen) }
+                    },
+                    onSelectThemeMode = { chosen ->
+                        viewModel.updateSettings { it.copy(themeMode = chosen) }
+                    },
+                    onFinish = { viewModel.completeOnboarding() },
                 )
             }
 

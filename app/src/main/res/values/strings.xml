@@ -354,4 +354,39 @@
     <string name="dev_cat_smart_display_case">Display case</string>
     <string name="dev_cat_specialty">Hybrid specialty</string>
     <string name="dev_cat_generic">Audio device</string>
+
+    <!-- First-launch onboarding tour & tablet layout -->
+    <string name="tour_skip">Skip</string>
+    <string name="tour_back">Back</string>
+    <string name="tour_next">Next</string>
+    <string name="tour_start">Start listening</string>
+    <string name="tour_replay">Replay app tour</string>
+    <string name="tour_replay_desc">Walk through Sawt\'s features, language, and style again</string>
+    <string name="tour_step_fmt">%1$d / %2$d</string>
+
+    <string name="tour_welcome_title">Welcome to Sawt</string>
+    <string name="tour_welcome_desc">A calm, private music player for the audio already on your device. Pick your language to get started.</string>
+
+    <string name="tour_library_title">Your library, one hand away</string>
+    <string name="tour_library_desc">Browse songs, albums, artists, genres, and playlists powered by Media3. Open the floating corner dock for quick search, Bluetooth devices, theme, and settings.</string>
+    <string name="tour_chip_offline">100% offline</string>
+    <string name="tour_chip_media3">Media3 engine</string>
+    <string name="tour_chip_widget">Home widget</string>
+
+    <string name="tour_bt_title">Smart Bluetooth Intelligence</string>
+    <string name="tour_bt_desc">See honest battery levels from real system and BLE sources, audio codecs, and 14 original hardware shapes matched automatically.</string>
+    <string name="tour_bt_hint">Drag or tap the preview above</string>
+
+    <string name="tour_quran_title">Protected listening &amp; boost</string>
+    <string name="tour_quran_desc">Quran recitations, adhan, ruqyah, dua, and adhkar are never crossfaded or cut early—enforced inside the playback engine.</string>
+    <string name="tour_boost_note">Plus stepped volume boost up to 300% whenever quiet audio needs extra headroom.</string>
+
+    <string name="tour_style_title">Make it yours</string>
+    <string name="tour_style_desc">Switch between five visual styles and light/dark modes right now—the launcher icon adapts to match.</string>
+
+    <string name="tablet_empty_title">Nothing playing yet</string>
+    <string name="tablet_empty_desc">Choose any song from your library or shuffle everything to begin.</string>
+    <string name="tablet_open_player">Expand player</string>
+    <string name="tablet_audio_devices">Devices</string>
+    <string name="tablet_toggle_theme">Theme</string>
 </resources>
