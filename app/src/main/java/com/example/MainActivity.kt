@@ -60,6 +60,8 @@ import com.example.data.MusicLibrary
 import com.example.ui.ActiveSheet
 import com.example.ui.AuxioViewModel
 import com.example.ui.RootDestination
+import com.example.update.EXTRA_OPEN_UPDATES
+import com.example.update.UpdateCenter
 import com.example.ui.SettingsCategory
 import androidx.compose.ui.zIndex
 import com.example.ui.components.AuxioDialogsHost
@@ -104,6 +106,7 @@ class MainActivity : ComponentActivity() {
     private var desiredVisualStyle: AppVisualStyle? = null
     private var volumeKeyInterceptor: ((KeyEvent) -> Boolean)? = null
     private var openNowPlayingRequest = mutableStateOf(0)
+    private var openUpdatesRequest = mutableStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -111,9 +114,14 @@ class MainActivity : ComponentActivity() {
         if (intent?.getBooleanExtra(com.example.widget.AuxioMusicWidgetProvider.EXTRA_OPEN_NOW_PLAYING, false) == true) {
             openNowPlayingRequest.value += 1
         }
+        if (intent?.getBooleanExtra(EXTRA_OPEN_UPDATES, false) == true) {
+            openUpdatesRequest.value += 1
+        }
+        UpdateCenter.maybeAutoCheck(applicationContext)
         setContent {
             AuxioInkApp(
                 openNowPlayingSignal = openNowPlayingRequest.value,
+                openUpdatesSignal = openUpdatesRequest.value,
                 onResolvedIconStateChanged = { style, isDark ->
                     desiredVisualStyle = style
                     desiredDarkIcon = isDark
@@ -128,6 +136,9 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         if (intent.getBooleanExtra(com.example.widget.AuxioMusicWidgetProvider.EXTRA_OPEN_NOW_PLAYING, false)) {
             openNowPlayingRequest.value += 1
+        }
+        if (intent.getBooleanExtra(EXTRA_OPEN_UPDATES, false)) {
+            openUpdatesRequest.value += 1
         }
     }
 
@@ -153,6 +164,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AuxioInkApp(
     openNowPlayingSignal: Int,
+    openUpdatesSignal: Int = 0,
     onResolvedIconStateChanged: (AppVisualStyle, Boolean) -> Unit,
     onRegisterVolumeKeyHandler: (((KeyEvent) -> Boolean)?) -> Unit,
     viewModel: AuxioViewModel = viewModel(),
@@ -211,6 +223,14 @@ private fun AuxioInkApp(
         if (openNowPlayingSignal > 0) {
             showIntro = false
             pendingWidgetOpen = true
+        }
+    }
+
+    LaunchedEffect(openUpdatesSignal) {
+        if (openUpdatesSignal > 0) {
+            showIntro = false
+            dockMenuExpanded = false
+            viewModel.openSettings(SettingsCategory.ABOUT)
         }
     }
 

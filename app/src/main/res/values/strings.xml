@@ -186,12 +186,24 @@
     <string name="lbl_latest_version">Latest version</string>
     <string name="lbl_version_unknown">—</string>
     <string name="lbl_auto_check_updates">Check for updates automatically</string>
-    <string name="lbl_auto_check_updates_desc">Ready to connect to your update source later</string>
+    <string name="lbl_auto_check_updates_desc">Checks GitHub Releases when the app opens</string>
     <string name="lbl_check_for_updates">Check for updates</string>
     <string name="lbl_install_update">Install update</string>
     <string name="lbl_release_notes">Release notes</string>
     <string name="msg_release_notes_placeholder">Details for future updates will appear here.</string>
     <string name="msg_update_source_not_connected">Update source is not connected yet.</string>
+    <string name="msg_update_checking">Checking…</string>
+    <string name="msg_update_uptodate">You are on the latest version.</string>
+    <string name="msg_update_available">Version %1$s is ready to install.</string>
+    <string name="msg_update_downloading">Downloading %1$d%%</string>
+    <string name="msg_update_ready">Downloaded. Tap Install to finish.</string>
+    <string name="msg_update_failed">Could not check for updates.</string>
+    <string name="msg_update_checksum_failed">The downloaded file did not match its checksum.</string>
+    <string name="msg_update_signature_mismatch">The downloaded file was not signed with this app\'s key, so it was discarded.</string>
+    <string name="msg_update_allow_installs">Allow Auxio to install apps, then tap Install again.</string>
+    <string name="notif_update_channel">App updates</string>
+    <string name="notif_update_title">Auxio %1$s is ready</string>
+    <string name="notif_update_body">Tap to open the updates page</string>
     <string name="lbl_volume_boost" formatted="false">Volume boost (300%)</string>
     <string name="set_volume_boost_desc" formatted="false">Press Volume Up at 100% to boost to 150%, 200%, and 300%</string>
     <string name="lbl_volume_boost_active">Volume Boost</string>

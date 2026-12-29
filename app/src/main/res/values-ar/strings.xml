@@ -186,12 +186,24 @@
     <string name="lbl_latest_version">أحدث إصدار</string>
     <string name="lbl_version_unknown">—</string>
     <string name="lbl_auto_check_updates">البحث التلقائي عن التحديثات</string>
-    <string name="lbl_auto_check_updates_desc">جاهز للربط بمصدر التحديثات لاحقاً</string>
+    <string name="lbl_auto_check_updates_desc">يفحص إصدارات GitHub عند فتح التطبيق</string>
     <string name="lbl_check_for_updates">البحث عن تحديث</string>
     <string name="lbl_install_update">تثبيت التحديث</string>
     <string name="lbl_release_notes">ملاحظات الإصدار</string>
     <string name="msg_release_notes_placeholder">ستظهر هنا تفاصيل التغييرات مع التحديثات القادمة.</string>
     <string name="msg_update_source_not_connected">مصدر التحديثات غير مربوط بعد.</string>
+    <string name="msg_update_checking">جارٍ البحث…</string>
+    <string name="msg_update_uptodate">أنت على أحدث إصدار.</string>
+    <string name="msg_update_available">الإصدار %1$s جاهز للتثبيت.</string>
+    <string name="msg_update_downloading">جارٍ التنزيل %1$d%%</string>
+    <string name="msg_update_ready">تم التنزيل. اضغط تثبيت للإكمال.</string>
+    <string name="msg_update_failed">تعذر البحث عن تحديث.</string>
+    <string name="msg_update_checksum_failed">الملف المنزل لا يطابق بصمته.</string>
+    <string name="msg_update_signature_mismatch">الملف المنزل غير موقّع بمفتاح هذا التطبيق، فتم حذفه.</string>
+    <string name="msg_update_allow_installs">اسمح لـAuxio بتثبيت التطبيقات ثم اضغط تثبيت مرة أخرى.</string>
+    <string name="notif_update_channel">تحديثات التطبيق</string>
+    <string name="notif_update_title">Auxio %1$s جاهز</string>
+    <string name="notif_update_body">اضغط لفتح صفحة التحديثات</string>
     <string name="lbl_volume_boost" formatted="false">تضخيم الصوت (300%)</string>
     <string name="set_volume_boost_desc" formatted="false">اضغط زر رفع الصوت عند 100% للرفع إلى 150% ثم 200% ثم 300%</string>
     <string name="lbl_volume_boost_active">تضخيم الصوت</string>

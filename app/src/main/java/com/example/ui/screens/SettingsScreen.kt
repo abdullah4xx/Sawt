@@ -56,6 +56,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.AuxioSettings
 import com.example.data.formatDuration
+import com.example.update.UpdateCenter
+import com.example.update.UpdateState
 import com.example.ui.ActiveSheet
 import com.example.ui.AuxioViewModel
 import com.example.ui.SettingsCategory
@@ -680,9 +682,45 @@ private fun AboutSettingsPage(onBack: () -> Unit) {
                 "v${info.versionName ?: "1.0"} ($code)"
             }.getOrDefault("v1.0")
         }
-    var autoCheckEnabled by remember { mutableStateOf(false) }
-    val notConnectedMsg = stringResource(R.string.msg_update_source_not_connected)
+    val updateState by UpdateCenter.state.collectAsStateWithLifecycle()
+    var autoCheckEnabled by remember { mutableStateOf(UpdateCenter.autoCheckEnabled(context)) }
     val isDark = LocalLiquidDarkProgress.current >= 0.5f
+    val busy = updateState is UpdateState.Checking || updateState is UpdateState.Downloading
+    val canInstall = updateState is UpdateState.Available || updateState is UpdateState.Ready
+    val latestLabel =
+        when (val current = updateState) {
+            is UpdateState.Available -> "v${current.release.versionName}"
+            is UpdateState.Downloading -> "v${current.release.versionName}"
+            is UpdateState.Ready -> "v${current.release.versionName}"
+            is UpdateState.UpToDate -> "v${current.installedVersionName}"
+            else -> stringResource(R.string.lbl_version_unknown)
+        }
+    val checkLabel =
+        if (busy) stringResource(R.string.msg_update_checking) else stringResource(R.string.lbl_check_for_updates)
+    val installLabel =
+        when (val current = updateState) {
+            is UpdateState.Downloading -> stringResource(R.string.msg_update_downloading, current.progress)
+            else -> stringResource(R.string.lbl_install_update)
+        }
+    val statusText =
+        when (val current = updateState) {
+            is UpdateState.UpToDate -> stringResource(R.string.msg_update_uptodate)
+            is UpdateState.Available -> stringResource(R.string.msg_update_available, current.release.versionName)
+            is UpdateState.Downloading -> stringResource(R.string.msg_update_downloading, current.progress)
+            is UpdateState.Ready -> stringResource(R.string.msg_update_ready)
+            is UpdateState.Failed -> current.message
+            is UpdateState.Checking -> stringResource(R.string.msg_update_checking)
+            UpdateState.Idle -> null
+        }
+    val notesText =
+        (
+            when (val current = updateState) {
+                is UpdateState.Available -> current.release.notes
+                is UpdateState.Downloading -> current.release.notes
+                is UpdateState.Ready -> current.release.notes
+                else -> ""
+            }
+        ).ifBlank { stringResource(R.string.msg_release_notes_placeholder) }
 
     BlurFloatingTopBarScaffold(
         topBar = { haze ->
@@ -788,9 +826,9 @@ private fun AboutSettingsPage(onBack: () -> Unit) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
-                                text = stringResource(R.string.lbl_version_unknown),
+                                text = latestLabel,
                                 style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.testTag("about_latest_version"),
                             )
                         }
@@ -816,7 +854,10 @@ private fun AboutSettingsPage(onBack: () -> Unit) {
                             }
                             InkletToggle(
                                 checked = autoCheckEnabled,
-                                onCheckedChange = { autoCheckEnabled = it },
+                                onCheckedChange = { enabled ->
+                                    autoCheckEnabled = enabled
+                                    UpdateCenter.setAutoCheckEnabled(context, enabled)
+                                },
                                 modifier = Modifier.testTag("about_auto_check_toggle"),
                                 seed = 2206,
                             )
@@ -827,9 +868,8 @@ private fun AboutSettingsPage(onBack: () -> Unit) {
                             horizontalArrangement = Arrangement.spacedBy(AuxioSpace.sm),
                         ) {
                             AdaptiveButton(
-                                onClick = {
-                                    Toast.makeText(context, notConnectedMsg, Toast.LENGTH_SHORT).show()
-                                },
+                                onClick = { UpdateCenter.check(context) },
+                                enabled = !busy,
                                 variant = InkletVariant.Outline,
                                 modifier = Modifier.weight(1f).testTag("about_check_update_button"),
                                 seed = 2207,
@@ -841,22 +881,31 @@ private fun AboutSettingsPage(onBack: () -> Unit) {
                                 )
                                 Spacer(modifier = Modifier.width(AuxioSpace.xs))
                                 Text(
-                                    text = stringResource(R.string.lbl_check_for_updates),
+                                    text = checkLabel,
                                     maxLines = 1,
                                 )
                             }
                             AdaptiveButton(
-                                onClick = {},
-                                enabled = false,
+                                onClick = { UpdateCenter.startUpdate(context) },
+                                enabled = canInstall,
                                 variant = InkletVariant.Solid,
                                 modifier = Modifier.weight(1f).testTag("about_install_update_button"),
                                 seed = 2208,
                             ) {
                                 Text(
-                                    text = stringResource(R.string.lbl_install_update),
+                                    text = installLabel,
                                     maxLines = 1,
                                 )
                             }
+                        }
+
+                        statusText?.let { message ->
+                            Text(
+                                text = message,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("about_update_status"),
+                            )
                         }
                     }
                 }
@@ -880,9 +929,10 @@ private fun AboutSettingsPage(onBack: () -> Unit) {
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
-                            text = stringResource(R.string.msg_release_notes_placeholder),
+                            text = notesText,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("about_release_notes"),
                         )
                     }
                 }
