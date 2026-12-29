@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import android.content.Intent
 import android.media.audiofx.AudioEffect
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -1146,6 +1147,107 @@ private fun AboutSettingsPage(onBack: () -> Unit) {
                 }
             }
 
+            item(key = "about_highlights") {
+                InkletCard(
+                    modifier = Modifier.fillMaxWidth().testTag("about_highlights_card"),
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    ink = MaterialTheme.colorScheme.outlineVariant,
+                    cornerRadius = AuxioRadius.md,
+                    seed = 2210,
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(AuxioSpace.md),
+                        verticalArrangement = Arrangement.spacedBy(AuxioSpace.xs),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.about_highlights_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        listOf(
+                            R.string.about_highlight_bt,
+                            R.string.about_highlight_quran,
+                            R.string.about_highlight_themes,
+                            R.string.about_highlight_privacy,
+                        ).forEach { resId ->
+                            Text(
+                                text = "• ${stringResource(resId)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+
+            item(key = "about_links") {
+                val openUrl: (String) -> Unit = { url ->
+                    runCatching {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                    }
+                }
+                InkletCard(
+                    modifier = Modifier.fillMaxWidth().testTag("about_links_card"),
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    ink = MaterialTheme.colorScheme.outlineVariant,
+                    cornerRadius = AuxioRadius.md,
+                    seed = 2211,
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(AuxioSpace.md),
+                        verticalArrangement = Arrangement.spacedBy(AuxioSpace.sm),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.about_links_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(AuxioSpace.sm),
+                        ) {
+                            AdaptiveButton(
+                                onClick = { openUrl("https://abdullah4xx.github.io/Sawt/") },
+                                variant = InkletVariant.Solid,
+                                modifier = Modifier.weight(1f).testTag("about_website_button"),
+                                seed = 2212,
+                            ) {
+                                Text(stringResource(R.string.about_link_website), maxLines = 1)
+                            }
+                            AdaptiveButton(
+                                onClick = { openUrl("https://github.com/abdullah4xx/Sawt") },
+                                variant = InkletVariant.Outline,
+                                modifier = Modifier.weight(1f).testTag("about_github_button"),
+                                seed = 2213,
+                            ) {
+                                Text(stringResource(R.string.about_link_github), maxLines = 1)
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(AuxioSpace.sm),
+                        ) {
+                            AdaptiveButton(
+                                onClick = { openUrl("https://github.com/abdullah4xx/Sawt/releases/latest") },
+                                variant = InkletVariant.Outline,
+                                modifier = Modifier.weight(1f).testTag("about_releases_button"),
+                                seed = 2214,
+                            ) {
+                                Text(stringResource(R.string.about_link_releases), maxLines = 1)
+                            }
+                            AdaptiveButton(
+                                onClick = { openUrl("https://github.com/abdullah4xx/Sawt/issues") },
+                                variant = InkletVariant.Outline,
+                                modifier = Modifier.weight(1f).testTag("about_issues_button"),
+                                seed = 2215,
+                            ) {
+                                Text(stringResource(R.string.about_link_issues), maxLines = 1)
+                            }
+                        }
+                    }
+                }
+            }
+
             item(key = "about_credits") {
                 InkletCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -1164,6 +1266,11 @@ private fun AboutSettingsPage(onBack: () -> Unit) {
                         )
                         Text(
                             text = stringResource(R.string.info_credits_line),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = stringResource(R.string.about_license_line),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

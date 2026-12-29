@@ -6,6 +6,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.bluetooth.BluetoothA2dp
 import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothClass
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHeadset
 import android.bluetooth.BluetoothManager
@@ -26,10 +27,12 @@ import androidx.core.content.ContextCompat
 import com.example.R
 import com.example.audio.visual.AudioDeviceVisualCategory
 import com.example.audio.visual.DeviceVisualResolver
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,9 +41,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Independent Bluetooth Audio Device Intelligence Engine.
- * Manages real device discovery, active output tracking, profile proxies (A2DP / HFP),
- * multi-source battery monitoring, passive battery-friendly BLE telemetry scanning,
- * audio codec introspection, smart auto play/pause & wear-detection triggers, and alerts.
+ * Thread-safe main-loop orchestration, throttled passive BLE bursts, profile proxies,
+ * honest battery telemetry, audio codec introspection, smart triggers, and notifications.
  */
 class BluetoothDeviceIntelligenceEngine(
     context: Context,
@@ -55,16 +57,18 @@ class BluetoothDeviceIntelligenceEngine(
     private val batteryEngine = BatteryEngine(appContext)
     private val prefsStore = DevicePreferencesStore(appContext)
 
-    private val deviceRecords = prefsStore.loadDeviceRecords().toMutableMap()
-    private val notifiedLowBattery = mutableSetOf<String>()
+    private val deviceRecords = ConcurrentHashMap(prefsStore.loadDeviceRecords())
+    private val notifiedLowBattery = ConcurrentHashMap.newKeySet<String>()
 
     private var a2dpProxy: BluetoothA2dp? = null
     private var headsetProxy: BluetoothHeadset? = null
     private var receiverRegistered = false
     private var bleScanCallback: ScanCallback? = null
     private var bleScanStopJob: Job? = null
-    private var lastActiveConnected = false
+    private var throttledRefreshJob: Job? = null
+    private var lastActiveAddress: String? = null
     private var lastInEarState: Boolean? = null
+    private var lastSavedRecordsHash: Int = 0
 
     private val _state = MutableStateFlow(
         BluetoothEngineState(
@@ -82,7 +86,7 @@ class BluetoothDeviceIntelligenceEngine(
                 BluetoothProfile.A2DP -> a2dpProxy = proxy as? BluetoothA2dp
                 BluetoothProfile.HEADSET -> headsetProxy = proxy as? BluetoothHeadset
             }
-            refresh()
+            scheduleRefresh()
         }
 
         override fun onServiceDisconnected(profile: Int) {
@@ -90,7 +94,7 @@ class BluetoothDeviceIntelligenceEngine(
                 BluetoothProfile.A2DP -> a2dpProxy = null
                 BluetoothProfile.HEADSET -> headsetProxy = null
             }
-            refresh()
+            scheduleRefresh()
         }
     }
 
@@ -99,12 +103,12 @@ class BluetoothDeviceIntelligenceEngine(
         override fun onReceive(context: Context?, intent: Intent?) {
             val action = intent?.action ?: return
             when (action) {
-                BluetoothAdapter.ACTION_STATE_CHANGED -> refresh()
+                BluetoothAdapter.ACTION_STATE_CHANGED -> scheduleRefresh()
                 AudioManager.ACTION_AUDIO_BECOMING_NOISY -> {
                     if (_state.value.smartSettings.autoPlayPauseOnConnection) {
                         onAutoPauseRequested()
                     }
-                    refresh()
+                    scheduleRefresh()
                 }
                 ACTION_BATTERY_LEVEL_CHANGED -> {
                     val device = extractBluetoothDevice(intent)
@@ -112,19 +116,21 @@ class BluetoothDeviceIntelligenceEngine(
                     if (device != null && level in 0..100) {
                         batteryEngine.recordHfpBattery(device.address, level, System.currentTimeMillis())
                     }
-                    refresh()
+                    scheduleRefresh()
                 }
                 BluetoothDevice.ACTION_ACL_CONNECTED,
                 BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED,
                 BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED,
                 -> {
                     val device = extractBluetoothDevice(intent)
-                    if (action == BluetoothDevice.ACTION_ACL_CONNECTED && device != null) {
+                    if (action == BluetoothDevice.ACTION_ACL_CONNECTED && device != null &&
+                        (DeviceIdentification.isAudioDevice(device) || deviceRecords.containsKey(device.address))
+                    ) {
                         maybeNotifyConnection(device, connected = true)
-                        batteryEngine.readGattBatteryService(device) { refresh() }
+                        batteryEngine.readGattBatteryService(device) { scheduleRefresh() }
                         startPassiveBleBurstScan(durationMs = 10_000L)
                     }
-                    refresh()
+                    scheduleRefresh()
                 }
                 BluetoothDevice.ACTION_ACL_DISCONNECTED,
                 BluetoothDevice.ACTION_BOND_STATE_CHANGED,
@@ -132,9 +138,14 @@ class BluetoothDeviceIntelligenceEngine(
                     val device = extractBluetoothDevice(intent)
                     if (action == BluetoothDevice.ACTION_ACL_DISCONNECTED && device != null) {
                         notifiedLowBattery.remove(device.address)
-                        maybeNotifyConnection(device, connected = false)
+                        if (lastActiveAddress == device.address) {
+                            lastInEarState = null
+                        }
+                        if (DeviceIdentification.isAudioDevice(device) || deviceRecords.containsKey(device.address)) {
+                            maybeNotifyConnection(device, connected = false)
+                        }
                     }
-                    refresh()
+                    scheduleRefresh()
                 }
             }
         }
@@ -164,8 +175,20 @@ class BluetoothDeviceIntelligenceEngine(
 
     fun onPermissionsUpdated() {
         bindProfileProxiesIfPermitted()
-        refresh()
-        startPassiveBleBurstScan(durationMs = 10_000L)
+        refresh(requestBleScan = true)
+    }
+
+    private fun scheduleRefresh() {
+        scope.launch { refresh(requestBleScan = false) }
+    }
+
+    /** Coalesces rapid BLE advertisement bursts to at most once every 1.2s. */
+    private fun scheduleThrottledBleRefresh() {
+        if (throttledRefreshJob?.isActive == true) return
+        throttledRefreshJob = scope.launch {
+            delay(BLE_REFRESH_THROTTLE_MS)
+            refresh(requestBleScan = false)
+        }
     }
 
     private fun bindProfileProxiesIfPermitted() {
@@ -187,6 +210,8 @@ class BluetoothDeviceIntelligenceEngine(
         val nowMs = System.currentTimeMillis()
 
         if (!permitted || !enabled || adapter == null) {
+            lastActiveAddress = null
+            lastInEarState = null
             _state.value = _state.value.copy(
                 hasPermission = permitted,
                 isBluetoothEnabled = enabled,
@@ -205,18 +230,29 @@ class BluetoothDeviceIntelligenceEngine(
         val btOutputs = AudioIntelligence.getBluetoothOutputDevices(audioManager)
 
         val candidates = LinkedHashMap<String, BluetoothDevice>()
-        (a2dpConnected + hfpConnected + bonded).forEach { dev ->
-            if (DeviceIdentification.isAudioDevice(dev)) {
+        // Always include actively connected A2DP/HFP audio devices even if their Bluetooth class is uncategorized.
+        (a2dpConnected + hfpConnected).forEach { dev -> candidates[dev.address] = dev }
+        bonded.forEach { dev ->
+            if (!candidates.containsKey(dev.address) && DeviceIdentification.isAudioDevice(dev)) {
                 candidates[dev.address] = dev
             }
         }
 
+        var recordsDirty = false
         val discovered = candidates.values.map { device ->
             val address = device.address
             val isA2dp = a2dpConnected.any { it.address == address }
             val isHfp = hfpConnected.any { it.address == address }
             val isConnected = isA2dp || isHfp
             val hwName = runCatching { device.name }.getOrNull().orEmpty().ifBlank { address }
+            val btClass = runCatching { device.bluetoothClass }.getOrNull()
+            val devClass = btClass?.deviceClass ?: 0
+            // Never attribute randomized-MAC earbud proximity broadcasts to loudspeakers or car audio!
+            val allowProximityFallback =
+                devClass != BluetoothClass.Device.AUDIO_VIDEO_LOUDSPEAKER &&
+                    devClass != BluetoothClass.Device.AUDIO_VIDEO_CAR_AUDIO &&
+                    devClass != BluetoothClass.Device.AUDIO_VIDEO_PORTABLE_AUDIO &&
+                    devClass != BluetoothClass.Device.AUDIO_VIDEO_HIFI_AUDIO
 
             val matchingOutput = btOutputs.firstOrNull { info ->
                 val pName = info.productName?.toString().orEmpty()
@@ -237,12 +273,13 @@ class BluetoothDeviceIntelligenceEngine(
                 lastKnownHardwareName = hwName,
                 lastSeenMs = if (isConnected) nowMs else (record?.lastSeenMs ?: 0L),
             )
-            if (isConnected) {
+            if (isConnected && (record == null || record.lastKnownHardwareName != hwName || nowMs - record.lastSeenMs > 60_000L)) {
                 deviceRecords[address] = updatedRecord
+                recordsDirty = true
             }
 
-            val battery = batteryEngine.buildSnapshot(address, isConnected, isActive, nowMs)
-            val protoSubHint = batteryEngine.getProtocolSubHint(address, isActive, nowMs)
+            val battery = batteryEngine.buildSnapshot(address, isConnected, isActive, allowProximityFallback, nowMs)
+            val protoSubHint = batteryEngine.getProtocolSubHint(address, isActive, allowProximityFallback, nowMs)
             val hint = DeviceIdentification.buildHint(
                 device = device,
                 audioOutput = matchingOutput,
@@ -260,7 +297,6 @@ class BluetoothDeviceIntelligenceEngine(
                 isA2dpConnected = isA2dp,
             )
 
-            val btClass = runCatching { device.bluetoothClass }.getOrNull()
             DiscoveredAudioDevice(
                 address = address,
                 hardwareName = hwName,
@@ -270,7 +306,7 @@ class BluetoothDeviceIntelligenceEngine(
                 isPaired = runCatching { device.bondState == BluetoothDevice.BOND_BONDED }.getOrDefault(false),
                 isFavorite = record?.isFavorite ?: false,
                 majorDeviceClass = btClass?.majorDeviceClass ?: 0,
-                deviceClass = btClass?.deviceClass ?: 0,
+                deviceClass = devClass,
                 deviceType = runCatching { device.type }.getOrDefault(BluetoothDevice.DEVICE_TYPE_UNKNOWN),
                 battery = battery,
                 audio = audioCaps,
@@ -285,7 +321,11 @@ class BluetoothDeviceIntelligenceEngine(
                 .thenBy { it.displayName.lowercase() },
         )
 
-        prefsStore.saveDeviceRecords(deviceRecords)
+        if (recordsDirty || deviceRecords.hashCode() != lastSavedRecordsHash) {
+            lastSavedRecordsHash = deviceRecords.hashCode()
+            prefsStore.saveDeviceRecords(deviceRecords)
+        }
+
         val active = discovered.firstOrNull { it.isActiveOutput } ?: discovered.firstOrNull { it.isConnected }
         handleSmartTriggers(active)
 
@@ -300,7 +340,7 @@ class BluetoothDeviceIntelligenceEngine(
 
         if (requestBleScan && active != null) {
             candidates[active.address]?.let { activeBt ->
-                batteryEngine.readGattBatteryService(activeBt) { refresh(requestBleScan = false) }
+                batteryEngine.readGattBatteryService(activeBt) { scheduleRefresh() }
             }
             startPassiveBleBurstScan(durationMs = 10_000L)
         }
@@ -318,8 +358,8 @@ class BluetoothDeviceIntelligenceEngine(
                 val record = result.scanRecord ?: return
                 val now = System.currentTimeMillis()
                 val parsed = DeviceProtocolPluginRegistry.parse(record, now) ?: return
-                batteryEngine.recordAdvertisementFrame(result.device?.address, parsed, now)
-                refresh(requestBleScan = false)
+                batteryEngine.recordAdvertisementFrame(result.device?.address, parsed, result.rssi, now)
+                scheduleThrottledBleRefresh()
             }
         }
         bleScanCallback = callback
@@ -352,16 +392,17 @@ class BluetoothDeviceIntelligenceEngine(
 
     private fun handleSmartTriggers(active: DiscoveredAudioDevice?) {
         val smart = _state.value.smartSettings
-        val nowConnected = active != null
+        val prevAddress = lastActiveAddress
+        val currentAddress = active?.address
 
-        // Auto-resume on reconnect (auto-pause already fires on ACTION_AUDIO_BECOMING_NOISY)
-        if (!lastActiveConnected && nowConnected && smart.autoPlayPauseOnConnection) {
-            // Do not blindly blast music when opening the app; only trigger on genuine live transitions.
-            if (lastActiveConnected != nowConnected && _state.value.lastScanAtMs > 0L) {
+        // Reset wear-detection state whenever the active audio device switches or disconnects.
+        if (prevAddress != currentAddress) {
+            lastInEarState = null
+            if (prevAddress == null && currentAddress != null && smart.autoPlayPauseOnConnection && _state.value.lastScanAtMs > 0L) {
                 onAutoResumeRequested()
             }
         }
-        lastActiveConnected = nowConnected
+        lastActiveAddress = currentAddress
 
         // In-ear wear detection (when supported by live BLE telemetry)
         if (smart.wearDetectionEnabled && active != null) {
@@ -380,8 +421,7 @@ class BluetoothDeviceIntelligenceEngine(
         // Low-battery alert once per connection session per device
         if (smart.lowBatteryAlertsEnabled && active != null) {
             val lowest = active.battery.primaryPercent
-            if (lowest != null && lowest in 1..smart.lowBatteryThreshold && !notifiedLowBattery.contains(active.address)) {
-                notifiedLowBattery.add(active.address)
+            if (lowest != null && lowest in 1..smart.lowBatteryThreshold && notifiedLowBattery.add(active.address)) {
                 postNotification(
                     id = active.address.hashCode(),
                     title = appContext.getString(R.string.audio_dev_notif_low_bat_title, active.displayName),
@@ -433,6 +473,7 @@ class BluetoothDeviceIntelligenceEngine(
     fun toggleFavorite(address: String) {
         val current = deviceRecords[address] ?: DevicePreferenceRecord(address = address)
         deviceRecords[address] = current.copy(isFavorite = !current.isFavorite)
+        lastSavedRecordsHash = deviceRecords.hashCode()
         prefsStore.saveDeviceRecords(deviceRecords)
         refresh(requestBleScan = false)
     }
@@ -440,6 +481,7 @@ class BluetoothDeviceIntelligenceEngine(
     fun renameDevice(address: String, customName: String?) {
         val current = deviceRecords[address] ?: DevicePreferenceRecord(address = address)
         deviceRecords[address] = current.copy(customName = customName?.trim()?.takeIf { it.isNotEmpty() })
+        lastSavedRecordsHash = deviceRecords.hashCode()
         prefsStore.saveDeviceRecords(deviceRecords)
         refresh(requestBleScan = false)
     }
@@ -447,6 +489,7 @@ class BluetoothDeviceIntelligenceEngine(
     fun setVisualOverride(address: String, category: AudioDeviceVisualCategory?) {
         val current = deviceRecords[address] ?: DevicePreferenceRecord(address = address)
         deviceRecords[address] = current.copy(visualOverride = category)
+        lastSavedRecordsHash = deviceRecords.hashCode()
         prefsStore.saveDeviceRecords(deviceRecords)
         refresh(requestBleScan = false)
     }
@@ -483,6 +526,8 @@ class BluetoothDeviceIntelligenceEngine(
         }
 
     fun release() {
+        throttledRefreshJob?.cancel()
+        throttledRefreshJob = null
         stopBleScan()
         batteryEngine.release()
         if (receiverRegistered) {
@@ -494,11 +539,13 @@ class BluetoothDeviceIntelligenceEngine(
         headsetProxy?.let { proxy -> runCatching { adapter?.closeProfileProxy(BluetoothProfile.HEADSET, proxy) } }
         a2dpProxy = null
         headsetProxy = null
+        scope.cancel()
     }
 
     companion object {
         private const val ACTION_BATTERY_LEVEL_CHANGED = "android.bluetooth.device.action.BATTERY_LEVEL_CHANGED"
         private const val EXTRA_BATTERY_LEVEL = "android.bluetooth.device.extra.BATTERY_LEVEL"
         private const val CHANNEL_ID = "sawt_audio_devices"
+        private const val BLE_REFRESH_THROTTLE_MS = 1_200L
     }
 }

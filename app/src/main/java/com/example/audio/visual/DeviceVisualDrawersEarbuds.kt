@@ -254,7 +254,7 @@ private fun DrawScope.drawStemlessPair(
             // Acoustic mic vent & tiny status LED
             drawRoundRect(
                 color = p.innerCavity,
-                topLeft = Offset((cx - 3.5f) * u, (top / u + 26f) * u),
+                topLeft = Offset((cx - 3.5f) * u, 63f * u),
                 size = Size(7f * u, 3f * u),
                 cornerRadius = CornerRadius(1.5f * u, 1.5f * u),
             )

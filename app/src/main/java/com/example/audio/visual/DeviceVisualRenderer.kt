@@ -112,7 +112,7 @@ fun AudioDeviceVisual(
                         cameraDistance = 12f * density
                     },
             ) {
-                if (targetCategory.ordinal <= AudioDeviceVisualCategory.BONE_CONDUCTION.ordinal) {
+                if (isEarbudVisualCategory(targetCategory)) {
                     drawEarbudCategory(targetCategory, palette, state, anim)
                 } else {
                     drawHeadsetOrOtherCategory(targetCategory, palette, state, anim)
@@ -121,3 +121,16 @@ fun AudioDeviceVisual(
         }
     }
 }
+
+private fun isEarbudVisualCategory(category: AudioDeviceVisualCategory): Boolean =
+    when (category) {
+        AudioDeviceVisualCategory.TWS_OPEN,
+        AudioDeviceVisualCategory.TWS_IN_EAR,
+        AudioDeviceVisualCategory.STEMLESS,
+        AudioDeviceVisualCategory.STEM_STYLE,
+        AudioDeviceVisualCategory.OPEN_EAR,
+        AudioDeviceVisualCategory.EAR_HOOK,
+        AudioDeviceVisualCategory.BONE_CONDUCTION,
+        -> true
+        else -> false
+    }

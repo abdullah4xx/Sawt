@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Sawt</string>
-    <string name="info_app_desc">مشغّل صوتيات بسيط وأنيق لنظام أندرويد.</string>
-    <string name="info_version_line">Sawt • حبر وورق • Media3</string>
+    <string name="info_app_desc">مشغّل صوتيات أنيق يحترم خصوصيتك، مع ذكاء أجهزة البلوتوث وحماية التلاوات القرآنية.</string>
+    <string name="info_version_line">Sawt • Media3 • مفتوح المصدر (GPL-3.0)</string>
 
     <!-- Navigation & Labels -->
     <string name="nav_library">المكتبة</string>
@@ -149,7 +149,18 @@
     <string name="set_content_desc">الأقسام، الترتيب، الملفات وإعادة الفحص</string>
     <string name="set_equalizer_desc">فتح مُعادِل الصوت في الجهاز</string>
     <string name="msg_equalizer_unavailable">لا يوجد مُعادِل صوتي متاح على هذا الجهاز.</string>
-    <string name="info_credits_line">واجهة مستوحاة من الورق والحبر ومبنية باستخدام inklet وMedia3، اعتمادًا على مشروع Auxio.</string>
+    <string name="info_credits_line">مبني على مشروع Auxio من OxygenCobalt مع مكوّنات Inklet (رخصة MIT) ومحرّك AndroidX Media3.</string>
+    <string name="about_license_line">مرخّص تحت رخصة GNU GPL v3.0. بدون إعلانات أو تتبّع أو أي خوادم خارج فحص التحديثات من GitHub.</string>
+    <string name="about_highlights_title">أبرز المزايا</string>
+    <string name="about_highlight_bt">ذكاء أجهزة البلوتوث بقراءات بطارية حقيقية و14 مجسمًا أصليًا بدون شعارات</string>
+    <string name="about_highlight_quran">حماية التلاوات القرآنية والأذكار داخل محرّك التشغيل نفسه</string>
+    <string name="about_highlight_themes">5 أنماط تصميم متكاملة مع أيقونات تطبيق مطابقة بالوضعين الفاتح والداكن</string>
+    <string name="about_highlight_privacy">تشغيل محلي كامل مع مضاعفة الصوت حتى 300% وتحديثات موثّقة بـ SHA-256</string>
+    <string name="about_links_title">المشروع والروابط</string>
+    <string name="about_link_website">الموقع الرسمي</string>
+    <string name="about_link_github">GitHub</string>
+    <string name="about_link_releases">الإصدارات</string>
+    <string name="about_link_issues">الإبلاغ عن مشكلة</string>
     <string name="fmt_tabs_count">%1$d أقسام</string>
     <string name="fmt_minutes">%1$d دقيقة</string>
     <string name="fmt_timer_remaining">يتوقف خلال %1$s</string>
@@ -323,6 +334,9 @@
     <string name="audio_dev_notif_low_bat_body">وصلت نسبة %1$s إلى %2$d%%</string>
     <string name="audio_dev_ble_scanning">جارٍ البحث عن قراءات دقيقة…</string>
     <string name="audio_dev_ble_idle">المراقبة المباشرة نشطة</string>
+    <string name="audio_dev_updated_now">حُدّثت الآن</string>
+    <string name="audio_dev_updated_min">حُدّثت منذ %1$d دقيقة</string>
+    <string name="audio_dev_stale_label">قد تكون القراءة قديمة</string>
 
     <!-- 14 Visual Library Categories -->
     <string name="dev_cat_tws_open">لاسلكية مفتوحة</string>

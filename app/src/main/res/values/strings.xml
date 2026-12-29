@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Sawt</string>
-    <string name="info_app_desc">A clean music player for Android.</string>
-    <string name="info_version_line">Sawt • Inklet Edition • Media3</string>
+    <string name="info_app_desc">A clean, private music player for Android with Bluetooth intelligence and Quran recitation protection.</string>
+    <string name="info_version_line">Sawt • Media3 • Open Source (GPL-3.0)</string>
 
     <!-- Navigation & Labels -->
     <string name="nav_library">Library</string>
@@ -149,7 +149,18 @@
     <string name="set_content_desc">Tabs, sorting, file filtering, artists &amp; rescan</string>
     <string name="set_equalizer_desc">Open your device equalizer</string>
     <string name="msg_equalizer_unavailable">No system equalizer found on this device.</string>
-    <string name="info_credits_line">Ink-on-paper interface crafted with inklet and Media3. Built on the Auxio codebase by OxygenCobalt.</string>
+    <string name="info_credits_line">Built on the Auxio codebase by OxygenCobalt with Inklet ink-style components (MIT) and AndroidX Media3.</string>
+    <string name="about_license_line">Licensed under GNU GPL v3.0. Zero ads, zero tracking, and no external servers beyond GitHub release checks.</string>
+    <string name="about_highlights_title">Highlights</string>
+    <string name="about_highlight_bt">Bluetooth Audio Device Intelligence with real battery sources and 14 original device shapes</string>
+    <string name="about_highlight_quran">Quran recitation safeguard enforced directly inside the playback engine</string>
+    <string name="about_highlight_themes">Five cohesive visual styles (Inklet, Material 3, Liquid Glass, Blur, Nothing OS) with matching icons</string>
+    <string name="about_highlight_privacy">Local-first playback with volume boost up to 300% and SHA-256 verified self-updates</string>
+    <string name="about_links_title">Project &amp; links</string>
+    <string name="about_link_website">Website</string>
+    <string name="about_link_github">GitHub</string>
+    <string name="about_link_releases">Releases</string>
+    <string name="about_link_issues">Report issue</string>
     <string name="fmt_tabs_count">%1$d tabs</string>
     <string name="fmt_minutes">%1$d minutes</string>
     <string name="fmt_timer_remaining">Pausing in %1$s</string>
@@ -323,6 +334,9 @@
     <string name="audio_dev_notif_low_bat_body">%1$s is down to %2$d%%</string>
     <string name="audio_dev_ble_scanning">Scanning BLE telemetry…</string>
     <string name="audio_dev_ble_idle">Live monitoring active</string>
+    <string name="audio_dev_updated_now">Updated just now</string>
+    <string name="audio_dev_updated_min">Updated %1$d min ago</string>
+    <string name="audio_dev_stale_label">May be outdated</string>
 
     <!-- 14 Visual Library Categories -->
     <string name="dev_cat_tws_open">Open-fit TWS</string>

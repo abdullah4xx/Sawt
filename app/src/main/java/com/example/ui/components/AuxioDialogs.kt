@@ -3,6 +3,7 @@ package com.example.ui.components
 import android.app.Activity
 import android.app.RecoverableSecurityException
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.widget.Toast
@@ -1136,6 +1137,7 @@ private fun AuxioDialogsHostContent(
         }
 
         ActiveSheet.About -> {
+            val dialogContext = LocalContext.current
             InkDialogShell(title = stringResource(R.string.lbl_about), onDismiss = onDismiss) {
                 Column(verticalArrangement = Arrangement.spacedBy(AuxioSpace.sm)) {
                     Text(
@@ -1153,9 +1155,25 @@ private fun AuxioDialogsHostContent(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    Text(
+                        text = stringResource(R.string.about_license_line),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     DialogButtons(
-                        cancelLabel = stringResource(R.string.lbl_cancel),
-                        onCancel = onDismiss,
+                        cancelLabel = stringResource(R.string.about_link_github),
+                        confirmLabel = stringResource(R.string.about_link_website),
+                        onCancel = {
+                            runCatching {
+                                dialogContext.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/abdullah4xx/Sawt")))
+                            }
+                        },
+                        onConfirm = {
+                            runCatching {
+                                dialogContext.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://abdullah4xx.github.io/Sawt/")))
+                            }
+                            onDismiss()
+                        },
                     )
                 }
             }

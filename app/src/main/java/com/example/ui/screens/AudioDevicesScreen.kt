@@ -85,11 +85,8 @@ fun AudioDevicesScreen(
     val btState by viewModel.bluetoothState.collectAsStateWithLifecycle()
     val visualStyle = LocalAppVisualStyle.current
     var selectedAddress by remember { mutableStateOf<String?>(null) }
-    var heroLidOpen by remember { mutableStateOf(false) }
-    var heroPulse by remember { mutableFloatStateOf(0f) }
     var showRenameFor by remember { mutableStateOf<DiscoveredAudioDevice?>(null) }
     var showOverrideFor by remember { mutableStateOf<DiscoveredAudioDevice?>(null) }
-    var previewCategory by remember { mutableStateOf<AudioDeviceVisualCategory?>(null) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
@@ -106,6 +103,8 @@ fun AudioDevicesScreen(
             ?: btState.activeDevice
             ?: btState.devices.firstOrNull()
     }
+    var heroLidOpen by remember(focusedDevice?.address) { mutableStateOf(false) }
+    var heroPulse by remember(focusedDevice?.address) { mutableFloatStateOf(0f) }
 
     val content: @Composable (androidx.compose.ui.unit.Dp) -> Unit = { topPad ->
         val blurBottomPad = if (visualStyle == AppVisualStyle.BLUR_THEME || visualStyle == AppVisualStyle.LIQUID_GLASS) 128.dp else 96.dp
@@ -252,7 +251,7 @@ fun AudioDevicesScreen(
             modifier = Modifier.fillMaxSize(),
             topBar = { haze ->
                 AudioDevicesTopBar(
-                    isScanning = btState.isBleScanning,
+                    isScanning = btState.isBleScanning && focusedDevice == null,
                     blurHazeStateOverride = haze,
                     onBack = onClose,
                     onRefresh = { viewModel.refreshBluetoothDevices(requestBleScan = true) },
@@ -339,56 +338,6 @@ fun AudioDevicesScreen(
             confirmButton = {
                 TextButton(onClick = { showOverrideFor = null }) {
                     Text(stringResource(R.string.lbl_cancel))
-                }
-            },
-        )
-    }
-
-    // Interactive preview dialog for any of the 14 gallery models
-    previewCategory?.let { cat ->
-        var openPreview by remember(cat) { mutableStateOf(true) }
-        AlertDialog(
-            onDismissRequest = { previewCategory = null },
-            title = { Text(stringResource(cat.labelRes)) },
-            text = {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(180.dp)
-                            .clip(RoundedCornerShape(20.dp))
-                            .clickable { openPreview = !openPreview },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        AudioDeviceVisual(
-                            category = cat,
-                            state = DeviceVisualState(
-                                connected = true,
-                                isCaseOpen = openPreview,
-                                earbudsOut = true,
-                                caseBattery = 82,
-                                leftBattery = 78,
-                                rightBattery = 76,
-                                mainBattery = 84,
-                                isCaseCharging = cat == AudioDeviceVisualCategory.SMART_DISPLAY_CASE,
-                            ),
-                            interactiveTilt = true,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(R.string.audio_dev_tap_animate),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { previewCategory = null }) {
-                    Text(stringResource(R.string.lbl_save))
                 }
             },
         )
@@ -565,6 +514,31 @@ private fun HeroDeviceStageCard(
                         BatteryUnitPill(stringResource(R.string.audio_dev_bat_main), it, lowThreshold)
                     }
                 }
+                if (bat.lastUpdatedMs > 0L) {
+                    val ageMin = ((System.currentTimeMillis() - bat.lastUpdatedMs).coerceAtLeast(0L) / 60_000L).toInt()
+                    val isStale = listOfNotNull(bat.left, bat.right, bat.case, bat.main)
+                        .any { it.percent != null && it.status == BatteryDataStatus.STALE }
+                    val timestampText = buildString {
+                        append(
+                            if (ageMin <= 0) {
+                                stringResource(R.string.audio_dev_updated_now)
+                            } else {
+                                stringResource(R.string.audio_dev_updated_min, ageMin)
+                            },
+                        )
+                        if (isStale) {
+                            append(" • ")
+                            append(stringResource(R.string.audio_dev_stale_label))
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = timestampText,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isStale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
+                        textAlign = TextAlign.Center,
+                    )
+                }
             } else {
                 Text(
                     text = stringResource(R.string.audio_dev_bat_unavailable),
@@ -595,7 +569,7 @@ private fun HeroDeviceStageCard(
                     variant = InkletVariant.Outline,
                     modifier = Modifier.weight(1f).testTag("device_rename_button"),
                 ) {
-                    Text(stringResource(R.string.lbl_rename), maxLines = 1)
+                    Text(stringResource(R.string.lbl_rename), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 AdaptiveButton(
                     onClick = onPickShape,

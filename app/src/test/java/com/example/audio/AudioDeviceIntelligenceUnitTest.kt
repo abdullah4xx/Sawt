@@ -110,4 +110,38 @@ class AudioDeviceIntelligenceUnitTest {
         assertEquals(BatteryReliability.HIGH, frame.reliability)
         assertEquals(BatterySource.BLE_FAST_PAIR_ADV, frame.source)
     }
+
+    @Test
+    fun proximityPairingParser_suppressesFlagsForUnavailableUnits() {
+        // pods=0x8F (left=80%, right=unavailable), flagsCase=0x7F (case=unavailable, charging bits set), lid=0x00
+        val payload = byteArrayOf(
+            0x07, 0x19, 0x01, 0x0E, 0x20, 0x2A, 0x8F.toByte(), 0x7F, 0x00, 0x00, 0x00,
+        )
+        val frame = ProximityPairingProtocolPlugin.parseBytes(payload)
+        assertNotNull(frame)
+        assertEquals(80, frame!!.leftBattery)
+        assertNull(frame.rightBattery)
+        assertNull(frame.caseBattery)
+        assertEquals(true, frame.isLeftCharging)
+        assertEquals(false, frame.isRightCharging)
+        assertEquals(false, frame.isCaseCharging)
+        assertNull(frame.isCaseOpen)
+        assertEquals(true, frame.leftInEar)
+        assertNull(frame.rightInEar)
+    }
+
+    @Test
+    fun fastPairParser_handlesLeadingFlagsAndUnknownBytes() {
+        // Leading flags byte 0x00, TLV header 0x33 (len=3, type=3), Left=0x80|65, Right=0xFF (unknown+chg bit), Case=0x7F (unknown)
+        val data = byteArrayOf(0x00, 0x33, (0x80 or 65).toByte(), 0xFF.toByte(), 0x7F)
+        val frame = FastPairBatteryProtocolPlugin.parseServiceData(data)
+        assertNotNull(frame)
+        assertEquals(65, frame!!.leftBattery)
+        assertNull(frame.rightBattery)
+        assertNull(frame.caseBattery)
+        assertEquals(true, frame.isLeftCharging)
+        assertEquals(false, frame.isRightCharging)
+        assertEquals(false, frame.isCaseCharging)
+        assertNull(FastPairBatteryProtocolPlugin.parseServiceData(byteArrayOf(0x33, 0x50)))
+    }
 }

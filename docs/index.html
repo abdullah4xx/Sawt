@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>صوت (Sawt) — مشغّل موسيقى احترافي لأندرويد</title>
+  <meta name="description" content="Sawt is a clean, open-source Android music player with Media3 playback, Bluetooth Audio Device Intelligence, Quran recitation safeguard, and five visual styles." />
+  <meta property="og:title" content="Sawt — Android Music Player" />
+  <meta property="og:description" content="Your local library, Bluetooth Audio Device Intelligence, Quran recitation safeguard, and five handcrafted visual styles." />
+  <meta property="og:image" content="./assets/hero-listening.jpg" />
+  <meta name="theme-color" content="#08090c" />
+  <link rel="icon" type="image/png" href="./assets/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-style="material3">
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <img src="./assets/icon.png" alt="Sawt icon" width="36" height="36" />
+        <span>Sawt</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#showcase" data-i18n="navFeatures">المزايا</a>
+        <a href="#bluetooth" data-i18n="navBluetooth">البلوتوث الذكي</a>
+        <a href="#quran" data-i18n="navQuran">حماية التلاوات</a>
+        <a href="#themes" data-i18n="navThemes">المظهر</a>
+        <a href="#download" data-i18n="navDownload">التحميل</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="lang-toggle" class="lang-btn" type="button" data-i18n="langToggle">English</button>
+        <a href="https://github.com/abdullah4xx/Sawt/releases/latest" class="btn btn-primary btn-sm" data-release-link data-i18n="navDownload">التحميل</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <img src="./assets/hero-listening.jpg" alt="" />
+      </div>
+      <div class="container hero-content">
+        <div class="pill-badge">
+          <span class="pill-dot"></span>
+          <span data-i18n="heroBadge">إصدار مفتوح المصدر • أندرويد 7.0 فأحدث</span>
+        </div>
+        <h1 data-i18n="heroTitle">صوتك ومكتبتك، بهدوء وفخامة.</h1>
+        <p class="hero-lead" data-i18n="heroLead">
+          مشغّل صوتيات محلي لأندرويد يجمع بين سرعة Media3، وذكاء أجهزة البلوتوث، وحماية التلاوات القرآنية، مع 5 أنماط بصرية أنيقة ودعم كامل للعربية دون أي إعلانات أو تتبّع.
+        </p>
+        <div class="hero-cta">
+          <a href="https://github.com/abdullah4xx/Sawt/releases/latest" class="btn btn-primary" data-release-link data-i18n="ctaDownload">تحميل أحدث إصدار APK</a>
+          <a href="https://github.com/abdullah4xx/Sawt" class="btn btn-secondary" target="_blank" rel="noopener noreferrer" data-i18n="ctaSource">استعراض الكود على GitHub</a>
+        </div>
+        <div class="hero-meta">
+          <span data-i18n="metaOffline">يعمل بدون إنترنت أو حساب</span>
+          <span>•</span>
+          <span data-i18n="metaLicense">رخصة GPL-3.0 الحرة</span>
+          <span>•</span>
+          <span data-i18n="metaUpdates">تحديث ذاتي موثّق بـ SHA-256</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Highlights strip -->
+    <div class="container">
+      <div class="stats-strip reveal">
+        <div class="stat">
+          <strong data-i18n="statStyles">5 أنماط بصرية</strong>
+          <span data-i18n="statStylesSub">فاتحة وداكنة بأيقونات مطابقة</span>
+        </div>
+        <div class="stat">
+          <strong data-i18n="statShapes">14 مجسّم صوتي</strong>
+          <span data-i18n="statShapesSub">أصلية وبدون شعارات تجارية</span>
+        </div>
+        <div class="stat">
+          <strong data-i18n="statBoost">حتى 300%</strong>
+          <span data-i18n="statBoostSub">مضاعفة الصوت الذكية</span>
+        </div>
+        <div class="stat">
+          <strong data-i18n="statPrivacy">0 خوادم</strong>
+          <span data-i18n="statPrivacySub">ملفاتك تبقى على هاتفك فقط</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Real App Screenshots Showcase -->
+    <section id="showcase" class="section">
+      <div class="container">
+        <div class="section-header centered reveal">
+          <span class="eyebrow" data-i18n="showcaseEyebrow">لقطات حقيقية من التطبيق</span>
+          <h2 data-i18n="showcaseTitle">واجهة مريحة للعين، سريعة بيد واحدة</h2>
+          <p class="section-sub" data-i18n="showcaseSub">
+            كل شاشة مصممة لتمنحك تحكمًا فوريًا بمكتبتك وقائمة التشغيل وإعدادات الصوت من غير ازدحام.
+          </p>
+        </div>
+
+        <div class="showcase-grid">
+          <div class="phone-pair reveal">
+            <div class="phone-frame">
+              <img src="./img/now-playing.png" alt="Sawt Now Playing screen" loading="lazy" />
+            </div>
+            <div class="phone-frame">
+              <img src="./img/settings.png" alt="Sawt Liquid Glass Settings screen" loading="lazy" />
+            </div>
+          </div>
+
+          <div class="feature-list reveal">
+            <article class="feature-item">
+              <h3 data-i18n="f1Title">مكتبة منظّمة بالكامل</h3>
+              <p data-i18n="f1Desc">أغانٍ وألبومات وفنانون وأنواع وقوائم تشغيل، مع بحث سريع وترتيب وتصفية وإخفاء التبويبات غير المستخدمة.</p>
+            </article>
+            <article class="feature-item">
+              <h3 data-i18n="f2Title">محرّك Media3 احترافي</h3>
+              <p data-i18n="f2Desc">تشغيل مستقر بالخلفية وشاشة القفل مع انتقال تدريجي، مؤقت نوم، تحكم بالسرعة، وويدجت للشاشة الرئيسية.</p>
+            </article>
+            <article class="feature-item">
+              <h3 data-i18n="f3Title">مضاعفة الصوت الذكية</h3>
+              <p data-i18n="f3Desc">عند الضغط على رفع الصوت فوق 100% يرتفع المستوى تدريجيًا إلى 150% ثم 200% ثم 300% عند الحاجة.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bluetooth Audio Device Intelligence -->
+    <section id="bluetooth" class="section">
+      <div class="container">
+        <div class="spotlight reveal">
+          <div class="spotlight-body">
+            <span class="eyebrow" data-i18n="btEyebrow">Bluetooth Audio Device Intelligence</span>
+            <h3 data-i18n="btTitle">ذكاء متكامل لأجهزة البلوتوث ومجسمات أصلية</h3>
+            <p data-i18n="btDesc">
+              يتعرّف التطبيق على سماعاتك المتصلة ويعرض قراءات البطارية الحقيقية فقط (دون أرقام وهمية) ومعلومات الصوت والترميز مع اختيار تلقائي لأقرب مجسم أصلي.
+            </p>
+            <ul class="bullet-list">
+              <li><span class="bullet-dot"></span><span data-i18n="bt1">قراءات بطارية حقيقية متعددة المصادر (النظام / GATT BAS / بث BLE) مع توضيح حالة التحديث أو عدم الدعم.</span></li>
+              <li><span class="bullet-dot"></span><span data-i18n="bt2">التعرّف التلقائي على شكل الجهاز مع خيار التحديد اليدوي عند تعذّر التعرّف، وحفظ الاسم المخصّص والمفضلة.</span></li>
+              <li><span class="bullet-dot"></span><span data-i18n="bt3">ميزات ذكية: إيقاف واستئناف تلقائي عند الفصل والاتصال، استجابة لمستشعر الأذن، وتنبيهات البطارية المنخفضة.</span></li>
+            </ul>
+            <div id="shape-chips" class="chips-wrap" aria-label="14 audio device categories"></div>
+          </div>
+          <div class="spotlight-media">
+            <img src="./assets/bluetooth-devices.jpg" alt="Wireless earbuds, charging case, and portable Bluetooth speaker" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quran Recitation Safeguard -->
+    <section id="quran" class="section">
+      <div class="container">
+        <div class="spotlight reverse gold reveal">
+          <div class="spotlight-body">
+            <span class="eyebrow" data-i18n="quranEyebrow">ميزة فريدة داخل محرّك التشغيل</span>
+            <h3 data-i18n="quranTitle">حماية التلاوات القرآنية والأذكار</h3>
+            <p data-i18n="quranDesc">
+              أي مقطع يُعرَف بأنه تلاوة قرآنية أو أذان أو رقية أو دعاء أو أذكار لا يُدمج مع غيره ولا يُخفَّض صوته قبل نهايته، حتى لو كان الانتقال التدريجي مفعّلًا.
+            </p>
+            <ul class="bullet-list">
+              <li><span class="bullet-dot"></span><span data-i18n="q1">مُطبَّقة مباشرة داخل محرّك التشغيل وليس مجرد خيار شكلي في الواجهة.</span></li>
+              <li><span class="bullet-dot"></span><span data-i18n="q2">تحترم هدوء الاستماع ووضوح المقاطع من أول ثانية حتى نهايتها.</span></li>
+              <li><span class="bullet-dot"></span><span data-i18n="q3">تعمل تلقائيًا دون أي إعداد إضافي من المستخدم.</span></li>
+            </ul>
+          </div>
+          <div class="spotlight-media">
+            <img src="./assets/calm-light.jpg" alt="Warm architectural sunlight through geometric lattice" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Styles -->
+    <section id="themes" class="section">
+      <div class="container">
+        <div class="spotlight reveal">
+          <div class="spotlight-body">
+            <span class="eyebrow" data-i18n="themesEyebrow">الهوية البصرية</span>
+            <h3 data-i18n="themesTitle">5 أنماط تصميم وأيقونات تطبيق مطابقة</h3>
+            <p data-i18n="themesDesc">
+              جرّب ألوان الأنماط مباشرة على الصفحة: حبر وورق، ماتيريال 3، زجاج سائل، ضبابي، وNothing OS — كل نمط يأتي بالوضعين الفاتح والداكن وأيقونة إطلاق مطابقة.
+            </p>
+            <div class="style-switcher" style="justify-content: flex-start;">
+              <button class="style-pill" type="button" data-style-target="inklet" data-i18n="tInklet">حبر وورق</button>
+              <button class="style-pill active" type="button" data-style-target="material3" data-i18n="tMaterial">ماتيريال 3</button>
+              <button class="style-pill" type="button" data-style-target="liquid" data-i18n="tLiquid">زجاج سائل</button>
+              <button class="style-pill" type="button" data-style-target="blur" data-i18n="tBlur">ضبابي</button>
+              <button class="style-pill" type="button" data-style-target="nothing" data-i18n="tNothing">Nothing OS</button>
+            </div>
+          </div>
+          <div class="spotlight-media">
+            <img src="./assets/acoustic-glass.jpg" alt="Frosted glass over machined aluminum speaker grille" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Grid -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header centered reveal">
+          <span class="eyebrow" data-i18n="bentoEyebrow">تفاصيل تهمك</span>
+          <h2 data-i18n="bentoTitle">مبني للخصوصية والأداء الحقيقي</h2>
+        </div>
+
+        <div class="bento-grid reveal">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">◎</div>
+            <h3 data-i18n="b1Title">خصوصية تامة</h3>
+            <p data-i18n="b1Desc">لا يرفع ملفاتك ولا يطلب حسابًا. يتصل بالإنترنت فقط عند فحص وجود إصدار أحدث على GitHub.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">✓</div>
+            <h3 data-i18n="b2Title">تحديث ذاتي آمن</h3>
+            <p data-i18n="b2Desc">يتحقق تلقائيًا من بصمة SHA-256 وشهادة التوقيع قبل تسليم التحديث لمثبّت أندرويد.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">⇄</div>
+            <h3 data-i18n="b3Title">عربية أصيلة RTL</h3>
+            <p data-i18n="b3Desc">تجربة عربية مصاغة بعناية مع اتجاه كامل من اليمين لليسار وإمكانية التبديل اليدوي مع الإنجليزية.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">✦</div>
+            <h3 data-i18n="b4Title">بدون أي إعلانات</h3>
+            <p data-i18n="b4Desc">تجربة صافية وخفيفة تركّز على الاستماع والتحكم دون إزعاج بصري أو استهلاك بطارية غير مبرر.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">▣</div>
+            <h3 data-i18n="b5Title">ويدجت أنيق</h3>
+            <p data-i18n="b5Desc">تحكم بالتشغيل مباشرة من الشاشة الرئيسية مع عرض اسم المقطع والأزرار الأساسية.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">&lt;/&gt;</div>
+            <h3 data-i18n="b6Title">مفتوح المصدر</h3>
+            <p data-i18n="b6Desc">الكود الكامل متاح على GitHub تحت رخصة GPL-3.0 مبني على Auxio وInklet وAndroidX Media3.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download CTA -->
+    <section id="download" class="section">
+      <div class="container">
+        <div class="cta-box reveal">
+          <h2 data-i18n="ctaTitle">جاهز لتجربة صوت؟</h2>
+          <p data-i18n="ctaDesc">نزّل أحدث إصدار مباشرة من GitHub Releases وثبّته على جهازك الأندرويد في ثوانٍ.</p>
+          <div class="hero-cta" style="margin-bottom: 0;">
+            <a href="https://github.com/abdullah4xx/Sawt/releases/latest" class="btn btn-primary" data-release-link data-i18n="ctaDownload">تحميل أحدث إصدار APK</a>
+            <a href="https://github.com/abdullah4xx/Sawt" class="btn btn-secondary" target="_blank" rel="noopener noreferrer" data-i18n="ctaSource">استعراض الكود على GitHub</a>
+          </div>
+          <div id="release-version" class="verify-note">أحدث إصدار متاح: v1.0.1 • ملف APK موقّع وآمن</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div data-i18n="footerRights">مفتوح المصدر برخصة GPL-3.0 • مبني على Auxio و Inklet</div>
+      <div class="footer-links">
+        <a href="https://github.com/abdullah4xx/Sawt" target="_blank" rel="noopener noreferrer" data-i18n="footerRepo">GitHub</a>
+        <a href="https://github.com/abdullah4xx/Sawt/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="footerReleases">الإصدارات</a>
+        <a href="https://github.com/abdullah4xx/Sawt/issues" target="_blank" rel="noopener noreferrer" data-i18n="footerIssues">الإبلاغ عن مشكلة</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

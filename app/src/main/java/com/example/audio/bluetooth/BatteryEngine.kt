@@ -8,24 +8,34 @@ import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothProfile
 import android.content.Context
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Multi-source real battery telemetry aggregator combining:
  * 1) Android OS / HFP battery level reporting (getBatteryLevel + ACTION_BATTERY_LEVEL_CHANGED)
- * 2) Standard BLE GATT Battery Service (0x180F / 0x2A19)
- * 3) Pluggable BLE advertisement decoders (Fast Pair, Proximity Pairing)
+ * 2) Standard BLE GATT Battery Service (0x180F / 0x2A19) with strict timeouts
+ * 3) Pluggable BLE advertisement decoders (Fast Pair, Proximity Pairing) gated by RSSI proximity
  *
  * Strictly honest: marks unknown/unsupported/stale/disconnected explicitly and never fabricates %.
  */
 class BatteryEngine(private val context: Context) {
+    private val mainHandler = Handler(Looper.getMainLooper())
     private val hfpCache = ConcurrentHashMap<String, BatteryReading>()
     private val gattCache = ConcurrentHashMap<String, BatteryReading>()
-    private val advCache = ConcurrentHashMap<String, ParsedTelemetryFrame>()
-    private val advUpdatedAt = ConcurrentHashMap<String, Long>()
+    private val advCache = ConcurrentHashMap<String, AdvEntry>()
     private val activeGattClients = ConcurrentHashMap<String, BluetoothGatt>()
-    private var latestGlobalAdv: Pair<ParsedTelemetryFrame, Long>? = null
+    private val gattTimeoutRunnables = ConcurrentHashMap<String, Runnable>()
+    @Volatile
+    private var latestProximityAdv: AdvEntry? = null
+
+    private data class AdvEntry(
+        val frame: ParsedTelemetryFrame,
+        val rssi: Int,
+        val updatedAtMs: Long,
+    )
 
     fun recordHfpBattery(address: String, percent: Int, nowMs: Long) {
         if (percent in 0..100) {
@@ -38,6 +48,7 @@ class BatteryEngine(private val context: Context) {
                 updatedAtMs = nowMs,
             )
         } else {
+            // Never overwrite a previously known valid reading with UNSUPPORTED.
             hfpCache.putIfAbsent(
                 address,
                 BatteryReading(
@@ -51,12 +62,24 @@ class BatteryEngine(private val context: Context) {
         }
     }
 
-    fun recordAdvertisementFrame(address: String?, frame: ParsedTelemetryFrame, nowMs: Long) {
+    fun recordAdvertisementFrame(
+        address: String?,
+        frame: ParsedTelemetryFrame,
+        rssi: Int,
+        nowMs: Long,
+    ) {
+        val entry = AdvEntry(frame = frame, rssi = rssi, updatedAtMs = nowMs)
         if (!address.isNullOrBlank()) {
-            advCache[address] = frame
-            advUpdatedAt[address] = nowMs
+            advCache[address] = entry
         }
-        latestGlobalAdv = frame to nowMs
+        // Only treat randomized-MAC proximity broadcasts as fallback candidates when very close
+        // (avoids binding a stranger's nearby earbuds to the user's active device).
+        if (rssi >= RSSI_MIN_PROXIMITY_DBM) {
+            val prev = latestProximityAdv
+            if (prev == null || nowMs - prev.updatedAtMs > PROXIMITY_LOCK_MS || rssi >= prev.rssi - 4) {
+                latestProximityAdv = entry
+            }
+        }
     }
 
     /** Attempts standard reflected BluetoothDevice.getBatteryLevel() cleanly (safe on all OEMs). */
@@ -66,12 +89,21 @@ class BatteryEngine(private val context: Context) {
             val method = device.javaClass.getMethod("getBatteryLevel")
             (method.invoke(device) as? Int) ?: -1
         }.getOrDefault(-1)
-        recordHfpBattery(device.address, level, nowMs)
+        if (level in 0..100) {
+            val prev = hfpCache[device.address]
+            // Preserve genuine timestamp on unchanged cached readings? No — OS returning a valid
+            // 0..100 level is a live reading; only record UNSUPPORTED when absent.
+            if (prev == null || prev.percent != level || nowMs - prev.updatedAtMs >= HFP_REFRESH_MS) {
+                recordHfpBattery(device.address, level, nowMs)
+            }
+        } else {
+            recordHfpBattery(device.address, -1, nowMs)
+        }
     }
 
     /**
      * Reads standard BLE GATT Battery Service (0x180F / 0x2A19) for BLE / dual-mode audio devices.
-     * Closes existing handles safely to avoid leaking Android's limited GATT slots.
+     * Enforces a hard timeout and always dispatches [onUpdated] on the main thread.
      */
     @SuppressLint("MissingPermission")
     fun readGattBatteryService(
@@ -80,11 +112,19 @@ class BatteryEngine(private val context: Context) {
     ) {
         if (device.type == BluetoothDevice.DEVICE_TYPE_CLASSIC) return
         val address = device.address
-        // Close stale client if any before opening a fresh read
-        activeGattClients.remove(address)?.let { runCatching { it.close() } }
+        cleanupGatt(address, activeGattClients[address])
+
+        val notifyMain = {
+            mainHandler.post(onUpdated)
+            Unit
+        }
 
         val callback = object : BluetoothGattCallback() {
             override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) {
+                if (activeGattClients[address] !== gatt) {
+                    runCatching { gatt.close() }
+                    return
+                }
                 if (status != BluetoothGatt.GATT_SUCCESS) {
                     cleanupGatt(address, gatt)
                     return
@@ -97,6 +137,7 @@ class BatteryEngine(private val context: Context) {
             }
 
             override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
+                if (activeGattClients[address] !== gatt) return
                 if (status != BluetoothGatt.GATT_SUCCESS) {
                     cleanupGatt(address, gatt)
                     return
@@ -112,7 +153,7 @@ class BatteryEngine(private val context: Context) {
                         updatedAtMs = System.currentTimeMillis(),
                     )
                     cleanupGatt(address, gatt)
-                    onUpdated()
+                    notifyMain()
                     return
                 }
                 runCatching { gatt.readCharacteristic(characteristic) }
@@ -124,13 +165,14 @@ class BatteryEngine(private val context: Context) {
                 characteristic: BluetoothGattCharacteristic,
                 status: Int,
             ) {
+                if (activeGattClients[address] !== gatt) return
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU &&
                     status == BluetoothGatt.GATT_SUCCESS &&
                     characteristic.uuid == BATTERY_LEVEL_CHAR_UUID
                 ) {
                     val value = characteristic.getIntValue(BluetoothGattCharacteristic.FORMAT_UINT8, 0)
                     handleGattValue(address, value)
-                    onUpdated()
+                    notifyMain()
                 }
                 cleanupGatt(address, gatt)
             }
@@ -141,12 +183,13 @@ class BatteryEngine(private val context: Context) {
                 value: ByteArray,
                 status: Int,
             ) {
+                if (activeGattClients[address] !== gatt) return
                 if (status == BluetoothGatt.GATT_SUCCESS &&
                     characteristic.uuid == BATTERY_LEVEL_CHAR_UUID &&
                     value.isNotEmpty()
                 ) {
                     handleGattValue(address, value[0].toInt() and 0xFF)
-                    onUpdated()
+                    notifyMain()
                 }
                 cleanupGatt(address, gatt)
             }
@@ -162,6 +205,9 @@ class BatteryEngine(private val context: Context) {
 
         if (gatt != null) {
             activeGattClients[address] = gatt
+            val timeout = Runnable { cleanupGatt(address, gatt) }
+            gattTimeoutRunnables[address] = timeout
+            mainHandler.postDelayed(timeout, GATT_TIMEOUT_MS)
         }
     }
 
@@ -177,16 +223,27 @@ class BatteryEngine(private val context: Context) {
         }
     }
 
-    private fun cleanupGatt(address: String, gatt: BluetoothGatt) {
-        activeGattClients.remove(address)
-        runCatching { gatt.disconnect() }
-        runCatching { gatt.close() }
+    private fun cleanupGatt(address: String, gatt: BluetoothGatt?) {
+        val removed = if (gatt != null) {
+            if (activeGattClients.remove(address, gatt)) {
+                gattTimeoutRunnables.remove(address)?.let { mainHandler.removeCallbacks(it) }
+                gatt
+            } else {
+                null
+            }
+        } else {
+            gattTimeoutRunnables.remove(address)?.let { mainHandler.removeCallbacks(it) }
+            activeGattClients.remove(address)
+        } ?: return
+        runCatching { removed.disconnect() }
+        runCatching { removed.close() }
     }
 
     fun buildSnapshot(
         address: String,
         isConnected: Boolean,
         isActiveOutput: Boolean,
+        allowProximityFallback: Boolean,
         nowMs: Long,
     ): BatterySnapshot {
         if (!isConnected) {
@@ -194,11 +251,13 @@ class BatteryEngine(private val context: Context) {
             return BatterySnapshot(main = prevMain, lastUpdatedMs = prevMain?.updatedAtMs ?: 0L)
         }
 
-        // Direct MAC match first; if this is the active output device, also allow fresh BLE proximity broadcast
-        // (note: Continuity BLE ads use randomized private MACs, so only bind to active TWS output).
-        val directAdv = advCache[address]?.let { it to (advUpdatedAt[address] ?: 0L) }
-        val advPair = directAdv ?: if (isActiveOutput) latestGlobalAdv else null
-        val advFresh = advPair?.takeIf { nowMs - it.second <= STALE_THRESHOLD_MS }
+        val directAdv = advCache[address]
+        val advEntry = directAdv ?: if (isActiveOutput && allowProximityFallback) {
+            latestProximityAdv?.takeIf { nowMs - it.updatedAtMs <= STALE_THRESHOLD_MS }
+        } else {
+            null
+        }
+        val advFresh = advEntry?.takeIf { nowMs - it.updatedAtMs <= STALE_THRESHOLD_MS }
 
         val mainCandidate = gattCache[address]?.takeIf { it.percent != null }
             ?: hfpCache[address]?.takeIf { it.percent != null }
@@ -213,8 +272,8 @@ class BatteryEngine(private val context: Context) {
             }
         }
 
-        val adv = advPair?.first
-        val advTs = advPair?.second ?: 0L
+        val adv = advEntry?.frame
+        val advTs = advEntry?.updatedAtMs ?: 0L
         val advStatus = if (advFresh != null) BatteryDataStatus.AVAILABLE else BatteryDataStatus.STALE
 
         val left = adv?.leftBattery?.let {
@@ -233,23 +292,30 @@ class BatteryEngine(private val context: Context) {
             right = right,
             case = case,
             main = mainReading,
-            isCaseOpen = advFresh?.first?.isCaseOpen,
-            leftInEar = advFresh?.first?.leftInEar,
-            rightInEar = advFresh?.first?.rightInEar,
+            isCaseOpen = advFresh?.frame?.isCaseOpen,
+            leftInEar = advFresh?.frame?.leftInEar,
+            rightInEar = advFresh?.frame?.rightInEar,
             lastUpdatedMs = lastTs,
         )
     }
 
-    fun getProtocolSubHint(address: String, isActiveOutput: Boolean, nowMs: Long): String? {
-        val direct = advCache[address]?.takeIf { nowMs - (advUpdatedAt[address] ?: 0L) <= STALE_THRESHOLD_MS }
-        if (direct != null) return direct.protocolSubHint
-        if (isActiveOutput) {
-            return latestGlobalAdv?.takeIf { nowMs - it.second <= STALE_THRESHOLD_MS }?.first?.protocolSubHint
+    fun getProtocolSubHint(
+        address: String,
+        isActiveOutput: Boolean,
+        allowProximityFallback: Boolean,
+        nowMs: Long,
+    ): String? {
+        val direct = advCache[address]?.takeIf { nowMs - it.updatedAtMs <= STALE_THRESHOLD_MS }
+        if (direct != null) return direct.frame.protocolSubHint
+        if (isActiveOutput && allowProximityFallback) {
+            return latestProximityAdv?.takeIf { nowMs - it.updatedAtMs <= STALE_THRESHOLD_MS }?.frame?.protocolSubHint
         }
         return null
     }
 
     fun release() {
+        gattTimeoutRunnables.values.forEach { mainHandler.removeCallbacks(it) }
+        gattTimeoutRunnables.clear()
         activeGattClients.values.forEach { gatt ->
             runCatching { gatt.disconnect() }
             runCatching { gatt.close() }
@@ -261,5 +327,9 @@ class BatteryEngine(private val context: Context) {
         val BATTERY_SERVICE_UUID: UUID = UUID.fromString("0000180F-0000-1000-8000-00805F9B34FB")
         val BATTERY_LEVEL_CHAR_UUID: UUID = UUID.fromString("00002A19-0000-1000-8000-00805F9B34FB")
         const val STALE_THRESHOLD_MS = 5 * 60_000L
+        const val HFP_REFRESH_MS = 60_000L
+        const val GATT_TIMEOUT_MS = 10_000L
+        const val RSSI_MIN_PROXIMITY_DBM = -65
+        const val PROXIMITY_LOCK_MS = 15_000L
     }
 }

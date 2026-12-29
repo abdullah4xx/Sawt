@@ -1,76 +1,103 @@
-# Sawt
+<p align="center">
+  <img src="docs/assets/hero-listening.jpg" width="100%" alt="Sawt — Android Music Player" />
+</p>
 
-**A music player for Android: your own library, a home-screen widget, and an app that updates itself.**
-
-[العربية](#العربية) · [Install](#install) · [Updates](#updates) · [Build from source](#build-from-source) · [Credits and licence](#credits-and-licence)
-
-[![Latest release](https://img.shields.io/github/v/release/abdullah4xx/Sawt?label=release&color=EDEDED&labelColor=0A0A0B)](https://github.com/abdullah4xx/Sawt/releases/latest)
-[![Build](https://github.com/abdullah4xx/Sawt/actions/workflows/build.yml/badge.svg)](https://github.com/abdullah4xx/Sawt/actions/workflows/build.yml)
-[![License](https://img.shields.io/badge/license-GPL--3.0-EDEDED?labelColor=0A0A0B)](LICENSE)
+<h1 align="center">Sawt • صوت</h1>
 
 <p align="center">
-  <img src="docs/img/now-playing.png" width="30%" alt="Now playing">
-  <img src="docs/img/settings.png" width="30%" alt="Settings">
+  <strong>A clean, privacy-first music player for Android with Bluetooth Audio Device Intelligence, Quran recitation protection, and five handcrafted visual styles.</strong>
+</p>
+
+<p align="center">
+  <a href="https://abdullah4xx.github.io/Sawt/"><strong>Website</strong></a> ·
+  <a href="#العربية">العربية</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#website--github-pages">GitHub Pages</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#updates">Updates</a> ·
+  <a href="#build-from-source">Build</a> ·
+  <a href="#credits-and-licence">Licence</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/abdullah4xx/Sawt/releases/latest"><img src="https://img.shields.io/github/v/release/abdullah4xx/Sawt?label=release&color=EDEDED&labelColor=0A0A0B" alt="Latest release" /></a>
+  <a href="https://github.com/abdullah4xx/Sawt/actions/workflows/build.yml"><img src="https://github.com/abdullah4xx/Sawt/actions/workflows/build.yml/badge.svg" alt="Build" /></a>
+  <a href="https://github.com/abdullah4xx/Sawt/actions/workflows/pages.yml"><img src="https://github.com/abdullah4xx/Sawt/actions/workflows/pages.yml/badge.svg" alt="Pages" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-EDEDED?labelColor=0A0A0B" alt="GPL-3.0" /></a>
+</p>
+
+<p align="center">
+  <img src="docs/img/now-playing.png" width="30%" alt="Now playing" />
+  <img src="docs/img/settings.png" width="30%" alt="Settings (Liquid Glass)" />
 </p>
 
 ## What it is
 
-Sawt plays the music already on the phone. It reads the device library through `MediaStore`, so nothing is uploaded and no account is needed: open it, grant access to audio files, and the songs, albums, artists, genres and playlists are there.
+Sawt plays the music already on your phone. It reads the local library through `MediaStore`—no uploads, no account, no ads, and no tracking. Open it, grant audio permission, and your songs, albums, artists, genres, and playlists are ready immediately.
 
-It is written in Kotlin with Jetpack Compose and plays through AndroidX Media3, with a foreground playback service and a `MediaSession`, so playback keeps going when the screen is off and shows up on the lock screen and in the system media controls. Arabic works through the whole app, including a full right-to-left layout.
+Built in **Kotlin** and **Jetpack Compose** on top of **AndroidX Media3** with a foreground playback service and `MediaSession` for reliable lock-screen, notification, and background playback. Supports **English** and full right-to-left **Arabic** with manual language switching.
 
-The app has no server of its own. The only time it touches the network is to ask GitHub whether a newer release exists.
+The app has no server of its own. Network access is used solely to check GitHub Releases for newer versions.
 
-## What it does
+## Features
 
 **Library**
-- Songs, albums, artists, genres and playlists, each with search, sorting and filtering.
-- The tabs you do not use can be hidden, and the library can be rescanned from settings.
-- Album and artist detail pages, with queueing straight from any list.
+- Songs, albums, artists, genres, and playlists with instant search, sorting, filtering, and customizable tabs.
+- Album and artist detail pages with direct queueing and quick library rescanning.
 
 **Playback**
-- Queue, shuffle, repeat, and a now-playing screen with a scrubber.
-- Crossfade, a sleep timer, playback speed, pre-amp gain, and a shortcut to the device equalizer.
-- Volume boost: pressing volume up at 100% goes to 150%, 200% and 300%.
-- A home-screen widget with the current track and transport controls.
+- Queue management, shuffle, repeat, and a fluid now-playing screen with scrubber.
+- Crossfade, sleep timer, playback speed, pre-amp gain, and system equalizer shortcut.
+- Smart volume boost: pressing volume up beyond 100% steps cleanly through 150%, 200%, and 300%.
+- Home-screen widget displaying the current track and transport controls.
+
+**Bluetooth Audio Device Intelligence**
+- Detects connected & paired Bluetooth audio devices and identifies the active audio output route.
+- Honest multi-source battery telemetry (`OS/HFP`, `BLE GATT BAS`, and pluggable `BLE` advertisement decoders gated by RSSI proximity)—never fabricates percentages and clearly displays update age or stale status.
+- **Universal Audio Device Visual Library**: 14 original, brand-free hardware visuals (Open-fit TWS, In-ear TWS, Stemless, Stem, Open-ear clip, Sport ear-hook, Bone conduction, Over-ear, On-ear, Neckband, Bluetooth Speaker, Charging Case, Display Case, and Specialty) with automatic matching and manual override when unknown.
+- Smart controls: auto play/pause on connect & disconnect, wear-sensor response when broadcasted by earbuds, low-battery alerts, connection notifications, custom names, and favorites.
 
 **Quran recitation safeguard**
-- A track recognised as Quran recitation, adhan, ruqyah, dua or adhkar, or recited by a qari, is never crossfaded, overlapped or faded out early, whatever the crossfade setting says. This is enforced in the playback engine, not in the UI.
+- Any track recognized as Quran recitation, adhan, ruqyah, dua, or adhkar—or recited by a qari—is never crossfaded, overlapped, or faded out early, regardless of the crossfade setting. Enforced directly inside the playback engine.
 
-**Look**
-- Several visual styles with matching launcher icons: ink, Material 3, Nothing, blur and liquid glass, each in light and dark.
-- An app-icon switcher, so the launcher icon can change with the style.
+**Look & Language**
+- Five cohesive visual styles with matching launcher icons: **Inklet**, **Material 3**, **Liquid Glass**, **Blur**, and **Nothing OS**—each in light and dark mode.
+- Full **English** and **Arabic (RTL)** localization with manual switching.
 
-**Language**
-- English and Arabic, with the Arabic layout fully right-to-left.
+## Website & GitHub Pages
+
+A bilingual static landing page lives inside [`docs/`](docs/) and deploys automatically to GitHub Pages whenever changes are pushed to `main` via [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
+
+One-time repository setup on GitHub:
+1. Open **Settings → Pages**.
+2. Under **Build and deployment → Source**, choose **GitHub Actions**.
+3. Push to `main` (or trigger **Deploy GitHub Pages** manually from the **Actions** tab).
+
+Live URL: **[https://abdullah4xx.github.io/Sawt/](https://abdullah4xx.github.io/Sawt/)**
 
 ## Updates
 
-The app updates itself and never sends you to a download page.
+Sawt updates itself directly inside the app:
+- Checks the GitHub Releases API every 12 hours on launch (or anytime from **Settings → About → Updates**).
+- Compares `versionCode` with the installed app and downloads the signed APK asset.
+- Verifies **both** the SHA-256 digest reported by GitHub and the APK's signing certificate before handing it to Android's installer. Any file failing verification is rejected and deleted.
 
-- Once every 12 hours on launch, and any time from **Settings → About → Updates**, it asks the GitHub Releases API of this repository for the latest release. That is the only endpoint it talks to.
-- It compares the release's `versionCode` with the installed one. If the release is newer, it downloads the APK from the release asset.
-- The download is checked twice before anything is installed: its SHA-256 against the digest GitHub reports for the asset, and its signing certificate against the installed app's. An APK that fails either check is deleted and refused.
-- The verified file is handed to the system installer from inside the app. Android asks once for permission to install apps from Sawt; after that, updates are a single tap.
-- When a new release is found in the background, a notification opens the updates page directly.
-
-Every release here is built and signed by CI from the same fixed key, so a release APK always installs over the previous one. The `versionCode:` line in each release body is what the app reads, and the APK asset is named `sawt-<version>.apk`.
+Every release APK is built and signed by CI with the same key (`sawt-<version>.apk`).
 
 ## Install
 
-Download the APK from the [latest release](https://github.com/abdullah4xx/Sawt/releases/latest) and open it. Android will ask to allow installs from your browser or file manager the first time.
+Requires **Android 7.0+ (API 24)**. Download the latest APK from [GitHub Releases](https://github.com/abdullah4xx/Sawt/releases/latest) and open it.
 
-If an older Sawt build signed with a different key is already installed, uninstall it first: Android refuses to install an update over an app signed with another key.
+If an older Sawt build signed with a different key is installed, uninstall it first before installing an official release.
 
 ## Build from source
 
-Requirements: JDK 21 and the Android SDK with platform `android-37.0` and build-tools `37.0.0`.
+Requirements: **JDK 21** and Android SDK (`android-37.0`, `build-tools;37.0.0`).
 
 ```bash
 git clone https://github.com/abdullah4xx/Sawt.git
 cd Sawt
 
-# a keystore for the release build
 keytool -genkeypair -keystore release.jks -storetype PKCS12 \
   -alias upload -keyalg RSA -keysize 2048 -validity 10950 \
   -dname "CN=Sawt" -storepass yourpassword -keypass yourpassword
@@ -83,75 +110,45 @@ KEY_PASSWORD=yourpassword \
 
 The APK lands in `app/build/outputs/apk/release/`.
 
-CI does the same thing:
-
-- [`.github/workflows/build.yml`](.github/workflows/build.yml) compiles a release APK on every push to `main`.
-- [`.github/workflows/release.yml`](.github/workflows/release.yml) builds, signs with the release key held in the repository secrets, verifies the signature with `apksigner`, and publishes the APK when a `v*` tag is pushed.
-
-To cut a release: bump `versionCode` and `versionName` in `app/build.gradle.kts`, push, then push a matching tag.
-
 ## Credits and licence
 
-Sawt is built on the [Auxio](https://github.com/OxygenCobalt/Auxio) codebase by OxygenCobalt, and keeps its licence.
+- Built on the [Auxio](https://github.com/OxygenCobalt/Auxio) codebase by OxygenCobalt (GPL-3.0).
+- Ink-style components from [Inklet](https://github.com/ggoggam/inklet) by Daniel Belyi (MIT), licence preserved at `app/src/main/java/dev/ggoggam/inklet/LICENSE_INKLET.txt`.
+- Playback powered by **AndroidX Media3**.
 
-The ink-style interface components come from [Inklet](https://github.com/ggoggam/inklet) by Daniel Belyi (MIT); its licence text is kept at `app/src/main/java/dev/ggoggam/inklet/LICENSE_INKLET.txt`.
-
-Sawt is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. The full text is in [LICENSE](LICENSE).
+Sawt is free software licensed under the **GNU General Public License v3.0 or later**. See [LICENSE](LICENSE).
 
 ---
 
 ## العربية
 
-**مشغّل موسيقى لأندرويد: مكتبتك على جهازك، وويدجت على الشاشة الرئيسية، وتطبيق يحدّث نفسه.**
+**مشغّل موسيقى محلي وأنيق لأندرويد: مكتبتك على جهازك، ذكاء متكامل لأجهزة البلوتوث، حماية التلاوات القرآنية، و5 أنماط تصميم متكاملة.**
 
-Sawt مشغّل موسيقى يقرأ الأغاني الموجودة على الهاتف نفسه. لا يرفع شيئًا ولا يحتاج إلى حساب: افتح التطبيق، واسمح له بالوصول إلى الملفات الصوتية، فتظهر الأغاني والألبومات والفنانون والأنواع وقوائم التشغيل.
+- 🌐 **الموقع الرسمي:** [https://abdullah4xx.github.io/Sawt/](https://abdullah4xx.github.io/Sawt/)
+- ⬇️ **التحميل:** [أحدث إصدار على GitHub Releases](https://github.com/abdullah4xx/Sawt/releases/latest)
 
-التطبيق مكتوب بـKotlin وJetpack Compose، ويشغّل الصوت عبر AndroidX Media3 مع خدمة تشغيل في الخلفية وجلسة وسائط، فيستمر التشغيل بعد إطفاء الشاشة ويظهر في إشعارات النظام وشاشة القفل. الواجهة العربية مدعومة بالكامل مع اتجاه من اليمين إلى اليسار.
+Sawt يشغّل الصوتيات الموجودة على الهاتف مباشرةً دون رفع أو حساب أو إعلانات أو تتبّع، ومكتوب بـ **Kotlin** و**Jetpack Compose** فوق محرّك **AndroidX Media3** مع دعم كامل للغة العربية واتجاه من اليمين لليسار (RTL).
 
-لا يوجد خادم خاص بالتطبيق، ولا يتصل بالشبكة إلا لسؤال GitHub عن وجود إصدار أحدث.
+### أبرز المزايا
 
-### المزايا
+- **المكتبة والتشغيل:** أغانٍ وألبومات وفنانون وأنواع وقوائم تشغيل مع بحث وترتيب وتصفية، انتقال تدريجي، مؤقت نوم، سرعة تشغيل، معادل الصوت، وويدجت للشاشة الرئيسية.
+- **مضاعفة الصوت الذكية:** رفع الصوت بعد 100% يرفع المستوى إلى 150% ثم 200% ثم 300%.
+- **ذكاء أجهزة البلوتوث:** اكتشاف الأجهزة المتصلة والمقترنة، قراءات بطارية حقيقية متعددة المصادر (`HFP` / `GATT BAS` / بث `BLE`) مع توضيح وقت التحديث أو عدم الدعم، و**مكتبة من 14 مجسّمًا أصليًا** لأشكال السماعات مع تعرّف تلقائي وإمكانية التحديد اليدوي، إضافةً لإيقاف/استئناف تلقائي ومستشعر الأذن وتنبيهات البطارية المنخفضة.
+- **حماية التلاوات القرآنية:** أي تلاوة أو أذان أو رقية أو دعاء أو أذكار لا يُدمج مع غيره ولا يُخفَّض صوته قبل نهايته، ومضبوطة داخل محرّك التشغيل نفسه.
+- **المظهر واللغة:** 5 أنماط بصرية (**حبر وورق**، **ماتيريال 3**، **زجاج سائل**، **ضبابي**، **Nothing OS**) بالوضعين الفاتح والداكن مع أيقونات تطبيق مطابقة، وتبديل يدوي بين العربية والإنجليزية.
+- **التحديث الذاتي الآمن:** يتحقق من إصدارات GitHub ويتأكد من بصمة **SHA-256** وشهادة التوقيع قبل تثبيت التحديث.
 
-- **المكتبة:** أغانٍ وألبومات وفنانون وأنواع وقوائم تشغيل، مع بحث وترتيب وتصفية، وإمكانية إخفاء التبويبات غير المستخدمة.
-- **التشغيل:** قائمة تشغيل، عشوائي، تكرار، شاشة تشغيل مع شريط تقدّم، انتقال تدريجي بين الأغاني، مؤقت نوم، سرعة تشغيل، واختصار لمعادل الصوت في الجهاز.
-- **مضاعفة الصوت:** الضغط على زر رفع الصوت عند 100% يرفع المستوى إلى 150% ثم 200% ثم 300%.
-- **ويدجت الشاشة الرئيسية:** الأغنية الحالية وأزرار التحكم.
-- **حماية التلاوات القرآنية:** أي مقطع يُعرَف بأنه تلاوة قرآنية أو أذان أو رقية أو دعاء أو أذكار، أو بصوت قارئ، لا يُدمج مع غيره ولا يُخفَّض صوته قبل نهايته، بصرف النظر عن إعداد الانتقال التدريجي. هذا مضبوط داخل محرّك التشغيل نفسه.
-- **المظهر:** عدة أنماط بصرية مع أيقونات تطبيق مطابقة لها، فاتحة وداكنة.
-- **اللغة:** العربية والإنجليزية.
+### الموقع الرسمي والنشر التلقائي (GitHub Pages)
 
-### التحديثات
+يوجد موقع تعريفي ثنائي اللغة (عربي / إنجليزي) داخل مجلد [`docs/`](docs/)، ويُنشر تلقائيًا على **GitHub Pages** بمجرد رفع التعديلات إلى فرع `main` عبر [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
-- يفحص التطبيق إصدارات GitHub لهذا المستودع مرة كل 12 ساعة عند الفتح، أو عند الطلب من **الإعدادات ← حول ← التحديثات**.
-- يقارن رقم الإصدار بالإصدار المثبّت، وينزّل ملف APK من الإصدار الأحدث إن وُجد.
-- يتحقق من الملف مرتين قبل التثبيت: من بصمة SHA-256 التي يعلنها GitHub، ومن شهادة التوقيع مقارنةً بتوقيع التطبيق المثبّت. أي ملف يفشل في أحدهما يُحذف ويُرفض.
-- يفتح مثبّت النظام من داخل التطبيق، فيكفي السماح مرة واحدة بتثبيت التطبيقات من Sawt، ثم يصبح التحديث بضغطة واحدة.
-
-كل إصدار هنا يُبنى ويُوقّع آليًا بالمفتاح الثابت نفسه، لذلك يُثبَّت الإصدار الجديد فوق السابق مباشرة. رقم `versionCode:` في نص كل إصدار هو ما يقرأه التطبيق، واسم ملف التثبيت `sawt-<version>.apk`.
-
-### التثبيت
-
-نزّل ملف APK من [أحدث إصدار](https://github.com/abdullah4xx/Sawt/releases/latest) وافتحه. سيطلب أندرويد السماح بالتثبيت من المتصفح أو مدير الملفات في المرة الأولى فقط.
-
-إذا كان هناك إصدار قديم من Sawt مثبّت ومُوقَّع بمفتاح مختلف، احذفه أولًا، لأن أندرويد يرفض التثبيت فوق تطبيق موقَّع بمفتاح آخر.
-
-### البناء من المصدر
-
-يحتاج البناء إلى JDK 21 وإلى Android SDK مع `android-37.0` و`build-tools;37.0.0`، ثم:
-
-```bash
-git clone https://github.com/abdullah4xx/Sawt.git
-cd Sawt
-KEYSTORE_PATH=$PWD/release.jks STORE_PASSWORD=... KEY_PASSWORD=... \
-  ./gradlew :app:assembleRelease
-```
-
-ملف APK يظهر في `app/build/outputs/apk/release/`.
+لتفعيل النشر مرة واحدة في مستودع GitHub:
+1. افتح **Settings → Pages**.
+2. من خيار **Source** اختر **GitHub Actions**.
+3. ادفع التعديلات إلى `main` وسيعمل النشر تلقائيًا على: `https://abdullah4xx.github.io/Sawt/`.
 
 ### الحقوق والترخيص
 
-بُني Sawt على قاعدة كود [Auxio](https://github.com/OxygenCobalt/Auxio) لصاحبه OxygenCobalt، ويحتفظ بترخيصه.
-
-مكوّنات الواجهة بأسلوب الحبر مأخوذة من [Inklet](https://github.com/ggoggam/inklet) لصاحبه Daniel Belyi برخصة MIT، ونص ترخيصه محفوظ في `app/src/main/java/dev/ggoggam/inklet/LICENSE_INKLET.txt`.
-
-Sawt برنامج حر: يمكنك إعادة توزيعه و/أو تعديله وفق شروط رخصة GNU العامة العمومية كما نشرتها مؤسسة البرمجيات الحرة، الإصدار الثالث أو أي إصدار أحدث. النص الكامل في ملف [LICENSE](LICENSE).
+- مبني على مشروع [Auxio](https://github.com/OxygenCobalt/Auxio) لصاحبه OxygenCobalt.
+- مكوّنات الحبر مأخوذة من [Inklet](https://github.com/ggoggam/inklet) لصاحبه Daniel Belyi (رخصة MIT).
+- مرخّص تحت رخصة **GNU GPL v3.0** — النص الكامل في ملف [LICENSE](LICENSE).
