@@ -184,7 +184,7 @@ class MediaStoreRepository(private val context: Context) {
         // MediaStore reports a different generation.
         val generation =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                runCatching { MediaStore.getGeneration(context.contentResolver) }.getOrDefault(0L)
+                runCatching { MediaStore.getGeneration(context) }.getOrDefault(0L)
             } else {
                 0L
             }
