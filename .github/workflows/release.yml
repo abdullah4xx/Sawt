@@ -69,24 +69,24 @@ jobs:
             echo "No APK produced"
             exit 1
           fi
-          cp "$APK" "out/auxio-${{ steps.version.outputs.name }}.apk"
+          cp "$APK" "out/sawt-${{ steps.version.outputs.name }}.apk"
           ls -l out
 
       - name: Verify APK signature
         run: |
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort | tail -1)
-          "$APKSIGNER" verify --print-certs "out/auxio-${{ steps.version.outputs.name }}.apk"
+          "$APKSIGNER" verify --print-certs "out/sawt-${{ steps.version.outputs.name }}.apk"
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-          name: Auxio ${{ steps.version.outputs.name }}
+          name: Sawt ${{ steps.version.outputs.name }}
           body: |
-            Auxio ${{ steps.version.outputs.name }} for Android.
+            Sawt ${{ steps.version.outputs.name }} for Android.
 
             versionCode: ${{ steps.version.outputs.code }}
 
-            Signed with the app's fixed release key, so it installs straight over any earlier Auxio build. The app checks this release feed by itself and offers the install inside the app.
-          files: out/auxio-${{ steps.version.outputs.name }}.apk
+            Signed with the app's fixed release key, so it installs straight over any earlier Sawt build. The app checks this release feed by itself and offers the install inside the app.
+          files: out/sawt-${{ steps.version.outputs.name }}.apk
           fail_on_unmatched_files: true

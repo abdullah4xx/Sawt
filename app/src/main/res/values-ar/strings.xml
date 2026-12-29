@@ -1,7 +1,7 @@
 <resources>
-    <string name="app_name">Auxio</string>
+    <string name="app_name">Sawt</string>
     <string name="info_app_desc">مشغّل صوتيات بسيطٌ وعمليٌّ لنظام أندرويد.</string>
-    <string name="info_version_line">Auxio • واجهة حبر • Media3</string>
+    <string name="info_version_line">Sawt • واجهة حبر • Media3</string>
 
     <!-- Navigation & Labels -->
     <string name="nav_library">المكتبة</string>
@@ -200,9 +200,9 @@
     <string name="msg_update_failed">تعذر البحث عن تحديث.</string>
     <string name="msg_update_checksum_failed">الملف المنزل لا يطابق بصمته.</string>
     <string name="msg_update_signature_mismatch">الملف المنزل غير موقّع بمفتاح هذا التطبيق، فتم حذفه.</string>
-    <string name="msg_update_allow_installs">اسمح لـAuxio بتثبيت التطبيقات ثم اضغط تثبيت مرة أخرى.</string>
+    <string name="msg_update_allow_installs">اسمح لـSawt بتثبيت التطبيقات ثم اضغط تثبيت مرة أخرى.</string>
     <string name="notif_update_channel">تحديثات التطبيق</string>
-    <string name="notif_update_title">Auxio %1$s جاهز</string>
+    <string name="notif_update_title">Sawt %1$s جاهز</string>
     <string name="notif_update_body">اضغط لفتح صفحة التحديثات</string>
     <string name="lbl_volume_boost" formatted="false">تضخيم الصوت (300%)</string>
     <string name="set_volume_boost_desc" formatted="false">اضغط زر رفع الصوت عند 100% للرفع إلى 150% ثم 200% ثم 300%</string>
@@ -229,10 +229,10 @@
     <string name="msg_crossfade_quran_red_line">خط أحمر: ملفات القرآن والتلاوة محمية تلقائياً ولا يتم قصها أو تداخلها أبداً مهما كان الإعداد.</string>
 
     <!-- Home Screen Widget -->
-    <string name="widget_name">مشغّل Auxio</string>
+    <string name="widget_name">مشغّل Sawt</string>
     <string name="widget_description">ودجت بتصميم المجلد المتدرج وألوان النظام التلقائية</string>
     <string name="widget_idle_title">اضغط تشغيل للاستماع</string>
-    <string name="widget_idle_subtitle">مكتبة Auxio الصوتية</string>
+    <string name="widget_idle_subtitle">مكتبة Sawt الصوتية</string>
     <string name="widget_tag_playing">قيد التشغيل</string>
     <string name="widget_tag_paused">متوقف</string>
     <string name="widget_tag_protected">تلاوة محمية</string>

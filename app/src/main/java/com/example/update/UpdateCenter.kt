@@ -33,9 +33,9 @@ import java.security.MessageDigest
 const val EXTRA_OPEN_UPDATES = "com.example.update.EXTRA_OPEN_UPDATES"
 
 private const val GITHUB_OWNER = "abdullah4xx"
-private const val GITHUB_REPO = "axuio1"
+private const val GITHUB_REPO = "Sawt"
 private const val RELEASE_API = "https://api.github.com/repos/$GITHUB_OWNER/$GITHUB_REPO/releases/latest"
-private const val USER_AGENT = "Auxio-Android"
+private const val USER_AGENT = "Sawt-Android"
 private const val PREFS = "auxio_updates"
 private const val KEY_AUTO_CHECK = "auto_check"
 private const val KEY_LAST_CHECK = "last_check_at"

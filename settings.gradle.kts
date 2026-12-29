@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Auxio"
+rootProject.name = "Sawt"
 
 include(":app")
