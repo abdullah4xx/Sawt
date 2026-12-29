@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Sawt</string>
-    <string name="info_app_desc">A simple, rational music player for Android.</string>
+    <string name="info_app_desc">A clean music player for Android.</string>
     <string name="info_version_line">Sawt • Inklet Edition • Media3</string>
 
     <!-- Navigation & Labels -->
@@ -149,7 +149,7 @@
     <string name="set_content_desc">Tabs, sorting, file filtering, artists &amp; rescan</string>
     <string name="set_equalizer_desc">Open your device equalizer</string>
     <string name="msg_equalizer_unavailable">No system equalizer found on this device.</string>
-    <string name="info_credits_line">Ink-on-paper interface crafted with inklet and Media3.</string>
+    <string name="info_credits_line">Ink-on-paper interface crafted with inklet and Media3. Built on the Auxio codebase by OxygenCobalt.</string>
     <string name="fmt_tabs_count">%1$d tabs</string>
     <string name="fmt_minutes">%1$d minutes</string>
     <string name="fmt_timer_remaining">Pausing in %1$s</string>
@@ -236,7 +236,7 @@
     <string name="widget_tag_playing">NOW PLAYING</string>
     <string name="widget_tag_paused">PAUSED</string>
     <string name="widget_tag_protected">PROTECTED</string>
-    <string name="widget_tag_ready">AUXIO PLAYER</string>
+    <string name="widget_tag_ready">SAWT PLAYER</string>
 
     <!-- Nothing OS Theme -->
     <string name="set_style_nothing">Nothing OS</string>
