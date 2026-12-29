@@ -216,6 +216,14 @@ class PlaybackController(private val context: Context) {
         syncState()
     }
 
+    fun resume() {
+        val controller = mediaController ?: return
+        if (!controller.isPlaying && _state.value.currentSong != null) {
+            controller.play()
+            syncState()
+        }
+    }
+
     fun setPlaybackSpeed(speed: Float) {
         val clamped = speed.coerceIn(0.5f, 2.5f)
         mediaController?.setPlaybackSpeed(clamped)

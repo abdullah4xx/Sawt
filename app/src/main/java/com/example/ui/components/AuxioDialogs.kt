@@ -88,6 +88,8 @@ import com.example.ui.screens.tabLabelRes
 import com.example.ui.theme.AdaptiveButton as InkletButton
 import com.example.ui.theme.AdaptiveCard as InkletCard
 import com.example.ui.theme.AdaptiveCheckbox as InkletCheckbox
+import com.example.ui.theme.AppLanguage
+import com.example.ui.theme.AppLanguageManager
 import com.example.ui.theme.AdaptiveDivider as InkletDivider
 import com.example.ui.theme.AdaptiveFilterChip as InkletFilterChip
 import com.example.ui.theme.AdaptiveRadioButton as InkletRadioButton
@@ -939,6 +941,62 @@ private fun AuxioDialogsHostContent(
             }
         }
 
+        ActiveSheet.LanguagePicker -> {
+            val context = LocalContext.current
+            val view = LocalView.current
+            val style = LocalAppVisualStyle.current
+            val activeLang = remember { AppLanguageManager.getSavedLanguage(context) }
+            InkDialogShell(
+                title = stringResource(R.string.set_language),
+                onDismiss = onDismiss,
+            ) {
+                Column(
+                    modifier = Modifier.selectableGroup(),
+                    verticalArrangement = Arrangement.spacedBy(AuxioSpace.xs),
+                ) {
+                    val options =
+                        listOf(
+                            AppLanguage.SYSTEM to R.string.set_lang_system,
+                            AppLanguage.ARABIC to R.string.set_lang_ar,
+                            AppLanguage.ENGLISH to R.string.set_lang_en,
+                        )
+                    val applyLanguage: (AppLanguage) -> Unit = { chosen ->
+                        if (style == AppVisualStyle.LIQUID_GLASS) LiquidGlassHaptics.tap(view)
+                        viewModel.updateSettings { it.copy(appLanguage = chosen) }
+                        onDismiss()
+                        AppLanguageManager.applyLanguage(context, chosen)
+                    }
+                    options.forEachIndexed { idx, (lang, labelRes) ->
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .clip(RoundedCornerShape(AuxioRadius.sm))
+                                    .clickable { applyLanguage(lang) }
+                                    .padding(end = AuxioSpace.sm)
+                                    .testTag("lang_option_${lang.name.lowercase()}"),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            InkletRadioButton(
+                                selected = activeLang == lang,
+                                onClick = { applyLanguage(lang) },
+                                seed = 3740 + idx,
+                            )
+                            Text(
+                                text = stringResource(labelRes),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                        }
+                    }
+                    DialogButtons(
+                        cancelLabel = stringResource(R.string.lbl_cancel),
+                        onCancel = onDismiss,
+                    )
+                }
+            }
+        }
+
         ActiveSheet.SleepTimer -> {
             val options = listOf(0, 15, 30, 45, 60)
             InkDialogShell(title = stringResource(R.string.lbl_sleep_timer), onDismiss = onDismiss) {
@@ -1102,6 +1160,8 @@ private fun AuxioDialogsHostContent(
                 }
             }
         }
+
+        ActiveSheet.AudioDevices -> Unit
     }
 }
 

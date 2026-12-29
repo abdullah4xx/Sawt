@@ -1,6 +1,7 @@
 package com.example
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -69,6 +70,7 @@ import com.example.ui.components.CornerDockMenu
 import com.example.ui.components.LaunchIntroOverlay
 import com.example.ui.components.MiniPlaybackBar
 import com.example.ui.components.VolumeBoostOverlay
+import com.example.ui.screens.AudioDevicesScreen
 import com.example.ui.screens.DetailRouteScreen
 import com.example.ui.screens.LibraryScreen
 import com.example.ui.screens.NowPlayingScreen
@@ -80,6 +82,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import com.example.ui.theme.AppIconSwitcher
+import com.example.ui.theme.AppLanguageManager
 import com.example.ui.theme.AppVisualStyle
 import com.example.ui.theme.AuxioInkTheme
 import com.example.ui.theme.AuxioMotion
@@ -107,6 +110,11 @@ class MainActivity : ComponentActivity() {
     private var volumeKeyInterceptor: ((KeyEvent) -> Boolean)? = null
     private var openNowPlayingRequest = mutableStateOf(0)
     private var openUpdatesRequest = mutableStateOf(0)
+
+    override fun attachBaseContext(newBase: Context) {
+        val savedLanguage = AppLanguageManager.getSavedLanguage(newBase)
+        super.attachBaseContext(AppLanguageManager.wrapBaseContext(newBase, savedLanguage))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -532,6 +540,10 @@ private fun AuxioInkApp(
                         current.copy(themeMode = if (resolvedDark) ThemeMode.LIGHT else ThemeMode.DARK)
                     }
                 },
+                onOpenAudioDevices = {
+                    dockMenuExpanded = false
+                    viewModel.openSheet(ActiveSheet.AudioDevices)
+                },
             )
 
             // Full-screen Now Playing overlay with asymmetric Decelerate-Enter / Accelerate-Exit curves
@@ -606,6 +618,32 @@ private fun AuxioInkApp(
                     playbackState = playbackState,
                     viewModel = viewModel,
                     onClose = { viewModel.openSheet(ActiveSheet.NowPlaying) },
+                )
+            }
+
+            // Full-screen Audio Device Intelligence & Visual Library overlay
+            AnimatedVisibility(
+                visible = activeSheet == ActiveSheet.AudioDevices,
+                enter =
+                    if (settings.reduceMotion) {
+                        fadeIn(tween(1))
+                    } else {
+                        slideInVertically(AuxioMotion.screenSlideSpring(settings.visualStyle)) { it / 3 } +
+                            scaleIn(AuxioMotion.enterTween(300), initialScale = 0.95f) +
+                            fadeIn(AuxioMotion.enterTween(240))
+                    },
+                exit =
+                    if (settings.reduceMotion) {
+                        fadeOut(tween(1))
+                    } else {
+                        slideOutVertically(AuxioMotion.exitTween(200)) { it / 3 } +
+                            scaleOut(AuxioMotion.exitTween(190), targetScale = 0.95f) +
+                            fadeOut(AuxioMotion.exitTween(170))
+                    },
+            ) {
+                AudioDevicesScreen(
+                    viewModel = viewModel,
+                    onClose = { viewModel.closeSheet() },
                 )
             }
 

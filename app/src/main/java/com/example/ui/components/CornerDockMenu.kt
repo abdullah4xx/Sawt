@@ -28,7 +28,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -48,11 +48,15 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
@@ -122,6 +126,7 @@ fun CornerDockMenu(
     onSelectDestination: (RootDestination) -> Unit,
     onOpenSettingsCategory: (SettingsCategory) -> Unit,
     onToggleTheme: () -> Unit,
+    onOpenAudioDevices: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val reduceMotion = LocalInkletReduceMotion.current
@@ -312,6 +317,25 @@ fun CornerDockMenu(
                 seed = 8106,
                 onClick = {
                     onOpenSettingsCategory(SettingsCategory.HUB)
+                    onExpandedChange(false)
+                },
+            ),
+            GearSubDockItem(
+                label = stringResource(R.string.cd_earbuds),
+                icon = null,
+                customIcon = { tint ->
+                    AirPodsPairIcon(
+                        tint = tint,
+                        modifier = Modifier.size(22.dp),
+                    )
+                },
+                targetY = (-284).dp,
+                delayMs = 102,
+                selected = false,
+                testTag = "dock_settings_earbuds",
+                seed = 8107,
+                onClick = {
+                    onOpenAudioDevices()
                     onExpandedChange(false)
                 },
             ),
@@ -521,7 +545,7 @@ fun CornerDockMenu(
                         modifier =
                             Modifier
                                 .size(56.dp)
-                                .offset { IntOffset(dragX.value.roundToInt(), dragY.value.roundToInt()) }
+                                .absoluteOffset { IntOffset(dragX.value.roundToInt(), dragY.value.roundToInt()) }
                                 .liquidTouchPointTracker { sphereFocal = it }
                                 .pointerInput(Unit) {
                                     detectDragGestures(
@@ -850,7 +874,8 @@ private data class ArcDockItem(
 
 private data class GearSubDockItem(
     val label: String,
-    val icon: AuxioIcon,
+    val icon: AuxioIcon? = null,
+    val customIcon: (@Composable (tint: Color) -> Unit)? = null,
     val targetY: Dp,
     val delayMs: Int,
     val selected: Boolean,
@@ -919,7 +944,7 @@ private fun JellyArcButtonNode(
         modifier =
             modifier
                 .size(68.dp)
-                .offset { IntOffset(x = dxPx.roundToInt(), y = dyPx.roundToInt()) }
+                .absoluteOffset { IntOffset(x = dxPx.roundToInt(), y = dyPx.roundToInt()) }
                 .graphicsLayer {
                     this.alpha = alpha.value.coerceIn(0f, 1f)
                     scaleX = jellyScaleX
@@ -997,7 +1022,7 @@ private fun GearSubButtonNode(
         modifier =
             modifier
                 .size(68.dp)
-                .offset { IntOffset(x = 0, y = dyPx.roundToInt()) }
+                .absoluteOffset { IntOffset(x = 0, y = dyPx.roundToInt()) }
                 .graphicsLayer {
                     this.alpha = alpha.value.coerceIn(0f, 1f)
                     scaleX = jellyScaleX
@@ -1008,6 +1033,7 @@ private fun GearSubButtonNode(
         ArcCircleButton(
             label = item.label,
             icon = item.icon,
+            customIcon = item.customIcon,
             selected = item.selected,
             testTag = item.testTag,
             seed = item.seed,
@@ -1021,13 +1047,14 @@ private fun GearSubButtonNode(
 @Composable
 private fun ArcCircleButton(
     label: String,
-    icon: AuxioIcon,
+    icon: AuxioIcon?,
     selected: Boolean,
     testTag: String,
     seed: Int,
     iconRotationDeg: Float,
     onClick: () -> Unit,
     style: AppVisualStyle,
+    customIcon: (@Composable (tint: Color) -> Unit)? = null,
 ) {
     val view = LocalView.current
     val overlayLiquidState = LocalOverlayLiquidState.current
@@ -1088,15 +1115,21 @@ private fun ArcCircleButton(
                             ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AuxioThemedIcon(
-                        icon = icon,
-                        contentDescription = label,
-                        tint = iconTint,
-                        modifier =
-                            Modifier
-                                .size(20.dp)
-                                .graphicsLayer { rotationZ = iconRotationDeg },
-                    )
+                    if (customIcon != null) {
+                        Box(modifier = Modifier.graphicsLayer { rotationZ = iconRotationDeg }) {
+                            customIcon(iconTint)
+                        }
+                    } else if (icon != null) {
+                        AuxioThemedIcon(
+                            icon = icon,
+                            contentDescription = label,
+                            tint = iconTint,
+                            modifier =
+                                Modifier
+                                    .size(20.dp)
+                                    .graphicsLayer { rotationZ = iconRotationDeg },
+                        )
+                    }
                 }
             }
         }
@@ -1138,15 +1171,21 @@ private fun ArcCircleButton(
                             ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AuxioThemedIcon(
-                        icon = icon,
-                        contentDescription = label,
-                        tint = iconTint,
-                        modifier =
-                            Modifier
-                                .size(20.dp)
-                                .graphicsLayer { rotationZ = iconRotationDeg },
-                    )
+                    if (customIcon != null) {
+                        Box(modifier = Modifier.graphicsLayer { rotationZ = iconRotationDeg }) {
+                            customIcon(iconTint)
+                        }
+                    } else if (icon != null) {
+                        AuxioThemedIcon(
+                            icon = icon,
+                            contentDescription = label,
+                            tint = iconTint,
+                            modifier =
+                                Modifier
+                                    .size(20.dp)
+                                    .graphicsLayer { rotationZ = iconRotationDeg },
+                        )
+                    }
                 }
             }
         }
@@ -1175,15 +1214,21 @@ private fun ArcCircleButton(
                     modifier = Modifier.size(44.dp),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        AuxioThemedIcon(
-                            icon = icon,
-                            contentDescription = label,
-                            tint = contentColor,
-                            modifier =
-                                Modifier
-                                    .size(20.dp)
-                                    .graphicsLayer { rotationZ = iconRotationDeg },
-                        )
+                        if (customIcon != null) {
+                            Box(modifier = Modifier.graphicsLayer { rotationZ = iconRotationDeg }) {
+                                customIcon(contentColor)
+                            }
+                        } else if (icon != null) {
+                            AuxioThemedIcon(
+                                icon = icon,
+                                contentDescription = label,
+                                tint = contentColor,
+                                modifier =
+                                    Modifier
+                                        .size(20.dp)
+                                        .graphicsLayer { rotationZ = iconRotationDeg },
+                            )
+                        }
                     }
                 }
             }
@@ -1220,15 +1265,21 @@ private fun ArcCircleButton(
                             .clip(CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AuxioThemedIcon(
-                        icon = icon,
-                        contentDescription = label,
-                        tint = contentColor,
-                        modifier =
-                            Modifier
-                                .size(20.dp)
-                                .graphicsLayer { rotationZ = iconRotationDeg },
-                    )
+                    if (customIcon != null) {
+                        Box(modifier = Modifier.graphicsLayer { rotationZ = iconRotationDeg }) {
+                            customIcon(contentColor)
+                        }
+                    } else if (icon != null) {
+                        AuxioThemedIcon(
+                            icon = icon,
+                            contentDescription = label,
+                            tint = contentColor,
+                            modifier =
+                                Modifier
+                                    .size(20.dp)
+                                    .graphicsLayer { rotationZ = iconRotationDeg },
+                        )
+                    }
                 }
             }
         }
@@ -1271,15 +1322,21 @@ private fun ArcCircleButton(
                             ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AuxioThemedIcon(
-                        icon = icon,
-                        contentDescription = label,
-                        tint = contentColor,
-                        modifier =
-                            Modifier
-                                .size(20.dp)
-                                .graphicsLayer { rotationZ = iconRotationDeg },
-                    )
+                    if (customIcon != null) {
+                        Box(modifier = Modifier.graphicsLayer { rotationZ = iconRotationDeg }) {
+                            customIcon(contentColor)
+                        }
+                    } else if (icon != null) {
+                        AuxioThemedIcon(
+                            icon = icon,
+                            contentDescription = label,
+                            tint = contentColor,
+                            modifier =
+                                Modifier
+                                    .size(20.dp)
+                                    .graphicsLayer { rotationZ = iconRotationDeg },
+                        )
+                    }
                     if (selected) {
                         Box(
                             modifier =
@@ -1294,5 +1351,90 @@ private fun ArcCircleButton(
                 }
             }
         }
+    }
+}
+
+/**
+ * Cute minimalist vector icon depicting a pair of wireless AirPods earbuds.
+ * Drawn in a normalized 24×24 coordinate space so it stays crisp across all visual themes.
+ */
+@Composable
+private fun AirPodsPairIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier = modifier) {
+        val u = size.minDimension / 24f
+        val stroke =
+            Stroke(
+                width = 1.55f * u,
+                cap = StrokeCap.Round,
+                join = StrokeJoin.Round,
+            )
+        val softFill = tint.copy(alpha = 0.14f)
+
+        // Draw one wireless earbud; mirror horizontally for the right earbud.
+        fun buildBudPath(mirror: Boolean): Path {
+            fun mx(x: Float) = if (mirror) 24f - x else x
+            return Path().apply {
+                moveTo(mx(7.1f) * u, 18.2f * u)
+                lineTo(mx(7.1f) * u, 11.4f * u)
+                cubicTo(
+                    mx(6.3f) * u, 11.4f * u,
+                    mx(5.0f) * u, 11.55f * u,
+                    mx(4.0f) * u, 11.0f * u,
+                )
+                cubicTo(
+                    mx(2.35f) * u, 10.1f * u,
+                    mx(2.35f) * u, 6.6f * u,
+                    mx(4.15f) * u, 5.55f * u,
+                )
+                cubicTo(
+                    mx(5.7f) * u, 4.65f * u,
+                    mx(8.55f) * u, 4.85f * u,
+                    mx(9.45f) * u, 6.65f * u,
+                )
+                cubicTo(
+                    mx(9.95f) * u, 7.65f * u,
+                    mx(9.85f) * u, 9.4f * u,
+                    mx(9.85f) * u, 11.0f * u,
+                )
+                lineTo(mx(9.85f) * u, 18.2f * u)
+                cubicTo(
+                    mx(9.85f) * u, 19.45f * u,
+                    mx(7.1f) * u, 19.45f * u,
+                    mx(7.1f) * u, 18.2f * u,
+                )
+                close()
+            }
+        }
+
+        fun drawBud(mirror: Boolean) {
+            fun mx(x: Float) = if (mirror) 24f - x else x
+            val pivot = Offset(mx(6.5f) * u, 12.0f * u)
+            val angle = if (mirror) -5f else 5f
+            rotate(degrees = angle, pivot = pivot) {
+                val path = buildBudPath(mirror)
+                drawPath(path = path, color = softFill)
+                drawPath(path = path, color = tint, style = stroke)
+                // Cute acoustic speaker vent pill inside the ear tip
+                val ventX = if (mirror) (24f - 5.25f) * u else 3.95f * u
+                drawRoundRect(
+                    color = tint,
+                    topLeft = Offset(ventX, 7.25f * u),
+                    size = Size(1.3f * u, 2.25f * u),
+                    cornerRadius = CornerRadius(0.65f * u, 0.65f * u),
+                )
+                // Subtle dot detail near the bottom tip of the stem
+                drawCircle(
+                    color = tint,
+                    radius = 0.62f * u,
+                    center = Offset(mx(8.48f) * u, 17.55f * u),
+                )
+            }
+        }
+
+        drawBud(mirror = false)
+        drawBud(mirror = true)
     }
 }

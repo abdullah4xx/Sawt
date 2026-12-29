@@ -9,6 +9,8 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.ui.theme.AppLanguage
+import com.example.ui.theme.AppLanguageManager
 import com.example.ui.theme.AppVisualStyle
 import com.example.ui.theme.ThemeMode
 import kotlinx.coroutines.flow.Flow
@@ -37,6 +39,7 @@ class SettingsRepository(private val context: Context) {
         val SEP_PLUS = booleanPreferencesKey("sep_plus")
         val VISIBLE_TABS = stringPreferencesKey("visible_tabs")
         val CROSSFADE_SEC = intPreferencesKey("crossfade_sec")
+        val APP_LANGUAGE = stringPreferencesKey("app_language")
     }
 
     val settings: Flow<AuxioSettings> =
@@ -72,6 +75,10 @@ class SettingsRepository(private val context: Context) {
                 sepPlus = prefs[Keys.SEP_PLUS] ?: false,
                 visibleTabs = parsedTabs,
                 crossfadeSec = (prefs[Keys.CROSSFADE_SEC] ?: 0).coerceIn(0, 10),
+                appLanguage =
+                    prefs[Keys.APP_LANGUAGE]
+                        ?.let { name -> AppLanguage.entries.find { it.name == name } }
+                        ?: AppLanguageManager.getSavedLanguage(context),
             )
         }
 
@@ -107,6 +114,10 @@ class SettingsRepository(private val context: Context) {
                             ?.ifEmpty { LibraryTab.entries }
                             ?: LibraryTab.entries,
                     crossfadeSec = (prefs[Keys.CROSSFADE_SEC] ?: 0).coerceIn(0, 10),
+                    appLanguage =
+                        prefs[Keys.APP_LANGUAGE]
+                            ?.let { name -> AppLanguage.entries.find { it.name == name } }
+                            ?: AppLanguageManager.getSavedLanguage(context),
                 )
             val next = transform(current)
             prefs[Keys.THEME_MODE] = next.themeMode.name
@@ -129,6 +140,7 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.VISIBLE_TABS] =
                 next.visibleTabs.ifEmpty { LibraryTab.entries }.joinToString(",") { it.key }
             prefs[Keys.CROSSFADE_SEC] = next.crossfadeSec.coerceIn(0, 10)
+            prefs[Keys.APP_LANGUAGE] = next.appLanguage.name
         }
     }
 }

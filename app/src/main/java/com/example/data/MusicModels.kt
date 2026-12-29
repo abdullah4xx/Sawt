@@ -128,6 +128,7 @@ data class AuxioSettings(
     val sepPlus: Boolean = false,
     val visibleTabs: List<LibraryTab> = LibraryTab.entries,
     val crossfadeSec: Int = 0,
+    val appLanguage: com.example.ui.theme.AppLanguage = com.example.ui.theme.AppLanguage.SYSTEM,
 )
 
 enum class SmartPlaylistType(val key: String) {

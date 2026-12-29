@@ -16,7 +16,10 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import com.example.ui.theme.LiquidGlassMotion
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +30,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -43,7 +47,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -67,6 +74,8 @@ import com.example.ui.theme.AdaptiveButton
 import com.example.ui.theme.AdaptiveCard as InkletCard
 import com.example.ui.theme.AdaptiveDivider as InkletDivider
 import com.example.ui.theme.AdaptiveToggle as InkletToggle
+import com.example.ui.theme.AppLanguage
+import com.example.ui.theme.AppLanguageManager
 import com.example.ui.theme.AppVisualStyle
 import com.example.ui.theme.AuxioIcon
 import com.example.ui.theme.AuxioMotion
@@ -122,6 +131,7 @@ fun SettingsScreen(
                     playbackSpeed = playbackSpeed,
                     sleepTimerRemainingSec = sleepTimerRemainingSec,
                     onSelectCategory = { viewModel.openSettingsCategory(it) },
+                    onOpenLanguage = { viewModel.openSheet(ActiveSheet.LanguagePicker) },
                 )
 
             SettingsCategory.UI ->
@@ -162,7 +172,16 @@ private fun SettingsHub(
     playbackSpeed: Float,
     sleepTimerRemainingSec: Long,
     onSelectCategory: (SettingsCategory) -> Unit,
+    onOpenLanguage: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val activeLanguage = remember(settings.appLanguage) { AppLanguageManager.getSavedLanguage(context) }
+    val languageBadge =
+        when (activeLanguage) {
+            AppLanguage.ARABIC -> stringResource(R.string.set_lang_ar)
+            AppLanguage.ENGLISH -> stringResource(R.string.set_lang_en)
+            AppLanguage.SYSTEM -> stringResource(R.string.set_lang_system)
+        }
     val themeName =
         when (settings.themeMode) {
             ThemeMode.LIGHT -> stringResource(R.string.set_theme_light)
@@ -226,6 +245,16 @@ private fun SettingsHub(
             item(key = "sec_app") {
                 Spacer(modifier = Modifier.height(AuxioSpace.xs))
                 SettingSectionHeader(title = stringResource(R.string.set_sec_app))
+            }
+            item(key = "cat_language") {
+                LanguageHubCard(
+                    title = stringResource(R.string.set_language),
+                    subtitle = stringResource(R.string.set_language_desc),
+                    badge = languageBadge,
+                    onClick = onOpenLanguage,
+                    testTag = "settings_language_button",
+                    seed = 2106,
+                )
             }
             item(key = "cat_about") {
                 CategoryHubCard(
@@ -326,11 +355,168 @@ private fun CategoryHubCard(
 }
 
 @Composable
+private fun LanguageHubCard(
+    title: String,
+    subtitle: String,
+    badge: String,
+    onClick: () -> Unit,
+    testTag: String,
+    seed: Int,
+) {
+    InkletCard(
+        modifier = Modifier.fillMaxWidth().testTag(testTag),
+        onClick = onClick,
+        containerColor = MaterialTheme.colorScheme.surface,
+        ink = MaterialTheme.colorScheme.outline,
+        cornerRadius = AuxioRadius.md,
+        seed = seed,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = AuxioSpace.lg, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(44.dp)
+                        .inkletSurface(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            ink = MaterialTheme.colorScheme.outline,
+                            cornerRadius = AuxioRadius.lg,
+                            seed = seed + 50,
+                        ),
+                contentAlignment = Alignment.Center,
+            ) {
+                LanguageGlobeIcon(
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.size(21.dp),
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            InkletBadge(
+                text = badge,
+                color = MaterialTheme.colorScheme.primary,
+                seed = seed + 80,
+            )
+            AuxioThemedIcon(
+                icon = AuxioIcon.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LanguageGlobeIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val stroke = Stroke(width = 1.7.dp.toPx())
+        val r = minOf(w, h) * 0.44f
+        val cx = w / 2f
+        val cy = h / 2f
+        drawCircle(color = tint, radius = r, center = Offset(cx, cy), style = stroke)
+        drawOval(
+            color = tint,
+            topLeft = Offset(cx - r * 0.48f, cy - r),
+            size = Size(r * 0.96f, r * 2f),
+            style = stroke,
+        )
+        drawLine(
+            color = tint,
+            start = Offset(cx - r, cy),
+            end = Offset(cx + r, cy),
+            strokeWidth = 1.5.dp.toPx(),
+        )
+    }
+}
+
+@Composable
+private fun LanguageSelectorCard(
+    selectedLanguage: AppLanguage,
+    onSelect: (AppLanguage) -> Unit,
+) {
+    val options =
+        listOf(
+            AppLanguage.SYSTEM to stringResource(R.string.set_lang_system),
+            AppLanguage.ARABIC to stringResource(R.string.set_lang_ar),
+            AppLanguage.ENGLISH to stringResource(R.string.set_lang_en),
+        )
+    InkletCard(
+        modifier = Modifier.fillMaxWidth().testTag("ui_language_selector"),
+        containerColor = MaterialTheme.colorScheme.surface,
+        ink = MaterialTheme.colorScheme.outlineVariant,
+        cornerRadius = AuxioRadius.md,
+        seed = 2499,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(AuxioSpace.sm),
+            horizontalArrangement = Arrangement.spacedBy(AuxioSpace.sm),
+        ) {
+            options.forEach { (language, label) ->
+                val isSelected = selectedLanguage == language
+                val bgColor =
+                    if (isSelected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.surfaceVariant
+                val fgColor =
+                    if (isSelected) MaterialTheme.colorScheme.onPrimary
+                    else MaterialTheme.colorScheme.onSurfaceVariant
+                val borderColor =
+                    if (isSelected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.outlineVariant
+                val shape = RoundedCornerShape(AuxioRadius.md)
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .clip(shape)
+                            .background(bgColor)
+                            .border(1.dp, borderColor, shape)
+                            .clickable { onSelect(language) }
+                            .padding(vertical = 10.dp, horizontal = 6.dp)
+                            .testTag("ui_lang_chip_${language.name.lowercase()}"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = fgColor,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun UiSettingsPage(
     settings: AuxioSettings,
     viewModel: AuxioViewModel,
     onBack: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val activeLanguage = remember(settings.appLanguage) { AppLanguageManager.getSavedLanguage(context) }
     BlurFloatingTopBarScaffold(
         topBar = { haze ->
             AuxioTopBar(title = stringResource(R.string.set_ui), showBack = true, blurHazeStateOverride = haze, onBack = onBack)
@@ -350,6 +536,19 @@ private fun UiSettingsPage(
                     selectedMode = settings.themeMode,
                     onSelect = { chosen ->
                         viewModel.updateSettings { it.copy(themeMode = chosen) }
+                    },
+                )
+            }
+            item(key = "sec_language") {
+                Spacer(modifier = Modifier.height(AuxioSpace.xs))
+                SettingSectionHeader(title = stringResource(R.string.set_language))
+            }
+            item(key = "language_selector") {
+                LanguageSelectorCard(
+                    selectedLanguage = activeLanguage,
+                    onSelect = { chosen ->
+                        viewModel.updateSettings { it.copy(appLanguage = chosen) }
+                        AppLanguageManager.applyLanguage(context, chosen)
                     },
                 )
             }
@@ -428,6 +627,15 @@ private fun AudioSettingsPage(
         ) {
             item(key = "sec_volume_eq") {
                 SettingSectionHeader(title = stringResource(R.string.set_sec_volume_eq))
+            }
+            item(key = "audio_devices_entry") {
+                SettingActionRow(
+                    title = stringResource(R.string.audio_dev_settings_entry),
+                    subtitle = stringResource(R.string.audio_dev_settings_entry_desc),
+                    onClick = { viewModel.openSheet(ActiveSheet.AudioDevices) },
+                    testTag = "setting_audio_devices",
+                    seed = 2014,
+                )
             }
             item(key = "open_volume_bar") {
                 SettingActionRow(

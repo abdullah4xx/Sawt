@@ -9,6 +9,10 @@ import android.media.AudioManager
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.audio.bluetooth.BluetoothDeviceIntelligenceEngine
+import com.example.audio.bluetooth.BluetoothEngineState
+import com.example.audio.bluetooth.SmartAudioSettings
+import com.example.audio.visual.AudioDeviceVisualCategory
 import com.example.data.Album
 import com.example.data.Artist
 import com.example.data.AuxioDatabase
@@ -93,6 +97,8 @@ sealed interface ActiveSheet {
 
     data object VisualStylePicker : ActiveSheet
 
+    data object LanguagePicker : ActiveSheet
+
     data object SleepTimer : ActiveSheet
 
     data object PlaybackSpeed : ActiveSheet
@@ -100,6 +106,8 @@ sealed interface ActiveSheet {
     data object Crossfade : ActiveSheet
 
     data object About : ActiveSheet
+
+    data object AudioDevices : ActiveSheet
 }
 
 enum class SettingsCategory {
@@ -121,6 +129,24 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
             AuxioDatabase.getInstance(application).historyDao(),
         )
     private val playbackController = PlaybackController(application)
+    private var autoPausedByBluetooth = false
+    private val bluetoothEngine =
+        BluetoothDeviceIntelligenceEngine(
+            context = application,
+            onAutoPauseRequested = {
+                if (playbackController.state.value.isPlaying) {
+                    autoPausedByBluetooth = true
+                    playbackController.pause()
+                }
+            },
+            onAutoResumeRequested = {
+                if (autoPausedByBluetooth && playbackController.state.value.currentSong != null) {
+                    autoPausedByBluetooth = false
+                    playbackController.resume()
+                }
+            },
+        )
+    val bluetoothState: StateFlow<BluetoothEngineState> = bluetoothEngine.state
     private val audioManager = application.getSystemService(AudioManager::class.java)
     private var sleepTimerJob: kotlinx.coroutines.Job? = null
     private var volumeHudJob: kotlinx.coroutines.Job? = null
@@ -243,6 +269,7 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
         )
 
     init {
+        bluetoothEngine.start()
         runCatching {
             ContextCompat.registerReceiver(
                 application,
@@ -835,6 +862,30 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
         return items.sortedWith(if (option.ascending) comparator else comparator.reversed())
     }
 
+    fun refreshBluetoothDevices(requestBleScan: Boolean = false) {
+        bluetoothEngine.refresh(requestBleScan = requestBleScan)
+    }
+
+    fun onBluetoothPermissionsResult() {
+        bluetoothEngine.onPermissionsUpdated()
+    }
+
+    fun toggleDeviceFavorite(address: String) {
+        bluetoothEngine.toggleFavorite(address)
+    }
+
+    fun renameDevice(address: String, customName: String?) {
+        bluetoothEngine.renameDevice(address, customName)
+    }
+
+    fun setDeviceVisualOverride(address: String, category: AudioDeviceVisualCategory?) {
+        bluetoothEngine.setVisualOverride(address, category)
+    }
+
+    fun updateSmartAudioSettings(transform: (SmartAudioSettings) -> SmartAudioSettings) {
+        bluetoothEngine.updateSmartSettings(transform)
+    }
+
     override fun onCleared() {
         sleepTimerJob?.cancel()
         volumeHudJob?.cancel()
@@ -842,6 +893,7 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
             runCatching { getApplication<Application>().unregisterReceiver(volumeChangeReceiver) }
             volumeReceiverRegistered = false
         }
+        bluetoothEngine.release()
         playbackController.release()
         super.onCleared()
     }
