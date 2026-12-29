@@ -179,13 +179,18 @@ def dismiss_tour():
     return root
 
 
-def wait_for_songs(timeout=45):
+def wait_for_songs(timeout=60):
     deadline = time.time() + timeout
     root = tree()
+    nudges = 0
     while time.time() < deadline:
         root = tree()
         if find(root, "Amber Light") or find(root, "Slow Tide"):
             return root
+        if nudges < 4 and (find(root, "No songs found") or find(root, "Reload library")):
+            # the app rescans MediaStore; give the scan a moment between nudges
+            tap("Reload library", scrolls=0, settle=3.0)
+            nudges += 1
         time.sleep(3)
     return root
 
