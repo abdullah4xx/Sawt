@@ -122,7 +122,13 @@ def tap_at(x, y):
 
 
 def tap(wanted, exact=False, scrolls=2, settle=1.6, tries=3):
-    """Tap a labelled control, retrying until the screen actually changes."""
+    """Tap a labelled control, retrying until the screen actually changes.
+
+    The node's own centre is tried first: icon buttons in the dock carry their
+    label on a child whose bounds are the real hit area, and walking up to a
+    clickable ancestor there lands on the whole menu instead of the button.
+    """
+    found = False
     for attempt in range(scrolls + 1):
         root = tree()
         node = find(root, wanted, exact)
@@ -131,22 +137,17 @@ def tap(wanted, exact=False, scrolls=2, settle=1.6, tries=3):
                 adb("shell", "input", "swipe", "540", "1600", "540", "900", "250")
                 time.sleep(0.9)
             continue
+        found = True
         before = sig(root)
-        x, y = clickable_centre(root, node)
-        for n in range(tries):
+        own = centre(node)
+        ancestor = clickable_centre(root, node)
+        points = [own] + ([ancestor] if ancestor and ancestor != own else []) + [own]
+        for x, y in points * tries:
             tap_at(x, y)
             time.sleep(settle)
             now = tree()
             if now is not None and sig(now) != before:
                 return True
-            # second chance: tap the label's own centre, in case the click target is the text
-            cx, cy = centre(node) or (x, y)
-            if (cx, cy) != (x, y):
-                tap_at(cx, cy)
-                time.sleep(settle)
-                now = tree()
-                if now is not None and sig(now) != before:
-                    return True
         return False
     return False
 
@@ -258,9 +259,12 @@ def main():
     adb("shell", "input", "keyevent", "4")
     time.sleep(1.5)
 
-    opened = open_dock() and tap("Settings", scrolls=1)
+    opened = open_dock() and tap("Settings", scrolls=0, settle=2.4)
     root = tree()
-    step("04-settings", opened and find(root, "Settings") is not None, root)
+    on_settings = opened and any(
+        find(root, word) is not None for word in ("Playback", "Appearance", "About", "Storage")
+    )
+    step("04-settings", on_settings, root)
 
     print("")
     print("captured: " + str(len(captured)) + " -> " + ", ".join(captured))
