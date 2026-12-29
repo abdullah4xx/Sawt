@@ -125,17 +125,21 @@ def main():
                 labels.append(text)
         print("on screen:", " | ".join(labels[:25]))
 
-    for _ in range(4):
-        root = tree()
-        for word in ("Skip", "Next", "Get started", "Done"):
-            node = find(root, word)
-            if node:
-                x, y = centre(node)
-                adb("shell", "input", "tap", str(x), str(y))
-                time.sleep(1.2)
-                break
-        else:
+    # Onboarding: "Skip" ends it; "Next" walks through it.
+    for _ in range(6):
+        if tap("Skip", scrolls=0, settle=1.6):
+            continue
+        if not tap("Next", scrolls=0, settle=1.6):
             break
+
+    root = tree()
+    if root is not None:
+        labels = []
+        for node in root.iter("node"):
+            text = label(node)
+            if text and text not in labels:
+                labels.append(text)
+        print("after onboarding:", " | ".join(labels[:25]))
 
     root = tree()
     on_library = any(find(root, word) is not None for word in ("Songs", "Albums", "Library", "Playlists"))
