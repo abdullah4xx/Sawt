@@ -32,7 +32,7 @@ def adb(*args, binary=False):
 
 
 def tree():
-    for _ in range(3):
+    for _ in range(4):
         adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
         raw = adb("shell", "cat", "/sdcard/ui.xml").stdout.strip()
         if raw.startswith("<?xml"):
@@ -49,11 +49,34 @@ def label(node):
     return " ".join(p for p in parts if p).strip()
 
 
-def centre(node):
+def labels(root):
+    seen = []
+    if root is None:
+        return seen
+    for node in root.iter("node"):
+        text = label(node)
+        if text and text not in seen:
+            seen.append(text)
+    return seen
+
+
+def sig(root):
+    return "|".join(labels(root))
+
+
+def bounds(node):
     match = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds") or "")
     if not match:
         return None
     x1, y1, x2, y2 = (int(v) for v in match.groups())
+    return x1, y1, x2, y2
+
+
+def centre(node):
+    box = bounds(node)
+    if not box:
+        return None
+    x1, y1, x2, y2 = box
     return (x1 + x2) // 2, (y1 + y2) // 2
 
 
@@ -82,22 +105,42 @@ def find(root, wanted, exact=False):
     return None
 
 
-def tap(wanted, exact=False, scrolls=2, settle=1.4):
+def tap_at(x, y):
+    adb("shell", "input", "tap", str(x), str(y))
+
+
+def tap(wanted, exact=False, scrolls=2, settle=1.6, tries=3):
+    """Tap a labelled control, retrying until the screen actually changes."""
     for attempt in range(scrolls + 1):
         root = tree()
         node = find(root, wanted, exact)
-        if node:
-            x, y = clickable_centre(root, node)
-            adb("shell", "input", "tap", str(x), str(y))
+        if node is None:
+            if attempt < scrolls:
+                adb("shell", "input", "swipe", "540", "1600", "540", "900", "250")
+                time.sleep(0.9)
+            continue
+        before = sig(root)
+        x, y = clickable_centre(root, node)
+        for n in range(tries):
+            tap_at(x, y)
             time.sleep(settle)
-            return True
-        if attempt < scrolls:
-            adb("shell", "input", "swipe", "540", "1700", "540", "900", "250")
-            time.sleep(0.8)
+            now = tree()
+            if now is not None and sig(now) != before:
+                return True
+            # second chance: tap the label's own centre, in case the click target is the text
+            cx, cy = centre(node) or (x, y)
+            if (cx, cy) != (x, y):
+                tap_at(cx, cy)
+                time.sleep(settle)
+                now = tree()
+                if now is not None and sig(now) != before:
+                    return True
+        return False
     return False
 
 
 def shot(name, root=None):
+    root = root if root is not None else tree()
     if root is not None:
         (OUT / (name + ".xml")).write_text(ET.tostring(root, encoding="unicode"), encoding="utf-8")
     (OUT / (name + ".png")).write_bytes(adb("exec-out", "screencap", "-p", binary=True).stdout)
@@ -107,10 +150,44 @@ def shot(name, root=None):
 
 def step(name, reached, root=None):
     if reached:
-        shot(name, root if root is not None else tree())
+        shot(name, root)
     else:
         skipped.append(name)
         print("skipped " + name)
+
+
+def on_tour(root):
+    return root is not None and any("Welcome to Sawt" in text for text in labels(root))
+
+
+def dismiss_tour():
+    root = tree()
+    if not on_tour(root):
+        return root
+    print("onboarding visible, dismissing")
+    tap("Skip", scrolls=0, settle=2.0)
+    root = tree()
+    if on_tour(root):
+        # BackHandler on the first tour page finishes the tour.
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(2.0)
+        root = tree()
+    if on_tour(root):
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(2.0)
+        root = tree()
+    return root
+
+
+def wait_for_songs(timeout=45):
+    deadline = time.time() + timeout
+    root = tree()
+    while time.time() < deadline:
+        root = tree()
+        if find(root, "Amber Light") or find(root, "Slow Tide"):
+            return root
+        time.sleep(3)
+    return root
 
 
 def open_dock():
@@ -127,75 +204,47 @@ def main():
     started = adb("shell", "am", "start", "-W", "-n", PKG + "/" + ACTIVITY)
     print("am start:", started.stdout.strip() or started.stderr.strip())
     time.sleep(8)
+
     first = tree()
     if first is not None:
         (OUT / "00-launch.xml").write_text(ET.tostring(first, encoding="unicode"), encoding="utf-8")
-        labels = []
-        for node in first.iter("node"):
-            text = label(node)
-            if text and text not in labels:
-                labels.append(text)
-        print("on screen:", " | ".join(labels[:25]))
+        print("on screen:", " | ".join(labels(first)[:25]))
 
-    # Onboarding: walk the pages with "Next"; the last page finishes it.
-    for _ in range(7):
-        if not tap("Next", scrolls=0, settle=1.8):
-            break
-    tap("Done", scrolls=0, settle=1.5)
-    tap("Get started", scrolls=0, settle=1.5)
+    root = dismiss_tour()
+    root = wait_for_songs()
+    print("library:", " | ".join(labels(root)[:25]))
+    step("01-library", find(root, "Amber Light") is not None, root)
 
+    # Now playing: open the seeded track.
+    played = tap("Amber Light", scrolls=0, settle=2.6)
     root = tree()
-    if root is not None:
-        labels = []
-        for node in root.iter("node"):
-            text = label(node)
-            if text and text not in labels:
-                labels.append(text)
-        print("after onboarding:", " | ".join(labels[:25]))
-
-    root = tree()
-    on_library = any(find(root, word) is not None for word in ("Songs", "Albums", "Library", "Playlists"))
-    step("01-library", on_library, root)
-
-    root = tree()
-    played = False
-    if root is not None:
-        for node in root.iter("node"):
-            if node.get("clickable") == "true" and label(node) and centre(node):
-                x, y = centre(node)
-                adb("shell", "input", "tap", str(x), str(y))
-                time.sleep(2.5)
-                played = True
-                break
-    root = tree()
-    reached = played and (find(root, "Queue") is not None or find(root, "Now") is not None)
+    reached = played and any(
+        find(root, word) is not None for word in ("Now playing", "Details", "Queue", "Shuffle")
+    )
     step("02-now-playing", reached, root)
 
-    step("03-queue", tap("Queue", scrolls=0) and find(tree(), "Queue") is not None)
+    # Queue / playlist screen.
+    queued = tap("Queue", scrolls=0, settle=2.0)
+    root = tree()
+    reached = queued and find(root, "Slow Tide") is not None
+    step("03-queue", reached, root)
 
     adb("shell", "input", "keyevent", "4")
     time.sleep(1.2)
     adb("shell", "input", "keyevent", "4")
-    time.sleep(1.2)
+    time.sleep(1.5)
 
     opened = open_dock() and tap("Settings", scrolls=1)
     root = tree()
     step("04-settings", opened and find(root, "Settings") is not None, root)
 
-    step("05-about-en", tap("About", scrolls=2))
-
-    switched = tap("Language", scrolls=2) and tap("العربية", scrolls=1)
-    if switched:
-        adb("shell", "input", "keyevent", "4")
-        time.sleep(1.5)
-        switched = tap("حول", scrolls=2)
-    root = tree()
-    step("06-about-ar", switched and root is not None and find(root, "الرخصة") is not None, root)
-
     print("")
     print("captured: " + str(len(captured)) + " -> " + ", ".join(captured))
     if skipped:
         print("skipped: " + ", ".join(skipped))
+    print("files:")
+    for path in sorted(OUT.iterdir()):
+        print("  " + path.name + " " + str(path.stat().st_size))
 
 
 if __name__ == "__main__":
