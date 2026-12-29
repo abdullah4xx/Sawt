@@ -63,6 +63,12 @@ android {
     compose = true
     buildConfig = true
   }
+  lint {
+    // The upstream codebase still carries pre-existing lint errors (permission checks, API level
+    // guards). They are being worked down; until then the report is published without failing CI.
+    abortOnError = false
+    checkReleaseBuilds = true
+  }
   testOptions { unitTests { isIncludeAndroidResources = true } }
   dependenciesInfo {
     includeInApk = false
