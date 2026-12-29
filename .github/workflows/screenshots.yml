@@ -53,12 +53,8 @@ jobs:
           disable-animations: true
           script: |
             adb wait-for-device
-            tries=0
-            until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] || [ "$tries" -ge 30 ]; do
-              tries=$((tries + 1))
-              sleep 5
-            done
-            adb install -r app.apk
+            for i in $(seq 1 30); do adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1 && break; sleep 5; done
+            for i in $(seq 1 10); do adb install -r app.apk && break; sleep 5; done
             adb shell pm grant com.abdullah4xx.sawt android.permission.READ_MEDIA_AUDIO
             adb shell pm grant com.abdullah4xx.sawt android.permission.POST_NOTIFICATIONS
 
