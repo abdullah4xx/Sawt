@@ -9,6 +9,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class MediaStoreRepository(private val context: Context) {
+    private companion object {
+        @Volatile var cachedGenreGeneration: Long = Long.MIN_VALUE
+        @Volatile var cachedGenres: Map<Long, String> = emptyMap()
+    }
 
     suspend fun scanLibrary(settings: AuxioSettings): MusicLibrary =
         withContext(Dispatchers.IO) {
@@ -176,6 +180,15 @@ class MediaStoreRepository(private val context: Context) {
     }
 
     private fun loadGenres(): Map<Long, String> {
+        // Enumerating genres costs one MediaStore query per genre, so the result is reused until
+        // MediaStore reports a different generation.
+        val generation =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                runCatching { MediaStore.getGeneration(context.contentResolver) }.getOrDefault(0L)
+            } else {
+                0L
+            }
+        if (generation != 0L && generation == cachedGenreGeneration) return cachedGenres
         val map = mutableMapOf<Long, String>()
         runCatching {
             val genresUri = MediaStore.Audio.Genres.EXTERNAL_CONTENT_URI
@@ -211,6 +224,10 @@ class MediaStoreRepository(private val context: Context) {
                     }
                 }
             }
+        }
+        if (generation != 0L) {
+            cachedGenreGeneration = generation
+            cachedGenres = map
         }
         return map
     }

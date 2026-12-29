@@ -1,6 +1,11 @@
 package com.example.ui
 
 import android.app.Application
+import android.database.ContentObserver
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.provider.MediaStore
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -39,6 +44,8 @@ import com.example.playback.QuranRecitationGuard
 import com.example.widget.AuxioMusicWidgetProvider
 import com.example.widget.WidgetRenderState
 import java.io.File
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -157,6 +164,11 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _hasPermission = MutableStateFlow(false)
     val hasPermission: StateFlow<Boolean> = _hasPermission.asStateFlow()
+
+    /** Watches MediaStore so a track added by another app shows up without a manual rescan. */
+    private var mediaObserver: ContentObserver? = null
+
+    private var mediaRescanJob: Job? = null
 
     private val _rawLibrary = MutableStateFlow(MusicLibrary())
     private val _isScanning = MutableStateFlow(false)
@@ -358,19 +370,50 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
     fun onPermissionResult(granted: Boolean) {
         _hasPermission.value = granted
         if (granted) {
+            startMediaObserver()
             scanLibrary()
         }
     }
 
-    fun scanLibrary() {
+    /**
+     * Rescans a moment after MediaStore reports a change. Downloads, Bluetooth transfers and
+     * file-manager edits all land as one or more change events, so the scan is debounced.
+     */
+    private fun startMediaObserver() {
+        if (mediaObserver != null) return
+        val resolver = getApplication<Application>().contentResolver
+        val observer =
+            object : ContentObserver(Handler(Looper.getMainLooper())) {
+                override fun onChange(selfChange: Boolean, uri: Uri?) {
+                    scheduleRescan()
+                }
+            }
+        val registered =
+            runCatching {
+                resolver.registerContentObserver(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, true, observer)
+                true
+            }.getOrDefault(false)
+        if (registered) mediaObserver = observer
+    }
+
+    private fun scheduleRescan() {
+        mediaRescanJob?.cancel()
+        mediaRescanJob =
+            viewModelScope.launch {
+                delay(1_500)
+                scanLibrary(silent = true)
+            }
+    }
+
+    fun scanLibrary(silent: Boolean = false) {
         if (!_hasPermission.value) return
         viewModelScope.launch {
-            _isScanning.value = true
+            if (!silent) _isScanning.value = true
             _scanError.value = null
             runCatching { mediaStoreRepository.scanLibrary(settings.value) }
                 .onSuccess { scanned -> _rawLibrary.value = scanned }
-                .onFailure { err -> _scanError.value = err.message ?: "Scan failed" }
-            _isScanning.value = false
+                .onFailure { err -> if (!silent) _scanError.value = err.message ?: "Scan failed" }
+            if (!silent) _isScanning.value = false
         }
     }
 
@@ -908,6 +951,11 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         sleepTimerJob?.cancel()
+        mediaRescanJob?.cancel()
+        mediaObserver?.let { observer ->
+            runCatching { getApplication<Application>().contentResolver.unregisterContentObserver(observer) }
+            mediaObserver = null
+        }
         volumeHudJob?.cancel()
         if (volumeReceiverRegistered) {
             runCatching { getApplication<Application>().unregisterReceiver(volumeChangeReceiver) }

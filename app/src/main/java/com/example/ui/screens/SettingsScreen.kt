@@ -1248,6 +1248,35 @@ private fun AboutSettingsPage(
                                 Text(stringResource(R.string.about_link_issues), maxLines = 1)
                             }
                         }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(AuxioSpace.sm),
+                        ) {
+                            AdaptiveButton(
+                                onClick = { openUrl("https://github.com/abdullah4xx/Sawt/blob/main/LICENSE") },
+                                variant = InkletVariant.Outline,
+                                modifier = Modifier.weight(1f).testTag("about_license_button"),
+                                seed = 2216,
+                            ) {
+                                Text(stringResource(R.string.about_link_license), maxLines = 1)
+                            }
+                            AdaptiveButton(
+                                onClick = { openUrl("https://github.com/OxygenCobalt/Auxio") },
+                                variant = InkletVariant.Outline,
+                                modifier = Modifier.weight(1f).testTag("about_auxio_button"),
+                                seed = 2217,
+                            ) {
+                                Text(stringResource(R.string.about_link_auxio), maxLines = 1)
+                            }
+                            AdaptiveButton(
+                                onClick = { openUrl("https://github.com/ggoggam/inklet") },
+                                variant = InkletVariant.Outline,
+                                modifier = Modifier.weight(1f).testTag("about_inklet_button"),
+                                seed = 2218,
+                            ) {
+                                Text(stringResource(R.string.about_link_inklet), maxLines = 1)
+                            }
+                        }
                         AdaptiveButton(
                             onClick = onReplayTour,
                             variant = InkletVariant.Outline,

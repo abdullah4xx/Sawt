@@ -161,6 +161,9 @@
     <string name="about_link_github">GitHub</string>
     <string name="about_link_releases">Releases</string>
     <string name="about_link_issues">Report issue</string>
+    <string name="about_link_license">Licence</string>
+    <string name="about_link_auxio">Auxio</string>
+    <string name="about_link_inklet">Inklet</string>
     <string name="fmt_tabs_count">%1$d tabs</string>
     <string name="fmt_minutes">%1$d minutes</string>
     <string name="fmt_timer_remaining">Pausing in %1$s</string>
