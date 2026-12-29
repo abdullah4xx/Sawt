@@ -1,0 +1,1011 @@
+package com.example.ui.screens
+
+import android.content.Intent
+import android.media.audiofx.AudioEffect
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import com.example.ui.theme.LiquidGlassMotion
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.R
+import com.example.data.AuxioSettings
+import com.example.data.formatDuration
+import com.example.ui.ActiveSheet
+import com.example.ui.AuxioViewModel
+import com.example.ui.SettingsCategory
+import com.example.ui.components.AuxioTopBar
+import com.example.ui.theme.AdaptiveBadge as InkletBadge
+import com.example.ui.theme.AdaptiveButton
+import com.example.ui.theme.AdaptiveCard as InkletCard
+import com.example.ui.theme.AdaptiveDivider as InkletDivider
+import com.example.ui.theme.AdaptiveToggle as InkletToggle
+import com.example.ui.theme.AppVisualStyle
+import com.example.ui.theme.AuxioIcon
+import com.example.ui.theme.AuxioMotion
+import com.example.ui.theme.AuxioRadius
+import com.example.ui.theme.AuxioSpace
+import com.example.ui.theme.AuxioThemedIcon
+import com.example.ui.theme.BlurFloatingTopBarScaffold
+import com.example.ui.theme.LocalAppVisualStyle
+import com.example.ui.theme.LocalLiquidDarkProgress
+import com.example.ui.theme.ThemeMode
+import com.example.ui.theme.adaptiveSurface as inkletSurface
+import dev.ggoggam.inklet.material3.InkletVariant
+
+@Composable
+fun SettingsScreen(
+    settings: AuxioSettings,
+    category: SettingsCategory,
+    playbackSpeed: Float,
+    sleepTimerRemainingSec: Long,
+    viewModel: AuxioViewModel,
+    modifier: Modifier = Modifier,
+) {
+    BackHandler(enabled = category != SettingsCategory.HUB) {
+        viewModel.openSettingsCategory(SettingsCategory.HUB)
+    }
+
+    val visualStyle = LocalAppVisualStyle.current
+    val reduceMotion = settings.reduceMotion
+    AnimatedContent(
+        targetState = category,
+        transitionSpec = {
+            if (reduceMotion) {
+                fadeIn(tween(1)) togetherWith fadeOut(tween(1))
+            } else {
+                val enteringSub = targetState != SettingsCategory.HUB && initialState == SettingsCategory.HUB
+                val dir = if (enteringSub) 1 else -1
+                val slideSpec = AuxioMotion.screenSlideSpring(visualStyle)
+                (fadeIn(AuxioMotion.enterTween(300)) +
+                    slideInHorizontally(slideSpec) { (it * 0.34f).toInt() * dir } +
+                    scaleIn(AuxioMotion.enterTween(300), initialScale = 0.95f)) togetherWith
+                    (fadeOut(AuxioMotion.exitTween(190)) +
+                        slideOutHorizontally(AuxioMotion.exitTween(210)) { -(it * 0.16f).toInt() * dir } +
+                        scaleOut(AuxioMotion.exitTween(190), targetScale = 0.96f))
+            }
+        },
+        label = "settings_category",
+        modifier = modifier.fillMaxSize(),
+    ) { active ->
+        when (active) {
+            SettingsCategory.HUB ->
+                SettingsHub(
+                    settings = settings,
+                    playbackSpeed = playbackSpeed,
+                    sleepTimerRemainingSec = sleepTimerRemainingSec,
+                    onSelectCategory = { viewModel.openSettingsCategory(it) },
+                )
+
+            SettingsCategory.UI ->
+                UiSettingsPage(
+                    settings = settings,
+                    viewModel = viewModel,
+                    onBack = { viewModel.openSettingsCategory(SettingsCategory.HUB) },
+                )
+
+            SettingsCategory.PERSONALIZE,
+            SettingsCategory.MUSIC ->
+                MusicSettingsPage(
+                    settings = settings,
+                    viewModel = viewModel,
+                    onBack = { viewModel.openSettingsCategory(SettingsCategory.HUB) },
+                )
+
+            SettingsCategory.AUDIO ->
+                AudioSettingsPage(
+                    settings = settings,
+                    playbackSpeed = playbackSpeed,
+                    sleepTimerRemainingSec = sleepTimerRemainingSec,
+                    viewModel = viewModel,
+                    onBack = { viewModel.openSettingsCategory(SettingsCategory.HUB) },
+                )
+
+            SettingsCategory.ABOUT ->
+                AboutSettingsPage(
+                    onBack = { viewModel.openSettingsCategory(SettingsCategory.HUB) },
+                )
+        }
+    }
+}
+
+@Composable
+private fun SettingsHub(
+    settings: AuxioSettings,
+    playbackSpeed: Float,
+    sleepTimerRemainingSec: Long,
+    onSelectCategory: (SettingsCategory) -> Unit,
+) {
+    val themeName =
+        when (settings.themeMode) {
+            ThemeMode.LIGHT -> stringResource(R.string.set_theme_light)
+            ThemeMode.DARK -> stringResource(R.string.set_theme_dark)
+            ThemeMode.SYSTEM -> stringResource(R.string.set_theme_auto)
+        }
+    val audioBadge =
+        if (sleepTimerRemainingSec > 0L) {
+            formatDuration(sleepTimerRemainingSec * 1000L)
+        } else {
+            String.format(java.util.Locale.getDefault(), "%.2gx", playbackSpeed)
+        }
+
+    BlurFloatingTopBarScaffold(
+        topBar = { haze ->
+            AuxioTopBar(title = stringResource(R.string.lbl_settings), blurHazeStateOverride = haze)
+        },
+    ) { topPad ->
+        val blurBottomPad = if (LocalAppVisualStyle.current == AppVisualStyle.BLUR_THEME || LocalAppVisualStyle.current == AppVisualStyle.LIQUID_GLASS) 128.dp else AuxioSpace.md
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = AuxioSpace.lg, end = AuxioSpace.lg, top = AuxioSpace.md + topPad, bottom = blurBottomPad),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item(key = "sec_customize") {
+                SettingSectionHeader(title = stringResource(R.string.set_sec_customize))
+            }
+            item(key = "cat_ui") {
+                CategoryHubCard(
+                    title = stringResource(R.string.set_ui),
+                    subtitle = stringResource(R.string.set_ui_desc),
+                    badge = themeName,
+                    icon = AuxioIcon.Palette,
+                    onClick = { onSelectCategory(SettingsCategory.UI) },
+                    testTag = "settings_cat_ui",
+                    seed = 2101,
+                )
+            }
+            item(key = "cat_audio") {
+                CategoryHubCard(
+                    title = stringResource(R.string.set_audio),
+                    subtitle = stringResource(R.string.set_audio_desc),
+                    badge = audioBadge,
+                    icon = AuxioIcon.Equalizer,
+                    onClick = { onSelectCategory(SettingsCategory.AUDIO) },
+                    testTag = "settings_cat_audio",
+                    seed = 2103,
+                )
+            }
+            item(key = "cat_music") {
+                CategoryHubCard(
+                    title = stringResource(R.string.set_music),
+                    subtitle = stringResource(R.string.set_content_desc),
+                    badge = stringResource(R.string.fmt_tabs_count, settings.visibleTabs.size),
+                    icon = AuxioIcon.LibraryMusic,
+                    onClick = { onSelectCategory(SettingsCategory.MUSIC) },
+                    testTag = "settings_cat_music",
+                    seed = 2104,
+                )
+            }
+            item(key = "sec_app") {
+                Spacer(modifier = Modifier.height(AuxioSpace.xs))
+                SettingSectionHeader(title = stringResource(R.string.set_sec_app))
+            }
+            item(key = "cat_about") {
+                CategoryHubCard(
+                    title = stringResource(R.string.lbl_about),
+                    subtitle = stringResource(R.string.info_app_desc),
+                    badge = null,
+                    icon = AuxioIcon.Info,
+                    onClick = { onSelectCategory(SettingsCategory.ABOUT) },
+                    testTag = "settings_cat_about",
+                    seed = 2105,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingSectionHeader(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+        modifier = Modifier.padding(start = AuxioSpace.xs, end = AuxioSpace.xs, top = AuxioSpace.sm, bottom = AuxioSpace.xs),
+    )
+}
+
+@Composable
+private fun CategoryHubCard(
+    title: String,
+    subtitle: String,
+    badge: String?,
+    icon: AuxioIcon,
+    onClick: () -> Unit,
+    testTag: String,
+    seed: Int,
+) {
+    InkletCard(
+        modifier = Modifier.fillMaxWidth().testTag(testTag),
+        onClick = onClick,
+        containerColor = MaterialTheme.colorScheme.surface,
+        ink = MaterialTheme.colorScheme.outline,
+        cornerRadius = AuxioRadius.md,
+        seed = seed,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = AuxioSpace.lg, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(44.dp)
+                        .inkletSurface(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            ink = MaterialTheme.colorScheme.outline,
+                            cornerRadius = AuxioRadius.lg,
+                            seed = seed + 50,
+                        ),
+                contentAlignment = Alignment.Center,
+            ) {
+                AuxioThemedIcon(
+                    icon = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.size(21.dp),
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (!badge.isNullOrBlank()) {
+                InkletBadge(
+                    text = badge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    seed = seed + 80,
+                )
+            }
+            AuxioThemedIcon(
+                icon = AuxioIcon.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun UiSettingsPage(
+    settings: AuxioSettings,
+    viewModel: AuxioViewModel,
+    onBack: () -> Unit,
+) {
+    BlurFloatingTopBarScaffold(
+        topBar = { haze ->
+            AuxioTopBar(title = stringResource(R.string.set_ui), showBack = true, blurHazeStateOverride = haze, onBack = onBack)
+        },
+    ) { topPad ->
+        val blurBottomPad = if (LocalAppVisualStyle.current == AppVisualStyle.BLUR_THEME || LocalAppVisualStyle.current == AppVisualStyle.LIQUID_GLASS) 128.dp else AuxioSpace.lg
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = AuxioSpace.lg, end = AuxioSpace.lg, top = AuxioSpace.md + topPad, bottom = blurBottomPad),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item(key = "sec_mode") {
+                SettingSectionHeader(title = stringResource(R.string.set_theme))
+            }
+            item(key = "theme_selector") {
+                AppearanceModeSelector(
+                    selectedMode = settings.themeMode,
+                    onSelect = { chosen ->
+                        viewModel.updateSettings { it.copy(themeMode = chosen) }
+                    },
+                )
+            }
+            item(key = "sec_visual_style") {
+                Spacer(modifier = Modifier.height(AuxioSpace.xs))
+                SettingSectionHeader(title = stringResource(R.string.set_visual_style))
+            }
+            item(key = "visual_style_grid") {
+                VisualStylePreviewGrid(
+                    selectedStyle = settings.visualStyle,
+                    onSelect = { chosen ->
+                        viewModel.updateSettings { it.copy(visualStyle = chosen) }
+                    },
+                )
+            }
+            item(key = "sec_display") {
+                Spacer(modifier = Modifier.height(AuxioSpace.xs))
+                SettingSectionHeader(title = stringResource(R.string.set_sec_display))
+            }
+            item(key = "round_covers") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_round_mode),
+                    subtitle = stringResource(R.string.set_round_mode_desc),
+                    checked = settings.roundCovers,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(roundCovers = checked) }
+                    },
+                    testTag = "setting_round_covers",
+                    seed = 2002,
+                )
+            }
+            item(key = "reduce_motion") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_reduce_motion),
+                    subtitle = stringResource(R.string.set_reduce_motion_desc),
+                    checked = settings.reduceMotion,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(reduceMotion = checked) }
+                    },
+                    testTag = "setting_reduce_motion",
+                    seed = 2003,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AudioSettingsPage(
+    settings: AuxioSettings,
+    playbackSpeed: Float,
+    sleepTimerRemainingSec: Long,
+    viewModel: AuxioViewModel,
+    onBack: () -> Unit,
+) {
+    val context = LocalContext.current
+    val eqUnavailableMsg = stringResource(R.string.msg_equalizer_unavailable)
+    val volumeState by viewModel.volumeState.collectAsStateWithLifecycle()
+    val timerText =
+        if (sleepTimerRemainingSec > 0L) {
+            formatDuration(sleepTimerRemainingSec * 1000L)
+        } else {
+            stringResource(R.string.lbl_timer_off)
+        }
+
+    BlurFloatingTopBarScaffold(
+        topBar = { haze ->
+            AuxioTopBar(title = stringResource(R.string.set_audio), showBack = true, blurHazeStateOverride = haze, onBack = onBack)
+        },
+    ) { topPad ->
+        val blurBottomPad = if (LocalAppVisualStyle.current == AppVisualStyle.BLUR_THEME || LocalAppVisualStyle.current == AppVisualStyle.LIQUID_GLASS) 128.dp else AuxioSpace.md
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = AuxioSpace.lg, end = AuxioSpace.lg, top = AuxioSpace.md + topPad, bottom = blurBottomPad),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item(key = "sec_volume_eq") {
+                SettingSectionHeader(title = stringResource(R.string.set_sec_volume_eq))
+            }
+            item(key = "open_volume_bar") {
+                SettingActionRow(
+                    title = stringResource(R.string.lbl_open_volume_bar),
+                    subtitle = stringResource(R.string.fmt_volume_bar_desc, volumeState.effectivePercent),
+                    onClick = { viewModel.showVolumeHud() },
+                    testTag = "setting_open_volume_bar",
+                    seed = 2015,
+                )
+            }
+            item(key = "volume_boost_toggle") {
+                SettingToggleRow(
+                    title = stringResource(R.string.lbl_volume_boost),
+                    subtitle = stringResource(R.string.set_volume_boost_desc),
+                    checked = settings.volumeBoostEnabled,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(volumeBoostEnabled = checked) }
+                    },
+                    testTag = "setting_volume_boost",
+                    seed = 2016,
+                )
+            }
+            item(key = "equalizer") {
+                SettingActionRow(
+                    title = stringResource(R.string.lbl_equalizer),
+                    subtitle = stringResource(R.string.set_equalizer_desc),
+                    onClick = {
+                        val intent =
+                            Intent(AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL).apply {
+                                putExtra(AudioEffect.EXTRA_PACKAGE_NAME, context.packageName)
+                                putExtra(AudioEffect.EXTRA_CONTENT_TYPE, AudioEffect.CONTENT_TYPE_MUSIC)
+                            }
+                        runCatching { context.startActivity(intent) }.onFailure {
+                            Toast.makeText(context, eqUnavailableMsg, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    testTag = "setting_equalizer",
+                    seed = 2017,
+                )
+            }
+            item(key = "pre_amp") {
+                SettingActionRow(
+                    title = stringResource(R.string.set_replay_gain),
+                    subtitle = stringResource(R.string.fmt_pre_amp_db, settings.preAmpDb),
+                    onClick = { viewModel.openSheet(ActiveSheet.PreAmp) },
+                    testTag = "setting_pre_amp",
+                    seed = 2020,
+                )
+            }
+            item(key = "sec_playback_tools") {
+                Spacer(modifier = Modifier.height(AuxioSpace.xs))
+                SettingSectionHeader(title = stringResource(R.string.set_sec_playback_tools))
+            }
+            item(key = "playback_speed") {
+                SettingActionRow(
+                    title = stringResource(R.string.lbl_playback_speed),
+                    subtitle = String.format(java.util.Locale.getDefault(), "%.2gx", playbackSpeed),
+                    onClick = { viewModel.openSheet(ActiveSheet.PlaybackSpeed) },
+                    testTag = "setting_playback_speed",
+                    seed = 2019,
+                )
+            }
+            item(key = "crossfade") {
+                val crossfadeSubtitle =
+                    if (settings.crossfadeSec <= 0) {
+                        stringResource(R.string.lbl_crossfade_desc_off)
+                    } else {
+                        stringResource(R.string.fmt_crossfade_desc_on, settings.crossfadeSec)
+                    }
+                SettingActionRow(
+                    title = stringResource(R.string.lbl_crossfade),
+                    subtitle = crossfadeSubtitle,
+                    onClick = { viewModel.openSheet(ActiveSheet.Crossfade) },
+                    testTag = "setting_crossfade",
+                    seed = 2025,
+                )
+            }
+            item(key = "sleep_timer") {
+                SettingActionRow(
+                    title = stringResource(R.string.lbl_sleep_timer),
+                    subtitle = timerText,
+                    onClick = { viewModel.openSheet(ActiveSheet.SleepTimer) },
+                    testTag = "setting_sleep_timer",
+                    seed = 2018,
+                )
+            }
+            item(key = "sec_playback_behavior") {
+                Spacer(modifier = Modifier.height(AuxioSpace.xs))
+                SettingSectionHeader(title = stringResource(R.string.set_sec_playback_behavior))
+            }
+            item(key = "keep_shuffle") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_keep_shuffle),
+                    subtitle = stringResource(R.string.set_keep_shuffle_desc),
+                    checked = settings.keepShuffle,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(keepShuffle = checked) }
+                    },
+                    testTag = "setting_keep_shuffle",
+                    seed = 2021,
+                )
+            }
+            item(key = "remember_pause") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_remember_pause),
+                    subtitle = stringResource(R.string.set_remember_pause_desc),
+                    checked = settings.rememberPause,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(rememberPause = checked) }
+                    },
+                    testTag = "setting_remember_pause",
+                    seed = 2022,
+                )
+            }
+            item(key = "rewind_prev") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_rewind_prev),
+                    subtitle = stringResource(R.string.set_rewind_prev_desc),
+                    checked = settings.rewindBeforePrev,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(rewindBeforePrev = checked) }
+                    },
+                    testTag = "setting_rewind_prev",
+                    seed = 2023,
+                )
+            }
+            item(key = "repeat_pause") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_repeat_pause),
+                    subtitle = stringResource(R.string.set_repeat_pause_desc),
+                    checked = settings.repeatPause,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(repeatPause = checked) }
+                    },
+                    testTag = "setting_repeat_pause",
+                    seed = 2024,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MusicSettingsPage(
+    settings: AuxioSettings,
+    viewModel: AuxioViewModel,
+    onBack: () -> Unit,
+) {
+    BlurFloatingTopBarScaffold(
+        topBar = { haze ->
+            AuxioTopBar(title = stringResource(R.string.set_music), showBack = true, blurHazeStateOverride = haze, onBack = onBack)
+        },
+    ) { topPad ->
+        val blurBottomPad = if (LocalAppVisualStyle.current == AppVisualStyle.BLUR_THEME || LocalAppVisualStyle.current == AppVisualStyle.LIQUID_GLASS) 128.dp else AuxioSpace.md
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = AuxioSpace.lg, end = AuxioSpace.lg, top = AuxioSpace.md + topPad, bottom = blurBottomPad),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item(key = "sec_layout_sorting") {
+                SettingSectionHeader(title = stringResource(R.string.set_sec_layout_sorting))
+            }
+            item(key = "lib_tabs") {
+                SettingActionRow(
+                    title = stringResource(R.string.set_lib_tabs),
+                    subtitle = stringResource(R.string.set_lib_tabs_desc),
+                    onClick = { viewModel.openSheet(ActiveSheet.CustomizeTabs) },
+                    testTag = "setting_lib_tabs",
+                    seed = 2010,
+                )
+            }
+            item(key = "intelligent_sorting") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_intelligent_sorting),
+                    subtitle = stringResource(R.string.set_intelligent_sorting_desc),
+                    checked = settings.intelligentSorting,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(intelligentSorting = checked) }
+                    },
+                    testTag = "setting_intelligent_sorting",
+                    seed = 2011,
+                )
+            }
+            item(key = "sec_files_artists") {
+                Spacer(modifier = Modifier.height(AuxioSpace.xs))
+                SettingSectionHeader(title = stringResource(R.string.set_sec_files_artists))
+            }
+            item(key = "exclude_non_music") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_exclude_non_music),
+                    subtitle = stringResource(R.string.set_exclude_non_music_desc),
+                    checked = settings.excludeNonMusic,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(excludeNonMusic = checked) }
+                    },
+                    testTag = "setting_exclude_non_music",
+                    seed = 2030,
+                )
+            }
+            item(key = "hide_collaborators") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_hide_collaborators),
+                    subtitle = stringResource(R.string.set_hide_collaborators_desc),
+                    checked = settings.hideCollaborators,
+                    onCheckedChange = { checked ->
+                        viewModel.updateSettings { it.copy(hideCollaborators = checked) }
+                    },
+                    testTag = "setting_hide_collaborators",
+                    seed = 2031,
+                )
+            }
+            item(key = "separators") {
+                SettingActionRow(
+                    title = stringResource(R.string.set_separators),
+                    subtitle = stringResource(R.string.set_separators_desc),
+                    onClick = { viewModel.openSheet(ActiveSheet.Separators) },
+                    testTag = "setting_separators",
+                    seed = 2032,
+                )
+            }
+            item(key = "sec_refresh") {
+                Spacer(modifier = Modifier.height(AuxioSpace.xs))
+                SettingSectionHeader(title = stringResource(R.string.set_sec_refresh))
+            }
+            item(key = "rescan") {
+                SettingActionRow(
+                    title = stringResource(R.string.set_rescan),
+                    subtitle = stringResource(R.string.set_rescan_desc),
+                    onClick = { viewModel.scanLibrary() },
+                    testTag = "setting_rescan",
+                    seed = 2033,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AboutSettingsPage(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val currentVersion =
+        remember(context) {
+            runCatching {
+                val info = context.packageManager.getPackageInfo(context.packageName, 0)
+                val code =
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                        info.longVersionCode
+                    } else {
+                        @Suppress("DEPRECATION")
+                        info.versionCode.toLong()
+                    }
+                "v${info.versionName ?: "1.0"} ($code)"
+            }.getOrDefault("v1.0")
+        }
+    var autoCheckEnabled by remember { mutableStateOf(false) }
+    val notConnectedMsg = stringResource(R.string.msg_update_source_not_connected)
+    val isDark = LocalLiquidDarkProgress.current >= 0.5f
+
+    BlurFloatingTopBarScaffold(
+        topBar = { haze ->
+            AuxioTopBar(title = stringResource(R.string.lbl_about), showBack = true, blurHazeStateOverride = haze, onBack = onBack)
+        },
+    ) { topPad ->
+        val blurBottomPad = if (LocalAppVisualStyle.current == AppVisualStyle.BLUR_THEME || LocalAppVisualStyle.current == AppVisualStyle.LIQUID_GLASS) 128.dp else AuxioSpace.lg
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = AuxioSpace.lg, end = AuxioSpace.lg, top = AuxioSpace.lg + topPad, bottom = blurBottomPad),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(AuxioSpace.md),
+        ) {
+            item(key = "about_header") {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(AuxioSpace.md),
+                ) {
+                    Spacer(modifier = Modifier.height(AuxioSpace.xs))
+                    Image(
+                        painter =
+                            painterResource(
+                                if (isDark) R.drawable.auxio_ink_icon_dark
+                                else R.drawable.auxio_ink_icon_art_1798451257212,
+                            ),
+                        contentDescription = stringResource(R.string.app_name),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(112.dp).clip(CircleShape),
+                    )
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.headlineMedium,
+                    )
+                    Text(
+                        text = stringResource(R.string.info_app_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+
+            item(key = "about_divider") {
+                InkletDivider(seed = 2201)
+            }
+
+            item(key = "about_updates") {
+                InkletCard(
+                    modifier = Modifier.fillMaxWidth().testTag("about_updates_card"),
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    ink = MaterialTheme.colorScheme.outlineVariant,
+                    cornerRadius = AuxioRadius.md,
+                    seed = 2203,
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(AuxioSpace.md),
+                        verticalArrangement = Arrangement.spacedBy(AuxioSpace.md),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.lbl_updates),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            InkletBadge(
+                                text = currentVersion,
+                                color = MaterialTheme.colorScheme.primary,
+                                seed = 2204,
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.lbl_current_version),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                text = currentVersion,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.testTag("about_current_version"),
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.lbl_latest_version),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                text = stringResource(R.string.lbl_version_unknown),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("about_latest_version"),
+                            )
+                        }
+
+                        InkletDivider(seed = 2205)
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(AuxioSpace.md),
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.lbl_auto_check_updates),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = stringResource(R.string.lbl_auto_check_updates_desc),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            InkletToggle(
+                                checked = autoCheckEnabled,
+                                onCheckedChange = { autoCheckEnabled = it },
+                                modifier = Modifier.testTag("about_auto_check_toggle"),
+                                seed = 2206,
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(AuxioSpace.sm),
+                        ) {
+                            AdaptiveButton(
+                                onClick = {
+                                    Toast.makeText(context, notConnectedMsg, Toast.LENGTH_SHORT).show()
+                                },
+                                variant = InkletVariant.Outline,
+                                modifier = Modifier.weight(1f).testTag("about_check_update_button"),
+                                seed = 2207,
+                            ) {
+                                AuxioThemedIcon(
+                                    icon = AuxioIcon.Refresh,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(modifier = Modifier.width(AuxioSpace.xs))
+                                Text(
+                                    text = stringResource(R.string.lbl_check_for_updates),
+                                    maxLines = 1,
+                                )
+                            }
+                            AdaptiveButton(
+                                onClick = {},
+                                enabled = false,
+                                variant = InkletVariant.Solid,
+                                modifier = Modifier.weight(1f).testTag("about_install_update_button"),
+                                seed = 2208,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.lbl_install_update),
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            item(key = "about_changelog") {
+                InkletCard(
+                    modifier = Modifier.fillMaxWidth().testTag("about_changelog_card"),
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    ink = MaterialTheme.colorScheme.outlineVariant,
+                    cornerRadius = AuxioRadius.md,
+                    seed = 2209,
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(AuxioSpace.md),
+                        verticalArrangement = Arrangement.spacedBy(AuxioSpace.xs),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.lbl_release_notes),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = stringResource(R.string.msg_release_notes_placeholder),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            item(key = "about_credits") {
+                InkletCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    ink = MaterialTheme.colorScheme.outlineVariant,
+                    cornerRadius = AuxioRadius.md,
+                    seed = 2202,
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(AuxioSpace.md),
+                        verticalArrangement = Arrangement.spacedBy(AuxioSpace.xs),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.info_version_line),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            text = stringResource(R.string.info_credits_line),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingToggleRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    testTag: String,
+    seed: Int,
+) {
+    InkletCard(
+        modifier = Modifier.fillMaxWidth().testTag(testTag),
+        onClick = { onCheckedChange(!checked) },
+        containerColor = MaterialTheme.colorScheme.surface,
+        ink = MaterialTheme.colorScheme.outlineVariant,
+        cornerRadius = AuxioRadius.md,
+        seed = seed,
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = AuxioSpace.lg, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            InkletToggle(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                seed = seed + 100,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SettingActionRow(
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    testTag: String,
+    seed: Int,
+) {
+    InkletCard(
+        modifier = Modifier.fillMaxWidth().testTag(testTag),
+        onClick = onClick,
+        containerColor = MaterialTheme.colorScheme.surface,
+        ink = MaterialTheme.colorScheme.outlineVariant,
+        cornerRadius = AuxioRadius.md,
+        seed = seed,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = AuxioSpace.lg, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            AuxioThemedIcon(
+                icon = AuxioIcon.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}

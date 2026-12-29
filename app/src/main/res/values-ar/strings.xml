@@ -1,0 +1,232 @@
+<resources>
+    <string name="app_name">Auxio</string>
+    <string name="info_app_desc">مشغّل صوتيات بسيطٌ وعمليٌّ لنظام أندرويد.</string>
+    <string name="info_version_line">Auxio • واجهة حبر • Media3</string>
+
+    <!-- Navigation & Labels -->
+    <string name="nav_library">المكتبة</string>
+    <string name="lbl_songs">أغاني</string>
+    <string name="lbl_albums">الألبومات</string>
+    <string name="lbl_artists">فنانون</string>
+    <string name="lbl_genres">أنواع</string>
+    <string name="lbl_playlists">قوائم تشغيل</string>
+    <string name="lbl_artist_albums">ألبوماته</string>
+    <string name="lbl_genre">نوع</string>
+    <string name="lbl_search">بحث</string>
+    <string name="lbl_settings">الإعدادات</string>
+    <string name="lbl_about">حول</string>
+    <string name="lbl_filter_all">الكل</string>
+    <string name="lbl_sort">فرز</string>
+    <string name="lbl_sort_asc">تصاعدياً</string>
+    <string name="lbl_sort_dsc">تنازلياً</string>
+    <string name="lbl_name">الاسم</string>
+    <string name="lbl_artist">فنان</string>
+    <string name="lbl_album">ألبوم</string>
+    <string name="lbl_date">التاريخ</string>
+    <string name="lbl_duration">المدة</string>
+    <string name="lbl_track">المسار</string>
+    <string name="lbl_song_count">عدد الأغاني</string>
+    <string name="lbl_date_added">تاريخ الإضافة</string>
+    <string name="lbl_format">الصيغة</string>
+    <string name="lbl_path">المسار</string>
+    <string name="lbl_details">التفاصيل</string>
+    <string name="lbl_playback">يتم الآن تشغيل</string>
+    <string name="lbl_now_playing_short">الآن</string>
+    <string name="lbl_queue">قائمة الانتظار</string>
+    <string name="lbl_clear_queue">مسح القائمة</string>
+    <string name="lbl_play">تشغيل</string>
+    <string name="lbl_play_all">تشغيل الكل</string>
+    <string name="lbl_play_next">تشغيل التالي</string>
+    <string name="lbl_queue_add">إضافة للطابور</string>
+    <string name="lbl_playlist_add">إضافة لقائمة التشغيل</string>
+    <string name="lbl_remove_from_playlist">إزالة من قائمة التشغيل</string>
+    <string name="lbl_new_playlist">قائمة تشغيل جديدة</string>
+    <string name="lbl_empty_playlist">قائمة تشغيل فارغة</string>
+    <string name="lbl_rename">إعادة تسمية</string>
+    <string name="lbl_rename_playlist">إعادة تسمية قائمة التشغيل</string>
+    <string name="lbl_delete">حذف</string>
+    <string name="lbl_confirm_delete_playlist">حذف قائمة التشغيل؟</string>
+    <string name="lbl_album_details">اذهب للألبوم</string>
+    <string name="lbl_artist_details">اذهب للفنان</string>
+    <string name="lbl_shuffle">خلط</string>
+    <string name="lbl_shuffle_shortcut_long">خلط الكل</string>
+    <string name="lbl_repeat">تكرار</string>
+    <string name="lbl_share">مشاركة</string>
+    <string name="lbl_cancel">إلغاء</string>
+    <string name="lbl_save">حفظ</string>
+    <string name="lbl_retry">إعادة المحاولة</string>
+    <string name="lbl_clear">مسح</string>
+    <string name="lbl_indexing">يحمّل مكتبتك الصوتية…</string>
+    <string name="lbl_grant_permission">السماح بالوصول للصوتيات</string>
+    <string name="hint_search">ابحث في الأغاني والألبومات والفنانين</string>
+
+    <!-- Formatted strings -->
+    <string name="fmt_song_count">%1$d أغنية</string>
+    <string name="fmt_artist_meta">%1$d ألبوم • %2$d أغنية</string>
+    <string name="fmt_pre_amp_db">%.1f ديسيبل</string>
+
+    <!-- Settings -->
+    <string name="set_ui">المظهر</string>
+    <string name="set_theme">الوضع</string>
+    <string name="set_theme_light">فاتح</string>
+    <string name="set_theme_dark">داكن</string>
+    <string name="set_theme_auto">تلقائي</string>
+    <string name="set_round_mode">أغلفة دائرية</string>
+    <string name="set_round_mode_desc">جعل صور الألبومات وإطاراتها دائرية</string>
+    <string name="set_reduce_motion">تقليل الحركة</string>
+    <string name="set_reduce_motion_desc">تخفيف الانتقالات والتأثيرات الحركية</string>
+    <string name="set_personalize">المكتبة والتبويبات</string>
+    <string name="set_lib_tabs">تبويبات المكتبة</string>
+    <string name="set_lib_tabs_desc">اختر الأقسام التي تظهر في المكتبة</string>
+    <string name="set_intelligent_sorting">فرز ذكي</string>
+    <string name="set_intelligent_sorting_desc">تجاهل كلمات البداية الشائعة عند الترتيب</string>
+    <string name="set_audio">الصوت والتشغيل</string>
+    <string name="set_replay_gain">معزز الصوت (Pre-amp)</string>
+    <string name="set_keep_shuffle">الاحتفاظ بالخلط</string>
+    <string name="set_keep_shuffle_desc">إبقاء التشغيل العشوائي مفعّلاً عند بدء أغنية جديدة</string>
+    <string name="set_remember_pause">إبقاء الإيقاف عند التنقل</string>
+    <string name="set_remember_pause_desc">عدم التشغيل التلقائي عند الانتقال لأغنية أخرى</string>
+    <string name="set_rewind_prev">إعادة الأغنية عند زر السابق</string>
+    <string name="set_rewind_prev_desc">العودة لبداية الأغنية قبل الانتقال للسابقة</string>
+    <string name="set_repeat_pause">الإيقاف عند التكرار</string>
+    <string name="set_repeat_pause_desc">إيقاف التشغيل مؤقتاً عند إعادة نفس الأغنية</string>
+    <string name="set_music">المكتبة والتبويبات</string>
+    <string name="set_exclude_non_music">إخفاء المقاطع القصيرة</string>
+    <string name="set_exclude_non_music_desc">استبعاد النغمات والتسجيلات والملفات غير الموسيقية</string>
+    <string name="set_hide_collaborators">إظهار الفنان الرئيسي فقط</string>
+    <string name="set_hide_collaborators_desc">إخفاء أسماء الفنانين المشاركين في الأغنية</string>
+    <string name="set_separators">فواصل أسماء الفنانين</string>
+    <string name="set_separators_desc">تحديد الرموز التي تفصل بين أكثر من فنان</string>
+    <string name="set_separators_comma">فاصلة (،)</string>
+    <string name="set_separators_slash">شرطة مائلة (/)</string>
+    <string name="set_separators_and">علامة (&amp;)</string>
+    <string name="set_separators_plus">علامة زائد (+)</string>
+    <string name="set_reindex">إعادة تحميل المكتبة</string>
+    <string name="set_rescan">إعادة فحص الجهاز</string>
+    <string name="set_rescan_desc">البحث في مجلدات الهاتف عن أغانٍ جديدة</string>
+
+    <!-- Settings section headers -->
+    <string name="set_sec_customize">التخصيص</string>
+    <string name="set_sec_app">التطبيق</string>
+    <string name="set_sec_style_theme">النمط والوضع</string>
+    <string name="set_sec_display">العرض والحركة</string>
+    <string name="set_sec_volume_eq">الصوت والمعادل</string>
+    <string name="set_sec_playback_tools">أدوات التشغيل</string>
+    <string name="set_sec_playback_behavior">سلوك التشغيل</string>
+    <string name="set_sec_layout_sorting">التبويبات والترتيب</string>
+    <string name="set_sec_files_artists">الملفات والفنانون</string>
+    <string name="set_sec_refresh">تحديث المكتبة</string>
+
+    <!-- Empty & Loading States -->
+    <string name="empty_permission_title">يلزم إذن الصوتيات</string>
+    <string name="empty_permission_desc">اسمح بالوصول إلى ملفات الصوت لعرض الأغاني والألبومات والفنانين والأنواع.</string>
+    <string name="empty_loading_desc">يتم فحص الملفات الصوتية المحلية…</string>
+    <string name="empty_error_title">تعذّر تحميل المكتبة</string>
+    <string name="empty_songs_title">لا توجد أغاني</string>
+    <string name="empty_songs_desc">أضف ملفات صوتية إلى الجهاز ثم أعد التحميل.</string>
+    <string name="empty_albums_title">لا توجد ألبومات</string>
+    <string name="empty_artists_title">لا يوجد فنانون</string>
+    <string name="empty_genres_title">لا توجد أنواع</string>
+    <string name="empty_playlists_title">لا توجد قوائم تشغيل بعد</string>
+    <string name="empty_playlists_desc">أنشئ قائمة وأضف الأغاني من أي قائمة أو شاشة التشغيل.</string>
+    <string name="empty_queue_title">قائمة الانتظار فارغة</string>
+    <string name="empty_queue_desc">اختر أي أغنية من المكتبة لبدء التشغيل.</string>
+    <string name="empty_search_prompt">اكتب للبحث في مكتبتك الصوتية المحلية.</string>
+    <string name="empty_search_title">لا توجد نتائج مطابقة</string>
+    <string name="empty_search_desc">جرّب اسماً آخر للأغنية أو الفنان أو الألبوم.</string>
+
+    <string name="lbl_favorites">المفضلة</string>
+    <string name="lbl_add_favorite">إضافة للمفضلة</string>
+    <string name="lbl_remove_favorite">إزالة من المفضلة</string>
+    <string name="lbl_recently_added">أُضيف مؤخراً</string>
+    <string name="lbl_sleep_timer">مؤقت النوم</string>
+    <string name="lbl_timer_off">إيقاف</string>
+    <string name="lbl_playback_speed">سرعة التشغيل</string>
+    <string name="lbl_equalizer">المُعادِل</string>
+    <string name="set_ui_desc">نمط التصميم، الوضع الداكن والأغلفة</string>
+    <string name="set_personalize_desc">التبويبات، الترتيب، تصفية الملفات وإعادة الفحص</string>
+    <string name="set_audio_desc">الصوت، المعادل، السرعة، المؤقت والتحكم</string>
+    <string name="set_content_desc">التبويبات، الترتيب، الملفات والفنانين وإعادة الفحص</string>
+    <string name="set_equalizer_desc">فتح معادل الصوت الخاص بالجهاز</string>
+    <string name="msg_equalizer_unavailable">لا يوجد مُعادِل صوتي متاح على هذا الجهاز.</string>
+    <string name="info_credits_line">واجهة ورق وحبر مبنية بمكتبة inklet وMedia3.</string>
+    <string name="fmt_tabs_count">%1$d تبويب</string>
+    <string name="fmt_minutes">%1$d دقيقة</string>
+    <string name="fmt_timer_remaining">يتوقف خلال %1$s</string>
+    <string name="empty_favorites_title">لا توجد مفضلات بعد</string>
+    <string name="empty_favorites_desc">اضغط أيقونة القلب من أي أغنية أو من شاشة التشغيل لحفظها هنا.</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_back">رجوع</string>
+    <string name="cd_pause">إيقاف مؤقت</string>
+    <string name="cd_next">التالي</string>
+    <string name="cd_previous">السابق</string>
+    <string name="cd_more_options">خيارات إضافية</string>
+    <string name="cd_drag_reorder">اضغط مطولًا واسحب لإعادة الترتيب</string>
+    <string name="cd_open_menu">فتح القائمة</string>
+    <string name="cd_close_menu">إغلاق القائمة</string>
+    <string name="set_visual_style">نمط التصميم</string>
+    <string name="set_style_inklet">حبر وورق</string>
+    <string name="set_style_inklet_desc">رسوم يدوية وخطوط طباشيرية متحركة</string>
+    <string name="set_style_m3">ماتيريال 3</string>
+    <string name="set_style_m3_desc">تصميم جوجل القياسي بألوان النظام</string>
+    <string name="set_style_liquid">زجاج سائل</string>
+    <string name="set_style_liquid_desc">عدسات زجاجية شفافة بتأثير الانكسار</string>
+    <string name="set_style_blur">ضبابي (Blur)</string>
+    <string name="set_style_blur_desc">أكريليك ضبابي ناعم بعمق وأناقة هادئة</string>
+    <string name="lbl_volume">مستوى الصوت</string>
+    <string name="cd_volume">مستوى صوت النظام</string>
+    <string name="lbl_audio_controls">لوحة الصوت المادية</string>
+    <string name="lbl_delete_song">حذف من الجهاز</string>
+    <string name="msg_delete_song_confirm">هل تريد حذف \"%1$s\" نهائيًا من التطبيق والجهاز؟</string>
+    <string name="msg_song_deleted">تم حذف الأغنية من الجهاز.</string>
+    <string name="msg_song_delete_failed">تعذّر حذف الأغنية.</string>
+    <string name="lbl_updates">التحديثات</string>
+    <string name="lbl_current_version">الإصدار الحالي</string>
+    <string name="lbl_latest_version">أحدث إصدار</string>
+    <string name="lbl_version_unknown">—</string>
+    <string name="lbl_auto_check_updates">البحث التلقائي عن التحديثات</string>
+    <string name="lbl_auto_check_updates_desc">جاهز للربط بمصدر التحديثات لاحقاً</string>
+    <string name="lbl_check_for_updates">البحث عن تحديث</string>
+    <string name="lbl_install_update">تثبيت التحديث</string>
+    <string name="lbl_release_notes">ملاحظات الإصدار</string>
+    <string name="msg_release_notes_placeholder">ستظهر هنا تفاصيل التغييرات مع التحديثات القادمة.</string>
+    <string name="msg_update_source_not_connected">مصدر التحديثات غير مربوط بعد.</string>
+    <string name="lbl_volume_boost" formatted="false">تضخيم الصوت (300%)</string>
+    <string name="set_volume_boost_desc" formatted="false">اضغط زر رفع الصوت عند 100% للرفع إلى 150% ثم 200% ثم 300%</string>
+    <string name="lbl_volume_boost_active">تضخيم الصوت</string>
+    <string name="lbl_volume_boost_tag">1.5× مضخم</string>
+    <string name="lbl_volume_boost_turbo">2.0× توربو</string>
+    <string name="lbl_volume_boost_max">3.0× خارق</string>
+    <string name="lbl_open_volume_bar" formatted="false">شريط الصوت (0%–300%)</string>
+    <string name="fmt_volume_bar_desc">الحالي: %1$d%% • اضغط للتعديل</string>
+    <string name="set_rest_settings">باقي الإعدادات</string>
+    <string name="lbl_smart_lists">قوائم ذكية</string>
+    <string name="lbl_recently_played">سجل الاستماع</string>
+    <string name="lbl_most_played">الأكثر تشغيلاً</string>
+    <string name="lbl_clear_history">مسح السجل</string>
+    <string name="empty_recent_title">لا يوجد سجل استماع بعد</string>
+    <string name="empty_recent_desc">ستظهر المقاطع التي تستمع إليها هنا تلقائياً.</string>
+    <string name="empty_most_played_title">لا توجد مقاطع مفضلة بالتكرار بعد</string>
+    <string name="empty_most_played_desc">شغّل مقاطعك لتظهر الأكثر استماعاً هنا.</string>
+    <string name="lbl_crossfade">الانتقال السلس (Crossfade)</string>
+    <string name="lbl_crossfade_off">متوقف</string>
+    <string name="fmt_crossfade_sec">%1$d ثوانٍ</string>
+    <string name="lbl_crossfade_desc_off">متوقف • التلاوات والقرآن محمية دائماً</string>
+    <string name="fmt_crossfade_desc_on">%1$d ث • التلاوات والقرآن محمية بالكامل</string>
+    <string name="msg_crossfade_quran_red_line">خط أحمر: ملفات القرآن والتلاوة محمية تلقائياً ولا يتم قصها أو تداخلها أبداً مهما كان الإعداد.</string>
+
+    <!-- Home Screen Widget -->
+    <string name="widget_name">مشغّل Auxio</string>
+    <string name="widget_description">ودجت بتصميم المجلد المتدرج وألوان النظام التلقائية</string>
+    <string name="widget_idle_title">اضغط تشغيل للاستماع</string>
+    <string name="widget_idle_subtitle">مكتبة Auxio الصوتية</string>
+    <string name="widget_tag_playing">قيد التشغيل</string>
+    <string name="widget_tag_paused">متوقف</string>
+    <string name="widget_tag_protected">تلاوة محمية</string>
+    <string name="widget_tag_ready">مشغّل AUXIO</string>
+
+    <!-- Nothing OS Theme -->
+    <string name="set_style_nothing">ناثينج (Nothing OS)</string>
+    <string name="set_style_nothing_desc">واجهة أحادية اللون بنقاط المصفوفة وتباين حاد</string>
+</resources>
