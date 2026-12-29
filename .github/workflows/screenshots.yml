@@ -50,6 +50,7 @@ jobs:
         with:
           api-level: 35
           target: google_apis
+          profile: pixel_6
           arch: x86_64
           disable-animations: true
           script: |
@@ -59,6 +60,8 @@ jobs:
             for i in $(seq 1 10); do adb install -r "$GITHUB_WORKSPACE/app.apk" && break; sleep 5; done
             adb shell pm grant com.abdullah4xx.sawt android.permission.READ_MEDIA_AUDIO
             adb shell pm grant com.abdullah4xx.sawt android.permission.POST_NOTIFICATIONS
+            adb shell wm size
+            adb shell wm density
 
             mkdir -p "$GITHUB_WORKSPACE/music"
             ffmpeg -loglevel error -y -f lavfi -i "color=c=0x1b2a4a:s=600x600" -frames:v 1 "$GITHUB_WORKSPACE/music/cover1.png"

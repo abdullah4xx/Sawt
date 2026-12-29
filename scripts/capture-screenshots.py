@@ -105,6 +105,18 @@ def find(root, wanted, exact=False):
     return None
 
 
+def find_last(root, wanted):
+    """Lowest matching node on screen: the player bar sits under the list."""
+    if root is None:
+        return None
+    needle = wanted.lower()
+    hit = None
+    for node in root.iter("node"):
+        if needle in label(node).lower() and centre(node):
+            hit = node
+    return hit
+
+
 def tap_at(x, y):
     adb("shell", "input", "tap", str(x), str(y))
 
@@ -203,6 +215,7 @@ def open_dock():
 
 
 def main():
+    print("display:", adb("shell", "wm", "size").stdout.strip(), adb("shell", "wm", "density").stdout.strip())
     adb("shell", "am", "force-stop", PKG)
     adb("shell", "pm", "grant", PKG, "android.permission.READ_MEDIA_AUDIO")
     adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
@@ -220,18 +233,24 @@ def main():
     print("library:", " | ".join(labels(root)[:25]))
     step("01-library", find(root, "Amber Light") is not None, root)
 
-    # Now playing: open the seeded track.
-    played = tap("Amber Light", scrolls=0, settle=2.6)
+    # Now playing: start the seeded track, then open it from the player bar.
+    started = tap("Amber Light", scrolls=0, settle=2.6)
     root = tree()
-    reached = played and any(
-        find(root, word) is not None for word in ("Now playing", "Details", "Queue", "Shuffle")
+    bar = find_last(root, "Nour Ensemble") if root is not None else None
+    if bar is not None:
+        x, y = clickable_centre(root, bar)
+        tap_at(x, y)
+        time.sleep(2.2)
+    root = tree()
+    reached = started and any(
+        find(root, word) is not None for word in ("Details", "Queue", "Shuffle")
     )
     step("02-now-playing", reached, root)
 
     # Queue / playlist screen.
     queued = tap("Queue", scrolls=0, settle=2.0)
     root = tree()
-    reached = queued and find(root, "Slow Tide") is not None
+    reached = queued and (find(root, "Slow Tide") is not None or find(root, "Night Walk") is not None)
     step("03-queue", reached, root)
 
     adb("shell", "input", "keyevent", "4")
