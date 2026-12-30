@@ -481,8 +481,13 @@ fun CornerDockMenu(
                             Modifier
                                 .size(56.dp)
                                 .graphicsLayer {
-                                    scaleX = bounceScaleX.value
-                                    scaleY = bounceScaleY.value
+                                    // The same idle breathing the ink dock runs, so the blur theme
+                                    // is not the still one.
+                                    val breath =
+                                        if (reduceMotion || !isPlaying) 1f
+                                        else 1f + sin(idlePulseState?.value ?: 0f) * 0.025f
+                                    scaleX = bounceScaleX.value * breath
+                                    scaleY = bounceScaleY.value * breath
                                 }
                                 .blurGlassSurface(
                                     shape = CircleShape,

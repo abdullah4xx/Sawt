@@ -196,6 +196,52 @@ fun ChalkVinylStage(
                         center = Offset(dotX, dotY),
                     )
                 }
+
+                // The same continuous motion the ink stage runs, at the same timings: a slow
+                // orbiting halo, drifting dust and rising notes, so every theme moves alike.
+                val drift = driftState?.value ?: 0f
+                val orbitR = minDim * 0.50f
+                for (a in 0 until 6) {
+                    val start = (spin.value * 0.16f) + a * 60f + ((seed + a * 11) % 9)
+                    drawArc(
+                        color = primary.copy(alpha = (if (a % 2 == 0) 0.20f else 0.10f) * reveal),
+                        startAngle = start,
+                        sweepAngle = 30f * reveal,
+                        useCenter = false,
+                        topLeft = Offset(cx - orbitR, cy - orbitR),
+                        size = Size(orbitR * 2f, orbitR * 2f),
+                        style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round),
+                    )
+                }
+                for (i in 0 until 18) {
+                    val angleDeg = (i * 20f) - spin.value * 0.14f + (seed % 13)
+                    val angleRad = Math.toRadians(angleDeg.toDouble())
+                    val radialOffset = minDim * (0.53f + ((i * 5 + seed) % 5) * 0.011f)
+                    val px = cx + cos(angleRad).toFloat() * radialOffset
+                    val py = cy + sin(angleRad).toFloat() * radialOffset
+                    val speckAlpha = (0.10f + 0.22f * ((sin(pulse + i * 0.9f) + 1f) / 2f)) * reveal
+                    drawCircle(
+                        color = primary.copy(alpha = speckAlpha),
+                        radius = (if (i % 4 == 0) 1.8.dp else 1.dp).toPx(),
+                        center = Offset(px, py),
+                    )
+                }
+                if (active || reveal < 1f) {
+                    for (i in 0..3) {
+                        val t = (drift + i * 0.25f) % 1f
+                        val alpha = sin(t * PI).toFloat() * 0.34f * reveal
+                        val side = if (i % 2 == 0) -1f else 1f
+                        val startX = cx + side * minDim * 0.51f
+                        val y = cy + minDim * 0.14f - t * minDim * 0.5f
+                        drawLine(
+                            color = primary.copy(alpha = alpha),
+                            start = Offset(startX - 3.5.dp.toPx(), y + 2.dp.toPx()),
+                            end = Offset(startX + 3.5.dp.toPx(), y - 2.5.dp.toPx()),
+                            strokeWidth = 1.4.dp.toPx(),
+                            cap = StrokeCap.Round,
+                        )
+                    }
+                }
             }
         } else {
             Canvas(modifier = Modifier.fillMaxSize()) {
