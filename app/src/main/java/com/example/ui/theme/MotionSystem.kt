@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.unit.IntOffset
+import kotlin.math.sin
 
 /**
  * Centralized Motion System implementing the LottieFiles Motion Design Skill:
@@ -32,6 +33,15 @@ object AuxioMotion {
     // Stagger Budget (kept crisp under 120ms total)
     const val STAGGER_STEP_MS = 32
 
+    // The idle cadence the ink stage has always run on. Every theme now uses these same numbers:
+    // one slow pulse, one drift, one 16s revolution, so the app breathes alike everywhere.
+    const val IDLE_PULSE_MS = 4200
+    const val IDLE_DRIFT_MS = 3400
+    const val IDLE_SPIN_MS = 16_000
+
+    /** The 2.5% idle breathing the ink dock uses, offered to every theme. */
+    fun breath(phase: Float, amplitude: Float = 0.025f): Float = 1f + sin(phase) * amplitude
+
     fun <T> enterTween(durationMs: Int = STANDARD_ENTER_MS, delayMs: Int = 0) =
         tween<T>(durationMillis = durationMs, delayMillis = delayMs, easing = DecelerateExpo)
 
@@ -47,12 +57,11 @@ object AuxioMotion {
     fun precisionSpring() =
         spring<Float>(dampingRatio = 0.86f, stiffness = 320f)
 
+    /**
+     * One slide for every theme. Each style used to carry its own stiffness, so the same screen
+     * opened at a different speed depending on the theme; ink's timing is now the app's timing.
+     */
+    @Suppress("UNUSED_PARAMETER")
     fun screenSlideSpring(style: AppVisualStyle) =
-        when (style) {
-            AppVisualStyle.NOTHING_OS -> spring<IntOffset>(dampingRatio = 0.86f, stiffness = 360f)
-            AppVisualStyle.BLUR_THEME -> spring<IntOffset>(dampingRatio = 0.88f, stiffness = 300f)
-            AppVisualStyle.LIQUID_GLASS -> spring<IntOffset>(dampingRatio = 0.80f, stiffness = 330f)
-            AppVisualStyle.MATERIAL3 -> spring<IntOffset>(dampingRatio = 0.84f, stiffness = 310f)
-            AppVisualStyle.INKLET -> spring<IntOffset>(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow)
-        }
+        spring<IntOffset>(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow)
 }
