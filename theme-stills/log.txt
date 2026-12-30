@@ -1,0 +1,17 @@
+11:36:39 package path: package:/data/app/~~vyoKUk1vsJpUZnTHAmy0wQ==/com.abdullah4xx.sawt-kgUDjK1tVlU1QqYczMDAvw==/base.apk
+11:36:41 am start: Starting: Intent { cmp=com.abdullah4xx.sawt/com.example.MainActivity } Status: ok LaunchState: COLD Activity: com.abdullah4xx.sawt/com.example.MainActivity TotalTime: 2342 WaitTime: 2367 Complete
+11:36:54 on screen after launch: 1 / 5 | Skip | Sawt | Welcome to Sawt | A calm, private music player for the audio already on your device. Pick your language to get started. | العربية | English | System | Next
+11:37:48 shot 01-ink-appearance :: Back | Appearance | Appearance mode | Light | Dark | System | Language | العربية | English | Design style | Liquid Glass | Blur Theme | Material 3 | Ink & paper
+11:37:59 shot 01-ink-library :: Sawt | 1 songs | Sort | Reload library | Songs | Albums | Artists | Genres | Playlists | All | Favorites | Shuffle | First Light | Amber Light
+11:38:27 Ink & paper: two frames captured, PSNR between them = 23.887813 dB
+11:38:31 shot 01-ink-now-playing :: Back | Now playing | Details | Queue | First Light | 0:24 | Amber Light | —  Nour Ensemble | 0:24 / 0:39 | Shuffle | Previous | Pause | Next | Repeat
+11:39:28 shot 02-m3-appearance :: Back | Appearance | Appearance mode | Light | Dark | System | Language | العربية | English | Design style | Liquid Glass | Blur Theme | Material 3 | Ink & paper
+11:39:39 shot 02-m3-library :: Sawt | 1 songs | Sort | Reload library | Songs | Albums | Artists | Genres | Playlists | All | Favorites | Shuffle | First Light | Amber Light
+11:39:58 Material 3: two frames captured, PSNR between them = 33.946495 dB
+11:40:00 shot 02-m3-now-playing :: Back | Now playing | Details | Queue | First Light | Amber Light | Nour Ensemble | 0:14 | 0:39 | Shuffle | Previous | Pause | Next | Repeat
+11:40:50 shot 03-blur-appearance :: Appearance mode | Light | Dark | System | Language | العربية | English | Design style | Liquid Glass | Blur Theme | Material 3 | Ink & paper | Nothing OS | Back
+11:41:01 shot 03-blur-library :: All | Favorites | Shuffle | First Light | Amber Light | Nour Ensemble | 0:40 | More options | Sawt | 1 songs | Sort | Reload library | Songs | Albums
+11:41:20 Blur Theme: two frames captured, PSNR between them = 42.064092 dB
+11:41:23 shot 03-blur-now-playing :: First Light | Amber Light | Nour Ensemble • First Light | Back | Now playing | Details | Queue | 0:14 | 0:39 | Shuffle | Previous | Pause | Next | Repeat
+11:42:32 could not open Settings for Nothing OS
+11:43:40 could not open Settings for Liquid Glass
