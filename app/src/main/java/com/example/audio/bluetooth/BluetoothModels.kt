@@ -13,6 +13,7 @@ enum class BatteryDataStatus {
 
 enum class BatterySource {
     HFP_SYSTEM,
+    OS_METADATA,
     BLE_GATT_BAS,
     BLE_CONTINUITY_ADV,
     BLE_FAST_PAIR_ADV,
@@ -89,6 +90,7 @@ data class DiscoveredAudioDevice(
     val audio: AudioCapabilities = AudioCapabilities(),
     val visualSpec: DeviceVisualSpec,
     val userVisualOverride: AudioDeviceVisualCategory? = null,
+    val detectedModelName: String? = null,
     val lastSeenMs: Long = 0L,
 ) {
     val displayName: String

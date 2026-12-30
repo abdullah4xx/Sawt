@@ -103,73 +103,73 @@ val BlurLightAmbientPalette =
     )
 
 /**
- * Nordic frosted-acrylic color system for Blur Theme (Dark):
- * deep obsidian charcoal canvas, crisp frost-white ink, and luminous ice-sapphire accent.
+ * Aurora Frosted Acrylic color system for Blur Theme (Dark):
+ * deep midnight velvet canvas, crisp frost-white ink, and luminous periwinkle-indigo accent.
  */
 val BlurDarkColors =
     darkColorScheme(
-        primary = Color(0xFF7BB3FF),
-        onPrimary = Color(0xFF07162C),
-        primaryContainer = Color(0xFF1E3250),
-        onPrimaryContainer = Color(0xFFE6F0FF),
-        secondary = Color(0xFF9EC5FA),
-        onSecondary = Color(0xFF0B1C34),
-        secondaryContainer = Color(0xFF1C2738),
-        onSecondaryContainer = Color(0xFFEAF2FF),
-        tertiary = Color(0xFFB5C7E0),
-        onTertiary = Color(0xFF0D1726),
-        tertiaryContainer = Color(0xFF1A2230),
-        onTertiaryContainer = Color(0xFFE6ECF7),
-        background = Color(0xFF0A0C11),
-        onBackground = Color(0xFFF4F6FA),
-        surface = Color(0xFF13161E),
-        onSurface = Color(0xFFF4F6FA),
-        surfaceVariant = Color(0xFF1E232E),
-        onSurfaceVariant = Color(0xBFE2E8F5),
-        outline = Color(0x47FFFFFF),
-        outlineVariant = Color(0x26FFFFFF),
-        error = Color(0xFFFF8A8A),
-        onError = Color(0xFF2B0707),
-        surfaceContainerLowest = Color(0xFF07090D),
-        surfaceContainerLow = Color(0xFF10131A),
-        surfaceContainer = Color(0xFF161A24),
-        surfaceContainerHigh = Color(0xFF1F2430),
-        surfaceContainerHighest = Color(0xFF293040),
+        primary = Color(0xFF9BB6FF),
+        onPrimary = Color(0xFF0A1638),
+        primaryContainer = Color(0xFF233262),
+        onPrimaryContainer = Color(0xFFE9EEFF),
+        secondary = Color(0xFF7BE3F6),
+        onSecondary = Color(0xFF042630),
+        secondaryContainer = Color(0xFF183044),
+        onSecondaryContainer = Color(0xFFDCF8FF),
+        tertiary = Color(0xFFD0B2FF),
+        onTertiary = Color(0xFF241142),
+        tertiaryContainer = Color(0xFF2C1F4A),
+        onTertiaryContainer = Color(0xFFF2E8FF),
+        background = Color(0xFF070912),
+        onBackground = Color(0xFFF5F7FF),
+        surface = Color(0xFF111524),
+        onSurface = Color(0xFFF5F7FF),
+        surfaceVariant = Color(0xFF1D2236),
+        onSurfaceVariant = Color(0xC9E3E9FF),
+        outline = Color(0x52FFFFFF),
+        outlineVariant = Color(0x2BFFFFFF),
+        error = Color(0xFFFF8F9B),
+        onError = Color(0xFF33060C),
+        surfaceContainerLowest = Color(0xFF05070E),
+        surfaceContainerLow = Color(0xFF0E1220),
+        surfaceContainer = Color(0xFF151B2E),
+        surfaceContainerHigh = Color(0xFF1F263D),
+        surfaceContainerHighest = Color(0xFF2A334F),
     )
 
 /**
- * Nordic frosted-acrylic color system for Blur Theme (Light):
- * clean pearl-mist studio canvas, deep ink text, and crisp cobalt-sapphire accent.
+ * Aurora Frosted Acrylic color system for Blur Theme (Light):
+ * luminous pearl-mist canvas, deep sapphire-ink text, and refined royal-indigo accent.
  */
 val BlurLightColors =
     lightColorScheme(
-        primary = Color(0xFF1D64D8),
+        primary = Color(0xFF4F46E5),
         onPrimary = Color(0xFFFFFFFF),
-        primaryContainer = Color(0xFFDCE8FF),
-        onPrimaryContainer = Color(0xFF0B244D),
-        secondary = Color(0xFF3B629E),
+        primaryContainer = Color(0xFFE0E2FF),
+        onPrimaryContainer = Color(0xFF16115E),
+        secondary = Color(0xFF0284C7),
         onSecondary = Color(0xFFFFFFFF),
-        secondaryContainer = Color(0xFFE8EFFA),
-        onSecondaryContainer = Color(0xFF12233E),
-        tertiary = Color(0xFF536580),
+        secondaryContainer = Color(0xFFDDF3FF),
+        onSecondaryContainer = Color(0xFF062C42),
+        tertiary = Color(0xFF8B5CF6),
         onTertiary = Color(0xFFFFFFFF),
-        tertiaryContainer = Color(0xFFEDF1F7),
-        onTertiaryContainer = Color(0xFF17202E),
-        background = Color(0xFFF2F4F8),
-        onBackground = Color(0xFF0E131D),
-        surface = Color(0xFFF8FAFD),
-        onSurface = Color(0xFF0E131D),
-        surfaceVariant = Color(0xFFE8ECF3),
-        onSurfaceVariant = Color(0xB3101828),
-        outline = Color(0x330F172A),
-        outlineVariant = Color(0x1F0F172A),
-        error = Color(0xFFCC2E2E),
+        tertiaryContainer = Color(0xFFF0E7FF),
+        onTertiaryContainer = Color(0xFF261057),
+        background = Color(0xFFEEF2FB),
+        onBackground = Color(0xFF111626),
+        surface = Color(0xFFF9FBFF),
+        onSurface = Color(0xFF111626),
+        surfaceVariant = Color(0xFFE4EAF7),
+        onSurfaceVariant = Color(0xBD18223D),
+        outline = Color(0x361E293B),
+        outlineVariant = Color(0x221E293B),
+        error = Color(0xFFD12C43),
         onError = Color(0xFFFFFFFF),
         surfaceContainerLowest = Color(0xFFFFFFFF),
-        surfaceContainerLow = Color(0xFFF7F9FC),
-        surfaceContainer = Color(0xFFEEF2F7),
-        surfaceContainerHigh = Color(0xFFE5EAF2),
-        surfaceContainerHighest = Color(0xFFDCE3EE),
+        surfaceContainerLow = Color(0xFFF6F8FE),
+        surfaceContainer = Color(0xFFECEFFA),
+        surfaceContainerHigh = Color(0xFFE2E7F5),
+        surfaceContainerHighest = Color(0xFFD8DFEF),
     )
 
 /** Clean continuous-curve shapes for Blur Theme. */
@@ -324,74 +324,74 @@ fun resolveBlurSurfaceSpec(
         when (tier) {
             BlurSurfaceTier.BASE ->
                 BlurSurfaceSpec(
-                    blurRadius = 20.dp,
-                    surfaceTint = Color(0x420A0C11),
-                    fallbackTint = Color(0xB80E1118),
+                    blurRadius = 24.dp,
+                    surfaceTint = Color(0x46070A14),
+                    fallbackTint = Color(0xBE0A0E1B),
                     borderColor = Color.Transparent,
                     borderWidth = 0.dp,
-                    noiseFactor = 0.030f,
+                    noiseFactor = 0.032f,
                 )
             BlurSurfaceTier.INPUT ->
                 BlurSurfaceSpec(
-                    blurRadius = 18.dp,
-                    surfaceTint = Color(0x48151A24),
-                    fallbackTint = Color(0xA8181C26),
-                    borderColor = Color(0x2EFFFFFF),
-                    borderWidth = 0.75.dp,
-                    noiseFactor = 0.036f,
+                    blurRadius = 22.dp,
+                    surfaceTint = Color(0x441A2138),
+                    fallbackTint = Color(0xAE171D32),
+                    borderColor = Color(0x38FFFFFF),
+                    borderWidth = 0.85.dp,
+                    noiseFactor = 0.038f,
                 )
             BlurSurfaceTier.PILL ->
                 BlurSurfaceSpec(
-                    blurRadius = 20.dp,
-                    surfaceTint = Color(0x33FFFFFF),
-                    fallbackTint = Color(0x4AFFFFFF),
-                    borderColor = Color(0x4DFFFFFF),
-                    borderWidth = 0.8.dp,
+                    blurRadius = 24.dp,
+                    surfaceTint = Color(0x38FFFFFF),
+                    fallbackTint = Color(0x52FFFFFF),
+                    borderColor = Color(0x5CFFFFFF),
+                    borderWidth = 0.9.dp,
                     noiseFactor = 0.032f,
                 )
             BlurSurfaceTier.CARD ->
                 BlurSurfaceSpec(
-                    blurRadius = 26.dp,
-                    surfaceTint = Color(0x47151923),
-                    fallbackTint = Color(0xBA161A24),
-                    borderColor = Color(0x2CFFFFFF),
-                    borderWidth = 0.7.dp,
-                    noiseFactor = 0.040f,
+                    blurRadius = 30.dp,
+                    surfaceTint = Color(0x40182038),
+                    fallbackTint = Color(0xB8151B30),
+                    borderColor = Color(0x36FFFFFF),
+                    borderWidth = 0.8.dp,
+                    noiseFactor = 0.042f,
                 )
             BlurSurfaceTier.BUTTON ->
                 BlurSurfaceSpec(
-                    blurRadius = 22.dp,
-                    surfaceTint = Color(0x42191E2A),
-                    fallbackTint = Color(0xAD1D222E),
-                    borderColor = Color(0x30FFFFFF),
-                    borderWidth = 0.7.dp,
-                    noiseFactor = 0.036f,
+                    blurRadius = 26.dp,
+                    surfaceTint = Color(0x46202A47),
+                    fallbackTint = Color(0xB01D2640),
+                    borderColor = Color(0x3EFFFFFF),
+                    borderWidth = 0.85.dp,
+                    noiseFactor = 0.038f,
                 )
             BlurSurfaceTier.BAR ->
                 BlurSurfaceSpec(
-                    blurRadius = 32.dp,
-                    surfaceTint = Color(0x52121620),
-                    fallbackTint = Color(0xCC151923),
-                    borderColor = Color(0x34FFFFFF),
-                    borderWidth = 0.75.dp,
-                    noiseFactor = 0.044f,
+                    blurRadius = 36.dp,
+                    surfaceTint = Color(0x4E12192E),
+                    fallbackTint = Color(0xCE12182C),
+                    borderColor = Color(0x40FFFFFF),
+                    borderWidth = 0.85.dp,
+                    noiseFactor = 0.046f,
                 )
             BlurSurfaceTier.ELEVATED ->
                 BlurSurfaceSpec(
-                    blurRadius = 34.dp,
-                    surfaceTint = Color(0x5C141822),
-                    fallbackTint = Color(0xD8171B26),
-                    borderColor = Color(0x3DFFFFFF),
-                    borderWidth = 0.8.dp,
-                    noiseFactor = 0.046f,
+                    blurRadius = 40.dp,
+                    surfaceTint = Color(0x58161F38),
+                    fallbackTint = Color(0xDA151C32),
+                    borderColor = Color(0x4AFFFFFF),
+                    borderWidth = 0.9.dp,
+                    noiseFactor = 0.048f,
                 )
             BlurSurfaceTier.SHEET ->
                 BlurSurfaceSpec(
-                    blurRadius = 38.dp,
-                    surfaceTint = Color(0x78121620),
-                    fallbackTint = Color(0xE6141822),
-                    borderColor = Color(0x42FFFFFF),
-                    borderWidth = 0.85.dp,
+                    blurRadius = 42.dp,
+                    surfaceTint = Color(0x7012182C),
+                    fallbackTint = Color(0xE8131A2E),
+                    borderColor = Color(0x52FFFFFF),
+                    borderWidth = 1.0.dp,
                     noiseFactor = 0.052f,
                 )
         }
@@ -399,75 +399,75 @@ fun resolveBlurSurfaceSpec(
         when (tier) {
             BlurSurfaceTier.BASE ->
                 BlurSurfaceSpec(
-                    blurRadius = 20.dp,
-                    surfaceTint = Color(0x48F4F6FA),
-                    fallbackTint = Color(0xB8F4F6FA),
+                    blurRadius = 24.dp,
+                    surfaceTint = Color(0x4CEFF3FC),
+                    fallbackTint = Color(0xBEEFF3FC),
                     borderColor = Color.Transparent,
                     borderWidth = 0.dp,
                     noiseFactor = 0.030f,
                 )
             BlurSurfaceTier.INPUT ->
                 BlurSurfaceSpec(
-                    blurRadius = 18.dp,
-                    surfaceTint = Color(0x66FFFFFF),
-                    fallbackTint = Color(0xD6FFFFFF),
-                    borderColor = Color(0x240F172A),
-                    borderWidth = 0.75.dp,
+                    blurRadius = 22.dp,
+                    surfaceTint = Color(0x6EFFFFFF),
+                    fallbackTint = Color(0xDCFFFFFF),
+                    borderColor = Color(0x301E293B),
+                    borderWidth = 0.85.dp,
                     noiseFactor = 0.036f,
                 )
             BlurSurfaceTier.PILL ->
                 BlurSurfaceSpec(
-                    blurRadius = 20.dp,
-                    surfaceTint = Color(0x88FFFFFF),
-                    fallbackTint = Color(0xE6FFFFFF),
-                    borderColor = Color(0x290F172A),
-                    borderWidth = 0.8.dp,
+                    blurRadius = 24.dp,
+                    surfaceTint = Color(0x96FFFFFF),
+                    fallbackTint = Color(0xEBFFFFFF),
+                    borderColor = Color(0x331E293B),
+                    borderWidth = 0.9.dp,
                     noiseFactor = 0.032f,
                 )
             BlurSurfaceTier.CARD ->
                 BlurSurfaceSpec(
-                    blurRadius = 26.dp,
-                    surfaceTint = Color(0x54FFFFFF),
-                    fallbackTint = Color(0xDDF9FBFE),
-                    borderColor = Color(0x1F0F172A),
-                    borderWidth = 0.7.dp,
+                    blurRadius = 30.dp,
+                    surfaceTint = Color(0x58FFFFFF),
+                    fallbackTint = Color(0xD6F8FAFF),
+                    borderColor = Color(0x28FFFFFF),
+                    borderWidth = 0.9.dp,
                     noiseFactor = 0.040f,
                 )
             BlurSurfaceTier.BUTTON ->
                 BlurSurfaceSpec(
-                    blurRadius = 22.dp,
-                    surfaceTint = Color(0x52FFFFFF),
-                    fallbackTint = Color(0xD6F6F8FC),
-                    borderColor = Color(0x240F172A),
-                    borderWidth = 0.7.dp,
+                    blurRadius = 26.dp,
+                    surfaceTint = Color(0x62FFFFFF),
+                    fallbackTint = Color(0xDAF4F7FF),
+                    borderColor = Color(0x2C1E293B),
+                    borderWidth = 0.85.dp,
                     noiseFactor = 0.036f,
                 )
             BlurSurfaceTier.BAR ->
                 BlurSurfaceSpec(
-                    blurRadius = 32.dp,
-                    surfaceTint = Color(0x68F8FAFD),
-                    fallbackTint = Color(0xE6F8FAFD),
-                    borderColor = Color(0x240F172A),
-                    borderWidth = 0.75.dp,
+                    blurRadius = 36.dp,
+                    surfaceTint = Color(0x68F7F9FF),
+                    fallbackTint = Color(0xE8F7F9FF),
+                    borderColor = Color(0x2B1E293B),
+                    borderWidth = 0.85.dp,
                     noiseFactor = 0.044f,
                 )
             BlurSurfaceTier.ELEVATED ->
                 BlurSurfaceSpec(
-                    blurRadius = 34.dp,
-                    surfaceTint = Color(0x74FFFFFF),
-                    fallbackTint = Color(0xEBFFFFFF),
-                    borderColor = Color(0x290F172A),
-                    borderWidth = 0.8.dp,
+                    blurRadius = 40.dp,
+                    surfaceTint = Color(0x78FFFFFF),
+                    fallbackTint = Color(0xEEFFFFFF),
+                    borderColor = Color(0x321E293B),
+                    borderWidth = 0.9.dp,
                     noiseFactor = 0.046f,
                 )
             BlurSurfaceTier.SHEET ->
                 BlurSurfaceSpec(
-                    blurRadius = 38.dp,
-                    surfaceTint = Color(0x8AF8FAFD),
-                    fallbackTint = Color(0xF0F9FBFE),
-                    borderColor = Color(0x2E0F172A),
-                    borderWidth = 0.85.dp,
-                    noiseFactor = 0.052f,
+                    blurRadius = 42.dp,
+                    surfaceTint = Color(0x88F7F9FF),
+                    fallbackTint = Color(0xF2F7F9FF),
+                    borderColor = Color(0x361E293B),
+                    borderWidth = 1.0.dp,
+                    noiseFactor = 0.050f,
                 )
         }
     }

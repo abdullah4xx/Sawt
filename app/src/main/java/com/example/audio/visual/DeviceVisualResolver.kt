@@ -89,21 +89,21 @@ object DeviceVisualResolver {
                 AudioDeviceVisualCategory.BONE_CONDUCTION
             name.containsAny("open ear", "open-ear", "clip", "earcuff", "freeclip", "ultra open", "aero") ->
                 AudioDeviceVisualCategory.OPEN_EAR
-            name.containsAny("neckband", "collar", "bulle", "u flex", "wi-c", "wi-1000") ->
+            name.containsAny("neckband", "collar", "bulle", "u flex", "wi-c", "wi-1000", "beats flex", "beatsx") ->
                 AudioDeviceVisualCategory.NECKBAND
             name.containsAny("hook", "sport", "powerbeats", "openfit", "arc", "wing") ->
                 AudioDeviceVisualCategory.EAR_HOOK
             name.containsAny("speaker", "soundbar", "boom", "charge ", "flip ", "xtreme", "emberton", "roam", "motion", "soundlink", "srs-", "megaboom", "pill") ->
                 AudioDeviceVisualCategory.SPEAKER
-            name.containsAny("on-ear", "on ear", "solo", "major ", "koss", "porta pro", "pxc", "compact head") ->
+            name.containsAny("on-ear", "on ear", "solo3", "solo 4", "solo pro", "major ", "koss", "porta pro", "pxc", "compact head") ->
                 AudioDeviceVisualCategory.ON_EAR
-            name.containsAny("over-ear", "over ear", "max", "wh-", "xm3", "xm4", "xm5", "xm6", "qc", "quietcomfort", "momentum", "hd ", "studio", "headphone", "headset", "space q", "space one", "ath-", "dt ") ->
+            name.containsAny("airpods max", "over-ear", "over ear", "max", "wh-", "xm3", "xm4", "xm5", "xm6", "qc", "quietcomfort", "momentum", "hd ", "studio3", "studio pro", "headphone", "headset", "space q", "space one", "ath-", "dt ") ->
                 AudioDeviceVisualCategory.OVER_EAR
-            name.containsAny("live", "bean", "dot", "fe", "wf-", "linkbuds", "qc ultra ear", "bose ear", "momentum tw", "stemless", "galaxy buds2", "galaxy buds+", "buds live") ->
+            name.containsAny("live", "bean", "dot", "fe", "wf-", "linkbuds", "qc ultra ear", "bose ear", "momentum tw", "stemless", "galaxy buds2", "galaxy buds+", "buds live", "beats fit pro", "studio buds", "solo buds") ->
                 AudioDeviceVisualCategory.STEMLESS
-            name.containsAny("pro", "in-ear", "in ear", "buds3", "liberty", "anc", "freebuds", "ear (", "ear(1)", "ear(2)", "ear (a)") ->
+            name.containsAny("airpods pro", "pro", "in-ear", "in ear", "buds3", "liberty", "anc", "freebuds", "ear (", "ear(1)", "ear(2)", "ear (a)") ->
                 AudioDeviceVisualCategory.TWS_IN_EAR
-            name.containsAny("airpod", "stem", "pod") ->
+            name.containsAny("airpod", "airpods", "stem", "pod") ->
                 AudioDeviceVisualCategory.STEM_STYLE
             name.containsAny("hybrid", "dual driver", "iem", "monitor", "custom") ->
                 AudioDeviceVisualCategory.SPECIALTY

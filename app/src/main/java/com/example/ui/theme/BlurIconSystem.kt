@@ -37,6 +37,7 @@ import com.phosphor.icons.regular.Playlist
 import com.phosphor.icons.regular.Plus
 import com.phosphor.icons.regular.Queue
 import com.phosphor.icons.regular.Repeat
+import com.phosphor.icons.regular.ShareNetwork
 import com.phosphor.icons.regular.Shuffle
 import com.phosphor.icons.regular.SlidersHorizontal
 import com.phosphor.icons.regular.SpeakerHigh
@@ -84,6 +85,7 @@ internal fun resolveBlurPhosphorVector(icon: AuxioIcon): ImageVector =
         AuxioIcon.Repeat -> PhIcons.Regular.Repeat
         AuxioIcon.Search -> PhIcons.Regular.MagnifyingGlass
         AuxioIcon.Settings -> PhIcons.Regular.GearSix
+        AuxioIcon.Share -> PhIcons.Regular.ShareNetwork
         AuxioIcon.Shuffle -> PhIcons.Regular.Shuffle
         AuxioIcon.Sort -> PhIcons.Regular.ArrowsDownUp
         AuxioIcon.Tune -> PhIcons.Regular.SlidersHorizontal

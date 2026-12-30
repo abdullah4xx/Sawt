@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Sawt</string>
-    <string name="info_app_desc">A clean, private music player for Android with Bluetooth intelligence and Quran recitation protection.</string>
+    <string name="info_app_desc">Private offline music player.</string>
+    <string name="about_hub_subtitle">Updates, version &amp; links</string>
     <string name="info_version_line">Sawt • Media3 • Open Source (GPL-3.0)</string>
 
     <!-- Navigation & Labels -->
@@ -143,7 +144,7 @@
     <string name="lbl_timer_off">Off</string>
     <string name="lbl_playback_speed">Playback speed</string>
     <string name="lbl_equalizer">Equalizer</string>
-    <string name="set_ui_desc">Design style, dark mode &amp; covers</string>
+    <string name="set_ui_desc">Design style, wallpaper, dark mode &amp; covers</string>
     <string name="set_personalize_desc">Tabs, sorting, file filtering &amp; rescan</string>
     <string name="set_audio_desc">Volume, equalizer, speed, timer &amp; controls</string>
     <string name="set_content_desc">Tabs, sorting, file filtering, artists &amp; rescan</string>
@@ -154,7 +155,7 @@
     <string name="about_highlights_title">Highlights</string>
     <string name="about_highlight_bt">Bluetooth Audio Device Intelligence with real battery sources and 14 original device shapes</string>
     <string name="about_highlight_quran">Quran recitation safeguard enforced directly inside the playback engine</string>
-    <string name="about_highlight_themes">Five cohesive visual styles (Inklet, Material 3, Liquid Glass, Blur, Nothing OS) with matching icons</string>
+    <string name="about_highlight_themes">Four cohesive visual styles (Inklet, Material 3, Liquid Glass, Blur) with matching icons</string>
     <string name="about_highlight_privacy">Local-first playback with volume boost up to 300% and SHA-256 verified self-updates</string>
     <string name="about_links_title">Project &amp; links</string>
     <string name="about_link_website">Website</string>
@@ -215,6 +216,16 @@
     <string name="msg_update_failed">Could not check for updates.</string>
     <string name="msg_update_checksum_failed">The downloaded file did not match its checksum.</string>
     <string name="msg_update_signature_mismatch">The downloaded file was not signed with this app\'s key, so it was discarded.</string>
+    <string name="lbl_update_stage_check">Check</string>
+    <string name="lbl_update_stage_download">Download</string>
+    <string name="lbl_update_stage_verify">Verify</string>
+    <string name="lbl_update_retry">Retry</string>
+    <string name="lbl_update_download_install">Download &amp; install</string>
+    <string name="lbl_update_whats_new">What\'s new</string>
+    <string name="lbl_update_sha_verified">SHA-256 verified</string>
+    <string name="lbl_update_up_to_date_badge">Up to date</string>
+    <string name="lbl_update_new_badge">New release</string>
+    <string name="lbl_update_ready_badge">Ready</string>
     <string name="msg_update_allow_installs">Allow Sawt to install apps, then tap Install again.</string>
     <string name="notif_update_channel">App updates</string>
     <string name="notif_update_title">Sawt %1$s is ready</string>
@@ -252,10 +263,6 @@
     <string name="widget_tag_paused">PAUSED</string>
     <string name="widget_tag_protected">PROTECTED</string>
     <string name="widget_tag_ready">SAWT PLAYER</string>
-
-    <!-- Nothing OS Theme -->
-    <string name="set_style_nothing">Nothing OS</string>
-    <string name="set_style_nothing_desc">High-contrast monochrome dot-matrix hardware UI</string>
 
     <!-- Language -->
     <string name="set_sec_language">Language</string>
@@ -297,6 +304,11 @@
     <string name="audio_dev_source_ble">BLE adv</string>
     <string name="audio_dev_source_gatt">GATT BAS</string>
     <string name="audio_dev_source_hfp">HFP / OS</string>
+    <string name="audio_dev_source_os">OS metadata</string>
+    <string name="audio_dev_bat_l_short">L</string>
+    <string name="audio_dev_bat_r_short">R</string>
+    <string name="audio_dev_bat_c_short">Case</string>
+    <string name="audio_dev_waiting_buds_hint">Open the charging case near your phone to read Left, Right &amp; Case levels.</string>
     <string name="audio_dev_audio_info">Audio intelligence</string>
     <string name="audio_dev_codec">Codec</string>
     <string name="audio_dev_sample_rate">Sample rate</string>
@@ -363,63 +375,87 @@
     <string name="tour_back">Back</string>
     <string name="tour_next">Next</string>
     <string name="tour_start">Start listening</string>
-    <string name="tour_replay">Replay app tour</string>
-    <string name="tour_replay_desc">Walk through Sawt\'s features, language, and style again</string>
     <string name="tour_step_fmt">%1$d / %2$d</string>
 
     <string name="tour_welcome_title">Welcome to Sawt</string>
-    <string name="tour_welcome_desc">A calm, private music player for the audio already on your device. Pick your language to get started.</string>
+    <string name="tour_welcome_desc">A calm, private player for the audio already on your device. Choose your language to begin.</string>
+    <string name="tour_pill_offline">100% offline</string>
+    <string name="tour_pill_private">Zero ads or tracking</string>
+    <string name="tour_pill_widget">Lyrics widget</string>
 
-    <string name="tour_library_title">Your library, one hand away</string>
-    <string name="tour_library_desc">Browse songs, albums, artists, genres, and playlists powered by Media3. Open the floating corner dock for quick search, Bluetooth devices, theme, and settings.</string>
-    <string name="tour_chip_offline">100% offline</string>
-    <string name="tour_chip_media3">Media3 engine</string>
-    <string name="tour_chip_widget">Home widget</string>
+    <string name="tour_library_title">Your library, effortlessly organized</string>
+    <string name="tour_library_desc">Browse songs, albums, artists, genres, and playlists with precision audio tools built right in.</string>
+    <string name="tour_feat_eq">Equalizer &amp; pre-amp</string>
+    <string name="tour_feat_playback">Speed &amp; crossfade</string>
+    <string name="tour_feat_queue">Live queue &amp; timer</string>
+    <string name="tour_feat_widget">Synced home widget</string>
 
-    <string name="tour_bt_title">Smart Bluetooth Intelligence</string>
-    <string name="tour_bt_desc">See honest battery levels from real system and BLE sources, audio codecs, and 14 original hardware shapes matched automatically.</string>
-    <string name="tour_bt_hint">Drag or tap the preview above</string>
+    <string name="tour_audio_title">Smart audio &amp; safe headroom</string>
+    <string name="tour_audio_desc">Live AirPods and Bluetooth battery telemetry alongside protected recitation playback.</string>
+    <string name="tour_bt_title">AirPods &amp; Bluetooth telemetry</string>
+    <string name="tour_bt_desc">Honest L, R &amp; Case battery levels, active audio codec, and matched device visuals.</string>
+    <string name="tour_bt_sample_battery" formatted="false">L 94% • R 92% • Case 80%</string>
+    <string name="tour_bt_hint">Tap preview</string>
 
-    <string name="tour_quran_title">Protected listening &amp; boost</string>
-    <string name="tour_quran_desc">Quran recitations, adhan, ruqyah, dua, and adhkar are never crossfaded or cut early—enforced inside the playback engine.</string>
-    <string name="tour_boost_note">Plus stepped volume boost up to 300% whenever quiet audio needs extra headroom.</string>
+    <string name="tour_quran_title">Quran &amp; adhan protection</string>
+    <string name="tour_quran_desc">Recitations, adhan, ruqyah, and dua are never crossfaded or cut early.</string>
+    <string name="tour_boost_title">300% safe volume boost</string>
+    <string name="tour_boost_note">Stepped headroom up to 300% for quiet recordings.</string>
 
-    <string name="tour_style_title">Make it yours</string>
-    <string name="tour_style_desc">Switch between five visual styles and light/dark modes right now—the launcher icon adapts to match.</string>
+    <string name="tour_style_title">Choose your look</string>
+    <string name="tour_style_desc">Pick your light or dark mode and visual style—you can always change them later in Settings.</string>
 
     <string name="tablet_empty_title">Nothing playing yet</string>
     <string name="tablet_empty_desc">Choose any song from your library or shuffle everything to begin.</string>
     <string name="tablet_open_player">Expand player</string>
     <string name="tablet_audio_devices">Devices</string>
     <string name="tablet_toggle_theme">Theme</string>
-    <string name="updater_downloading">Downloading v%1$s…</string>
-    <string name="updater_downloading_pct">Downloading v%1$s… %2$d%%</string>
-    <string name="updater_bytes">%1$s of %2$s</string>
-    <string name="updater_idle">Checks for a new version every six hours without asking.</string>
-    <string name="updater_checking">Looking for a new version…</string>
-    <string name="updater_uptodate">You are on the latest version.</string>
-    <string name="updater_ready">v%1$s is ready to install.</string>
-    <string name="updater_fail_no_network">No internet connection right now. The check runs again when you are online.</string>
-    <string name="updater_fail_unreachable">Could not reach GitHub. This network may block or slow it down; the check tries again later.</string>
-    <string name="updater_fail_download">The download did not finish. Try again in a moment.</string>
-    <string name="updater_fail_signature">That file is not signed with this app\'s key, so it was not used.</string>
-    <string name="updater_fail_other">The update check did not finish.</string>
-    <string name="updater_fail_details">Details: %1$s</string>
+
+    <!-- Custom wallpaper for Blur & Liquid Glass -->
+    <string name="set_wallpaper_title">Custom wallpaper</string>
+    <string name="set_wallpaper_desc">Displayed across Blur and Liquid Glass themes</string>
+    <string name="set_wallpaper_pick">Choose image</string>
+    <string name="set_wallpaper_change">Change image</string>
+    <string name="set_wallpaper_remove">Remove</string>
+    <string name="set_wallpaper_dim">Overlay dim</string>
+    <string name="set_wallpaper_active_hint">Active in Blur &amp; Liquid Glass</string>
+    <string name="set_wallpaper_style_hint">Applies when using Blur or Liquid Glass style</string>
+    <string name="set_wallpaper_error">Couldn\'t load the selected image</string>
+    <string name="set_wallpaper_default">Built-in gradient</string>
+    <string name="set_wallpaper_custom_active">Custom image active</string>
+    <string name="cd_wallpaper_preview">Wallpaper preview</string>
+
+    <!-- In-app updater -->
     <string name="updater_check_now">Check now</string>
     <string name="updater_checking_short">Checking…</string>
+    <string name="updater_checking">Checking for new releases…</string>
+    <string name="updater_idle">Ready to check for updates.</string>
+    <string name="updater_uptodate">You\'re on the latest version.</string>
+    <string name="updater_downloading">Downloading v%1$s…</string>
+    <string name="updater_downloading_pct">Downloading v%1$s (%2$d%%)</string>
+    <string name="updater_ready">Version %1$s is downloaded and ready to install.</string>
     <string name="updater_install">Install v%1$s</string>
-    <string name="updater_note">Updates come only from the app\'s own GitHub releases, and only install if the signature matches this app\'s.</string>
-    <string name="updater_notif_blocked">Notifications are off for this app, so an update notice cannot reach you.</string>
-    <string name="updater_notif_fix">Open notification settings</string>
+    <string name="updater_bytes">%1$s / %2$s</string>
+    <string name="updater_size_unknown">Size unknown</string>
+    <string name="updater_fail_no_network">No internet connection.</string>
+    <string name="updater_fail_unreachable">Could not reach the update server.</string>
+    <string name="updater_fail_download">Download failed. Please try again.</string>
+    <string name="updater_fail_signature">Signature mismatch — update discarded for safety.</string>
+    <string name="updater_fail_other">Update check failed.</string>
+    <string name="updater_fail_details">Details: %1$s</string>
+    <string name="updater_notif_blocked">Notifications are turned off, so you won\'t be alerted when a new release finishes downloading.</string>
+    <string name="updater_notif_fix">Enable notifications</string>
+    <string name="updater_note">Updates are verified against Sawt\'s release signing key before installation.</string>
     <string name="updater_channel">App updates</string>
-    <string name="updater_notif_title">Update ready</string>
-    <string name="updater_notif_body">Version %1$s is downloaded. Open the app to install it.</string>
-    <string name="updater_size_unknown">Size unknown, counting what arrives</string>
-    <string name="set_background">Background photo</string>
-    <string name="set_background_desc">A photo from your device sits behind the app. Slide to tone it down.</string>
-    <string name="set_background_desc_locked">A photo from your device sits behind the app, toned down so this design stays readable.</string>
+    <string name="updater_notif_title">Sawt update ready</string>
+    <string name="updater_notif_body">Version %1$s is downloaded. Tap to install.</string>
+
+    <!-- Custom background photo -->
+    <string name="set_background">Custom background</string>
+    <string name="set_background_desc">Choose a photo shown behind Blur and Liquid Glass surfaces.</string>
+    <string name="set_background_desc_locked">Available when using Blur or Liquid Glass style.</string>
     <string name="set_background_choose">Choose photo</string>
     <string name="set_background_change">Change photo</string>
     <string name="set_background_remove">Remove</string>
-    <string name="set_background_dim">Tone down</string>
+    <string name="set_background_dim">Background dim</string>
 </resources>

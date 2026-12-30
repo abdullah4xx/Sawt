@@ -73,6 +73,7 @@ import com.example.ui.components.AuxioTopBar
 import com.example.ui.components.InkCoverArt
 import com.example.ui.components.InkStateMessage
 import com.example.ui.components.SongCardRow
+import com.example.ui.components.creativeItemEntrance
 import com.example.ui.theme.AdaptiveButton as InkletButton
 import com.example.ui.theme.AdaptiveCard as InkletCard
 import com.example.ui.theme.AdaptiveFilterChip as InkletFilterChip
@@ -92,13 +93,12 @@ import com.example.ui.theme.LocalBlurAmbientState
 import com.example.ui.theme.LocalBlurHazeState
 import com.example.ui.theme.LocalLiquidDarkProgress
 import com.example.ui.theme.LocalLiquidState
-import com.example.ui.theme.NothingSegmentedTabBar
 import com.example.ui.theme.rememberLiquidSurfacePhase
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
-import dev.ggoggam.inklet.LocalInkletReduceMotion
+import com.example.ui.theme.LocalAppReduceMotion
 import dev.ggoggam.inklet.material3.InkletVariant
 
 @Composable
@@ -119,7 +119,6 @@ fun LibraryScreen(
     val visualStyle = LocalAppVisualStyle.current
     val isLiquid = visualStyle == AppVisualStyle.LIQUID_GLASS
     val isBlur = visualStyle == AppVisualStyle.BLUR_THEME
-    val isNothing = visualStyle == AppVisualStyle.NOTHING_OS
 
     if (isBlur) {
         val libraryHazeState = rememberHazeState()
@@ -427,18 +426,6 @@ fun LibraryScreen(
                 onSelect = { tab -> viewModel.selectTab(tab) },
                 modifier = Modifier.padding(vertical = AuxioSpace.xs),
             )
-        } else if (isNothing) {
-            val tabLabels = visibleTabs.map { stringResource(tabLabelRes(it)) }
-            val selectedTabIndex = visibleTabs.indexOf(selectedTab).coerceAtLeast(0)
-            NothingSegmentedTabBar(
-                items = tabLabels,
-                selectedIndex = selectedTabIndex,
-                onSelect = { index ->
-                    visibleTabs.getOrNull(index)?.let { viewModel.selectTab(it) }
-                },
-                scrollable = visibleTabs.size > 3,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = AuxioSpace.md, vertical = AuxioSpace.xs),
-            )
         } else {
             // Library tabs built with InkletFilterChip
             LazyRow(
@@ -528,7 +515,7 @@ private fun LibraryTabContent(
     topExtraPadding: Dp = 0.dp,
     modifier: Modifier = Modifier,
 ) {
-    val reduceMotion = LocalInkletReduceMotion.current
+    val reduceMotion = LocalAppReduceMotion.current
     val style = LocalAppVisualStyle.current
     val isLiquid = style == AppVisualStyle.LIQUID_GLASS
     val isBlur = style == AppVisualStyle.BLUR_THEME
@@ -634,16 +621,23 @@ private fun LibraryTabContent(
                         }
                     } else {
                         itemsIndexed(songs, key = { _, song -> song.id }) { index, song ->
-                            SongCardRow(
-                                song = song,
-                                isCurrent = playbackState.currentSong?.id == song.id,
-                                isPlaying = playbackState.isPlaying,
-                                roundCovers = settings.roundCovers,
-                                onClick = {
-                                    viewModel.playSongs(songs, index)
-                                },
-                                onMoreClick = { viewModel.openSheet(ActiveSheet.SongMenu(song)) },
-                            )
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .animateItem()
+                                        .creativeItemEntrance(index = index),
+                            ) {
+                                SongCardRow(
+                                    song = song,
+                                    isCurrent = playbackState.currentSong?.id == song.id,
+                                    isPlaying = playbackState.isPlaying,
+                                    roundCovers = settings.roundCovers,
+                                    onClick = {
+                                        viewModel.playSongs(songs, index)
+                                    },
+                                    onMoreClick = { viewModel.openSheet(ActiveSheet.SongMenu(song)) },
+                                )
+                            }
                         }
                     }
                 }
@@ -673,11 +667,13 @@ private fun LibraryTabContent(
                     verticalArrangement = Arrangement.spacedBy(AuxioSpace.md),
                 ) {
                     items(albums, key = { it.id }) { album ->
-                        AlbumGridCard(
-                            album = album,
-                            roundCovers = settings.roundCovers,
-                            onClick = { viewModel.openDetail(DetailRoute.AlbumDetail(album.id)) },
-                        )
+                        Box(modifier = Modifier.animateItem()) {
+                            AlbumGridCard(
+                                album = album,
+                                roundCovers = settings.roundCovers,
+                                onClick = { viewModel.openDetail(DetailRoute.AlbumDetail(album.id)) },
+                            )
+                        }
                     }
                 }
             }
@@ -704,11 +700,13 @@ private fun LibraryTabContent(
                     verticalArrangement = Arrangement.spacedBy(AuxioSpace.sm),
                 ) {
                     items(artists, key = { it.id }) { artist ->
-                        ArtistCardRow(
-                            artist = artist,
-                            roundCovers = settings.roundCovers,
-                            onClick = { viewModel.openDetail(DetailRoute.ArtistDetail(artist.id)) },
-                        )
+                        Box(modifier = Modifier.animateItem()) {
+                            ArtistCardRow(
+                                artist = artist,
+                                roundCovers = settings.roundCovers,
+                                onClick = { viewModel.openDetail(DetailRoute.ArtistDetail(artist.id)) },
+                            )
+                        }
                     }
                 }
             }
@@ -735,10 +733,12 @@ private fun LibraryTabContent(
                     verticalArrangement = Arrangement.spacedBy(AuxioSpace.sm),
                 ) {
                     items(genres, key = { it.name }) { genre ->
-                        GenreCardRow(
-                            genre = genre,
-                            onClick = { viewModel.openDetail(DetailRoute.GenreDetail(genre.name)) },
-                        )
+                        Box(modifier = Modifier.animateItem()) {
+                            GenreCardRow(
+                                genre = genre,
+                                onClick = { viewModel.openDetail(DetailRoute.GenreDetail(genre.name)) },
+                            )
+                        }
                     }
                 }
             }
@@ -857,15 +857,17 @@ private fun LibraryTabContent(
                     }
                 } else {
                     items(playlists, key = { it.id }) { playlist ->
-                        PlaylistCardRow(
-                            playlist = playlist,
-                            onClick = {
-                                viewModel.openDetail(DetailRoute.PlaylistDetail(playlist.id))
-                            },
-                            onMoreClick = {
-                                viewModel.openSheet(ActiveSheet.RenamePlaylist(playlist))
-                            },
-                        )
+                        Box(modifier = Modifier.animateItem()) {
+                            PlaylistCardRow(
+                                playlist = playlist,
+                                onClick = {
+                                    viewModel.openDetail(DetailRoute.PlaylistDetail(playlist.id))
+                                },
+                                onMoreClick = {
+                                    viewModel.openSheet(ActiveSheet.RenamePlaylist(playlist))
+                                },
+                            )
+                        }
                     }
                 }
             }

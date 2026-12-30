@@ -72,6 +72,7 @@ import com.example.ui.theme.AuxioThemedIcon
 import com.example.ui.theme.BlurFloatingTopBarScaffold
 import com.example.ui.theme.LocalAppVisualStyle
 import dev.ggoggam.inklet.material3.InkletVariant
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -94,8 +95,14 @@ fun AudioDevicesScreen(
         viewModel.onBluetoothPermissionsResult()
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(btState.hasPermission, btState.isBluetoothEnabled) {
         viewModel.refreshBluetoothDevices(requestBleScan = true)
+        if (btState.hasPermission && btState.isBluetoothEnabled) {
+            while (true) {
+                delay(18_000L)
+                viewModel.refreshBluetoothDevices(requestBleScan = true)
+            }
+        }
     }
 
     val focusedDevice = remember(btState.devices, btState.activeDevice, selectedAddress) {
@@ -182,7 +189,7 @@ fun AudioDevicesScreen(
 
             // Connected & paired devices
             if (btState.devices.isNotEmpty()) {
-                item {
+                item(key = "connected_devices_header") {
                     SectionLabel(stringResource(R.string.audio_dev_connected_list))
                 }
                 items(btState.devices, key = { it.address }) { dev ->
@@ -203,7 +210,7 @@ fun AudioDevicesScreen(
                     )
                 }
                 val pairs = AudioDeviceVisualCategory.galleryCategories.chunked(2)
-                items(pairs.size) { rowIdx ->
+                items(pairs.size, key = { rowIdx -> "fallback_gallery_row_$rowIdx" }) { rowIdx ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(AuxioSpace.sm),
@@ -223,7 +230,7 @@ fun AudioDevicesScreen(
             }
 
             // Smart controls
-            item {
+            item(key = "smart_controls_card") {
                 SmartControlsCard(
                     btState = btState,
                     onToggleAutoPause = { checked ->
@@ -302,7 +309,7 @@ fun AudioDevicesScreen(
                     modifier = Modifier.fillMaxWidth().heightIn(max = 380.dp),
                     verticalArrangement = Arrangement.spacedBy(AuxioSpace.sm),
                 ) {
-                    item {
+                    item(key = "override_auto_chip") {
                         VisualChoiceChip(
                             label = stringResource(R.string.audio_dev_visual_auto),
                             selected = dev.userVisualOverride == null,
@@ -313,7 +320,7 @@ fun AudioDevicesScreen(
                         )
                     }
                     val pairs = AudioDeviceVisualCategory.galleryCategories.chunked(2)
-                    items(pairs.size) { rowIdx ->
+                    items(pairs.size, key = { rowIdx -> "override_gallery_row_$rowIdx" }) { rowIdx ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(AuxioSpace.sm),
@@ -463,11 +470,17 @@ private fun HeroDeviceStageCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            val categoryLabel = stringResource(device.visualSpec.category.labelRes)
+            val subtitleParts = buildList {
+                device.detectedModelName?.takeIf { it.isNotBlank() && !it.equals(device.displayName, ignoreCase = true) }?.let { add(it) }
+                add(categoryLabel)
+                if (isBleScanning) add(stringResource(R.string.audio_dev_ble_scanning))
+            }
             Text(
-                text = stringResource(device.visualSpec.category.labelRes) +
-                    if (isBleScanning) " • " + stringResource(R.string.audio_dev_ble_scanning) else "",
+                text = subtitleParts.joinToString(" • "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
             )
 
             // Live case / wear sensor pills (only when genuinely reported)
@@ -494,8 +507,54 @@ private fun HeroDeviceStageCard(
 
             Spacer(modifier = Modifier.height(AuxioSpace.md))
 
-            // Honest battery readings grid
-            if (bat.hasAnyRealReading) {
+            val hasPerBudData = bat.left?.percent != null || bat.right?.percent != null || bat.case?.percent != null
+            val isDualBud = device.visualSpec.category.isDualUnit
+
+            if (isDualBud) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    BatterySlotCard(
+                        shortBadge = stringResource(R.string.audio_dev_bat_l_short),
+                        label = stringResource(R.string.audio_dev_bat_left),
+                        reading = bat.left,
+                        lowThreshold = lowThreshold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    BatterySlotCard(
+                        shortBadge = stringResource(R.string.audio_dev_bat_r_short),
+                        label = stringResource(R.string.audio_dev_bat_right),
+                        reading = bat.right,
+                        lowThreshold = lowThreshold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (device.visualSpec.category.supportsCaseLid || bat.case?.percent != null) {
+                        BatterySlotCard(
+                            shortBadge = "C",
+                            label = stringResource(R.string.audio_dev_bat_case),
+                            reading = bat.case,
+                            lowThreshold = lowThreshold,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+                if (!hasPerBudData) {
+                    bat.main?.takeIf { it.percent != null }?.let { mainReading ->
+                        Spacer(modifier = Modifier.height(8.dp))
+                        BatteryUnitPill(stringResource(R.string.audio_dev_bat_main), mainReading, lowThreshold)
+                    }
+                    if (device.isConnected) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(R.string.audio_dev_waiting_buds_hint),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            } else if (bat.hasAnyRealReading) {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -514,36 +573,41 @@ private fun HeroDeviceStageCard(
                         BatteryUnitPill(stringResource(R.string.audio_dev_bat_main), it, lowThreshold)
                     }
                 }
-                if (bat.lastUpdatedMs > 0L) {
-                    val ageMin = ((System.currentTimeMillis() - bat.lastUpdatedMs).coerceAtLeast(0L) / 60_000L).toInt()
-                    val isStale = listOfNotNull(bat.left, bat.right, bat.case, bat.main)
-                        .any { it.percent != null && it.status == BatteryDataStatus.STALE }
-                    val timestampText = buildString {
-                        append(
-                            if (ageMin <= 0) {
-                                stringResource(R.string.audio_dev_updated_now)
-                            } else {
-                                stringResource(R.string.audio_dev_updated_min, ageMin)
-                            },
-                        )
-                        if (isStale) {
-                            append(" • ")
-                            append(stringResource(R.string.audio_dev_stale_label))
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = timestampText,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (isStale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
-                        textAlign = TextAlign.Center,
-                    )
-                }
             } else {
                 Text(
                     text = stringResource(R.string.audio_dev_bat_unavailable),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+
+            if (bat.hasAnyRealReading && bat.lastUpdatedMs > 0L) {
+                val ageMin = remember(bat.lastUpdatedMs) {
+                    ((System.currentTimeMillis() - bat.lastUpdatedMs).coerceAtLeast(0L) / 60_000L).toInt()
+                }
+                val isStale = remember(bat) {
+                    listOfNotNull(bat.left, bat.right, bat.case, bat.main)
+                        .any { it.percent != null && it.status == BatteryDataStatus.STALE }
+                }
+                val timestampText = buildString {
+                    append(
+                        if (ageMin <= 0) {
+                            stringResource(R.string.audio_dev_updated_now)
+                        } else {
+                            stringResource(R.string.audio_dev_updated_min, ageMin)
+                        },
+                    )
+                    if (isStale) {
+                        append(" • ")
+                        append(stringResource(R.string.audio_dev_stale_label))
+                    }
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = timestampText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (isStale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
                     textAlign = TextAlign.Center,
                 )
             }
@@ -584,6 +648,102 @@ private fun HeroDeviceStageCard(
 }
 
 @Composable
+private fun BatterySlotCard(
+    shortBadge: String,
+    label: String,
+    reading: BatteryReading?,
+    lowThreshold: Int,
+    modifier: Modifier = Modifier,
+) {
+    val pct = reading?.percent
+    val isCharging = reading?.isCharging == true
+    val isLow = pct != null && pct <= lowThreshold && !isCharging
+    val accentColor = when {
+        pct == null -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+        isCharging -> MaterialTheme.colorScheme.primary
+        isLow -> MaterialTheme.colorScheme.error
+        else -> MaterialTheme.colorScheme.primary
+    }
+    val textColor = when {
+        pct == null -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+        isCharging -> MaterialTheme.colorScheme.primary
+        isLow -> MaterialTheme.colorScheme.error
+        else -> MaterialTheme.colorScheme.onSurface
+    }
+    val sourceLabel = when (reading?.source) {
+        BatterySource.BLE_FAST_PAIR_ADV, BatterySource.BLE_CONTINUITY_ADV -> stringResource(R.string.audio_dev_source_ble)
+        BatterySource.BLE_GATT_BAS -> stringResource(R.string.audio_dev_source_gatt)
+        BatterySource.OS_METADATA -> stringResource(R.string.audio_dev_source_os)
+        BatterySource.HFP_SYSTEM -> stringResource(R.string.audio_dev_source_hfp)
+        else -> ""
+    }
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(22.dp)
+                .clip(CircleShape)
+                .background(accentColor.copy(alpha = if (pct != null) 0.18f else 0.10f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = shortBadge,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                color = if (pct != null) accentColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+            )
+        }
+        Text(
+            text = if (pct != null) "$pct%${if (isCharging) " ⚡" else ""}" else "—",
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontWeight = FontWeight.Bold,
+                fontFeatureSettings = "tnum",
+            ),
+            color = textColor,
+            maxLines = 1,
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(4.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)),
+        ) {
+            if (pct != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth((pct / 100f).coerceIn(0.03f, 1f))
+                        .height(4.dp)
+                        .clip(CircleShape)
+                        .background(accentColor),
+                )
+            }
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (pct != null && sourceLabel.isNotBlank()) {
+            Text(
+                text = sourceLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
 private fun BatteryUnitPill(
     label: String,
     reading: BatteryReading,
@@ -599,6 +759,7 @@ private fun BatteryUnitPill(
     val sourceLabel = when (reading.source) {
         BatterySource.BLE_FAST_PAIR_ADV, BatterySource.BLE_CONTINUITY_ADV -> stringResource(R.string.audio_dev_source_ble)
         BatterySource.BLE_GATT_BAS -> stringResource(R.string.audio_dev_source_gatt)
+        BatterySource.OS_METADATA -> stringResource(R.string.audio_dev_source_os)
         BatterySource.HFP_SYSTEM -> stringResource(R.string.audio_dev_source_hfp)
         BatterySource.NONE -> ""
     }
@@ -727,8 +888,12 @@ private fun DeviceListItemCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                val modelPrefix = device.detectedModelName?.takeIf {
+                    it.isNotBlank() && !it.equals(device.displayName, ignoreCase = true)
+                }
                 Text(
-                    text = stringResource(device.visualSpec.category.labelRes) + " • " +
+                    text = (if (modelPrefix != null) "$modelPrefix • " else "") +
+                        stringResource(device.visualSpec.category.labelRes) + " • " +
                         stringResource(
                             when {
                                 device.isActiveOutput -> R.string.audio_dev_active_output
@@ -741,9 +906,40 @@ private fun DeviceListItemCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                val leftSlot = device.battery.left
+                val rightSlot = device.battery.right
+                val caseSlot = device.battery.case
+                val lPct = leftSlot?.percent
+                val rPct = rightSlot?.percent
+                val cPct = caseSlot?.percent
+                if (lPct != null || rPct != null || cPct != null) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (leftSlot != null && lPct != null) {
+                            AdaptiveBadge(
+                                text = "${stringResource(R.string.audio_dev_bat_l_short)} $lPct%${if (leftSlot.isCharging) "⚡" else ""}",
+                            )
+                        }
+                        if (rightSlot != null && rPct != null) {
+                            AdaptiveBadge(
+                                text = "${stringResource(R.string.audio_dev_bat_r_short)} $rPct%${if (rightSlot.isCharging) "⚡" else ""}",
+                            )
+                        }
+                        if (caseSlot != null && cPct != null) {
+                            AdaptiveBadge(
+                                text = "C $cPct%${if (caseSlot.isCharging) "⚡" else ""}",
+                            )
+                        }
+                    }
+                }
             }
-            device.battery.primaryPercent?.let { pct ->
-                AdaptiveBadge(text = "$pct%")
+            if (device.battery.left?.percent == null &&
+                device.battery.right?.percent == null &&
+                device.battery.case?.percent == null
+            ) {
+                device.battery.primaryPercent?.let { pct ->
+                    AdaptiveBadge(text = "$pct%")
+                }
             }
         }
     }

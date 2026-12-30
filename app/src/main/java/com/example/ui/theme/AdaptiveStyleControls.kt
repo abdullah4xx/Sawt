@@ -93,14 +93,6 @@ fun Modifier.adaptiveSurface(
 ): Modifier {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     return when (LocalAppVisualStyle.current) {
-        AppVisualStyle.NOTHING_OS -> {
-            this.nothingSurface(
-                shape = RoundedCornerShape(cornerRadius),
-                containerColor = containerColor,
-                borderColor = MaterialTheme.colorScheme.outlineVariant,
-                borderWidth = 1.dp,
-            )
-        }
         AppVisualStyle.BLUR_THEME -> {
             this.blurGlassSurface(
                 shape = RoundedCornerShape(cornerRadius),
@@ -137,10 +129,6 @@ fun Modifier.adaptiveBorder(
     seed: Int? = null,
 ): Modifier {
     return when (LocalAppVisualStyle.current) {
-        AppVisualStyle.NOTHING_OS -> {
-            if (color == Color.Transparent) this
-            else this.border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(cornerRadius))
-        }
         AppVisualStyle.BLUR_THEME -> {
             this.border(0.8.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(cornerRadius))
         }
@@ -185,16 +173,6 @@ fun AdaptiveButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     when (LocalAppVisualStyle.current) {
-        AppVisualStyle.NOTHING_OS -> {
-            NothingButton(
-                onClick = onClick,
-                modifier = modifier,
-                enabled = enabled,
-                variant = variant,
-                contentPadding = contentPadding,
-                content = content,
-            )
-        }
         AppVisualStyle.BLUR_THEME -> {
             BlurButton(
                 onClick = onClick,
@@ -268,18 +246,6 @@ fun AdaptiveCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     when (LocalAppVisualStyle.current) {
-        AppVisualStyle.NOTHING_OS -> {
-            NothingCard(
-                modifier = modifier,
-                containerColor = containerColor,
-                contentColor = contentColor,
-                borderColor = ink,
-                cornerRadius = cornerRadius,
-                onClick = onClick,
-                enabled = enabled,
-                content = content,
-            )
-        }
         AppVisualStyle.BLUR_THEME -> {
             BlurCard(
                 modifier = modifier,
@@ -364,13 +330,6 @@ fun AdaptiveBadge(
     seed: Int? = null,
 ) {
     when (LocalAppVisualStyle.current) {
-        AppVisualStyle.NOTHING_OS -> {
-            NothingBadge(
-                text = text,
-                modifier = modifier,
-                showSignalDot = color == NothingRed,
-            )
-        }
         AppVisualStyle.BLUR_THEME -> {
             BlurBadge(text = text, modifier = modifier, accentColor = color)
         }
@@ -412,14 +371,6 @@ fun AdaptiveCheckbox(
     seed: Int? = null,
 ) {
     when (LocalAppVisualStyle.current) {
-        AppVisualStyle.NOTHING_OS -> {
-            NothingCheckbox(
-                checked = checked,
-                onCheckedChange = onCheckedChange,
-                modifier = modifier,
-                enabled = enabled,
-            )
-        }
         AppVisualStyle.BLUR_THEME -> {
             BlurCheckbox(
                 checked = checked,
@@ -457,14 +408,6 @@ fun AdaptiveRadioButton(
     seed: Int? = null,
 ) {
     when (LocalAppVisualStyle.current) {
-        AppVisualStyle.NOTHING_OS -> {
-            NothingRadioButton(
-                selected = selected,
-                onClick = onClick,
-                modifier = modifier,
-                enabled = enabled,
-            )
-        }
         AppVisualStyle.BLUR_THEME -> {
             BlurRadioButton(
                 selected = selected,
@@ -502,14 +445,6 @@ fun AdaptiveToggle(
     seed: Int? = null,
 ) {
     when (LocalAppVisualStyle.current) {
-        AppVisualStyle.NOTHING_OS -> {
-            NothingSwitch(
-                checked = checked,
-                onCheckedChange = onCheckedChange,
-                modifier = modifier,
-                enabled = enabled,
-            )
-        }
         AppVisualStyle.BLUR_THEME -> {
             BlurSwitch(
                 checked = checked,
@@ -553,7 +488,6 @@ fun AdaptiveDivider(
     seed: Int? = null,
 ) {
     when (LocalAppVisualStyle.current) {
-        AppVisualStyle.NOTHING_OS -> NothingDivider(modifier = modifier, color = color)
         AppVisualStyle.BLUR_THEME -> BlurDivider(modifier = modifier, color = color)
         AppVisualStyle.INKLET -> RawInkletDivider(modifier = modifier, color = color, seed = seed)
         else -> HorizontalDivider(modifier = modifier, color = color.copy(alpha = 0.45f))
@@ -573,15 +507,6 @@ fun AdaptiveIconButton(
     content: @Composable () -> Unit,
 ) {
     when (LocalAppVisualStyle.current) {
-        AppVisualStyle.NOTHING_OS -> {
-            NothingIconButton(
-                onClick = onClick,
-                modifier = modifier,
-                enabled = enabled,
-                variant = variant,
-                content = content,
-            )
-        }
         AppVisualStyle.BLUR_THEME -> {
             BlurIconButton(
                 onClick = onClick,
@@ -650,15 +575,6 @@ fun AdaptiveIconToggleButton(
     content: @Composable () -> Unit,
 ) {
     when (LocalAppVisualStyle.current) {
-        AppVisualStyle.NOTHING_OS -> {
-            NothingIconToggleButton(
-                checked = checked,
-                onCheckedChange = onCheckedChange,
-                modifier = modifier,
-                enabled = enabled,
-                content = content,
-            )
-        }
         AppVisualStyle.BLUR_THEME -> {
             BlurIconToggleButton(
                 checked = checked,
@@ -728,17 +644,6 @@ fun AdaptiveFilterChip(
     seed: Int? = null,
 ) {
     when (LocalAppVisualStyle.current) {
-        AppVisualStyle.NOTHING_OS -> {
-            NothingFilterChip(
-                selected = selected,
-                onClick = onClick,
-                label = label,
-                modifier = modifier,
-                enabled = enabled,
-                leadingIcon = leadingIcon,
-                trailingIcon = trailingIcon,
-            )
-        }
         AppVisualStyle.BLUR_THEME -> {
             BlurFilterChip(
                 selected = selected,
@@ -824,16 +729,6 @@ fun AdaptiveSlider(
     seed: Int? = null,
 ) {
     when (LocalAppVisualStyle.current) {
-        AppVisualStyle.NOTHING_OS -> {
-            NothingSlider(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = modifier,
-                enabled = enabled,
-                valueRange = valueRange,
-                onValueChangeFinished = onValueChangeFinished,
-            )
-        }
         AppVisualStyle.BLUR_THEME -> {
             BlurSlider(
                 value = value,
@@ -905,27 +800,6 @@ fun AdaptiveTextField(
     cornerRadius: Dp = 12.dp,
 ) {
     when (LocalAppVisualStyle.current) {
-        AppVisualStyle.NOTHING_OS -> {
-            NothingTextField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = modifier,
-                enabled = enabled,
-                readOnly = readOnly,
-                textStyle = textStyle,
-                label = label,
-                placeholder = placeholder,
-                leadingIcon = leadingIcon,
-                trailingIcon = trailingIcon,
-                isError = isError,
-                singleLine = singleLine,
-                maxLines = maxLines,
-                visualTransformation = visualTransformation,
-                keyboardOptions = keyboardOptions,
-                keyboardActions = keyboardActions,
-                cornerRadius = cornerRadius,
-            )
-        }
         AppVisualStyle.BLUR_THEME -> {
             BlurTextField(
                 value = value,
@@ -1030,14 +904,6 @@ fun AdaptiveLinearProgressIndicator(
     seed: Int? = null,
 ) {
     when (LocalAppVisualStyle.current) {
-        AppVisualStyle.NOTHING_OS -> {
-            NothingLinearProgressIndicator(
-                progress = progress,
-                modifier = modifier,
-                color = color,
-                trackColor = trackColor,
-            )
-        }
         AppVisualStyle.BLUR_THEME -> {
             BlurLinearProgressIndicator(
                 progress = progress,

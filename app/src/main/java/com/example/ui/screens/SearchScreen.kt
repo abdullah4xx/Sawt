@@ -53,7 +53,6 @@ import com.example.ui.theme.LocalBlurAmbientState
 import com.example.ui.theme.LocalBlurHazeState
 import com.example.ui.theme.LocalLiquidDarkProgress
 import com.example.ui.theme.LocalLiquidState
-import com.example.ui.theme.NothingSegmentedTabBar
 import com.example.ui.theme.rememberLiquidSurfacePhase
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
@@ -532,19 +531,6 @@ fun SearchScreen(
                     testTagProvider = { item -> "search_filter_${item.name.lowercase()}" },
                     onSelect = { item -> viewModel.updateSearchFilter(item) },
                     modifier = Modifier.padding(bottom = AuxioSpace.sm),
-                )
-            }
-            AppVisualStyle.NOTHING_OS -> {
-                val filterLabels = SearchFilter.entries.map { stringResource(searchFilterLabel(it)) }
-                val selectedIndex = SearchFilter.entries.indexOf(filter).coerceAtLeast(0)
-                NothingSegmentedTabBar(
-                    items = filterLabels,
-                    selectedIndex = selectedIndex,
-                    onSelect = { index ->
-                        SearchFilter.entries.getOrNull(index)?.let { viewModel.updateSearchFilter(it) }
-                    },
-                    scrollable = true,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = AuxioSpace.md, vertical = AuxioSpace.xs),
                 )
             }
             else -> {

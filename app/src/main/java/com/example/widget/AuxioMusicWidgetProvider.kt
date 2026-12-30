@@ -182,6 +182,7 @@ class AuxioMusicWidgetProvider : AppWidgetProvider() {
 
             if (!stepChanged && !secChanged && !lyricChanged) return
 
+            val resolvedLines = if (lyricChanged) threeLines else null
             lastPartialSongId = state.songId
             lastPartialStep = step
             lastPartialSec = posSec
@@ -205,10 +206,10 @@ class AuxioMusicWidgetProvider : AppWidgetProvider() {
                     val posLabel = if (hasSong) formatDuration(position) else "0:00"
                     partial.setTextViewText(R.id.widget_time_pos, posLabel)
                 }
-                if (lyricChanged && threeLines != null) {
-                    partial.setTextViewText(R.id.widget_lyric_1, threeLines.top)
-                    partial.setTextViewText(R.id.widget_lyric_2, threeLines.active)
-                    partial.setTextViewText(R.id.widget_lyric_3, threeLines.bottom)
+                if (resolvedLines != null) {
+                    partial.setTextViewText(R.id.widget_lyric_1, resolvedLines.top)
+                    partial.setTextViewText(R.id.widget_lyric_2, resolvedLines.active)
+                    partial.setTextViewText(R.id.widget_lyric_3, resolvedLines.bottom)
                 }
                 manager.partiallyUpdateAppWidget(ids, partial)
             }

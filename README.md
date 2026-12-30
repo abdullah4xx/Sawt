@@ -63,7 +63,7 @@ The app has no server of its own. Network access is used solely to check GitHub 
 - Any track recognized as Quran recitation, adhan, ruqyah, dua, or adhkar—or recited by a qari—is never crossfaded, overlapped, or faded out early, regardless of the crossfade setting. Enforced directly inside the playback engine.
 
 **Look & Language**
-- Five cohesive visual styles with matching launcher icons: **Inklet**, **Material 3**, **Liquid Glass**, **Blur**, and **Nothing OS**—each in light and dark mode.
+- Four cohesive visual styles with matching launcher icons: **Inklet**, **Material 3**, **Liquid Glass**, and **Blur**—each in light and dark mode.
 - Full **English** and **Arabic (RTL)** localization with manual switching.
 
 ## Website & GitHub Pages
@@ -124,7 +124,7 @@ Sawt is free software licensed under the **GNU General Public License v3.0 or la
 
 ## العربية
 
-**مشغّل موسيقى محلي وأنيق لأندرويد: مكتبتك على جهازك، ذكاء متكامل لأجهزة البلوتوث، حماية التلاوات القرآنية، و5 أنماط تصميم متكاملة.**
+**مشغّل موسيقى محلي وأنيق لأندرويد: مكتبتك على جهازك، ذكاء متكامل لأجهزة البلوتوث، حماية التلاوات القرآنية، و4 أنماط تصميم متكاملة.**
 
 - 🌐 **الموقع الرسمي:** [https://abdullah4xx.github.io/Sawt/](https://abdullah4xx.github.io/Sawt/)
 - ⬇️ **التحميل:** [أحدث إصدار على GitHub Releases](https://github.com/abdullah4xx/Sawt/releases/latest)
@@ -137,7 +137,7 @@ Sawt يشغّل الصوتيات الموجودة على الهاتف مباشر
 - **مضاعفة الصوت الذكية:** رفع الصوت بعد 100% يرفع المستوى إلى 150% ثم 200% ثم 300%.
 - **ذكاء أجهزة البلوتوث:** اكتشاف الأجهزة المتصلة والمقترنة، قراءات بطارية حقيقية متعددة المصادر (`HFP` / `GATT BAS` / بث `BLE`) مع توضيح وقت التحديث أو عدم الدعم، و**مكتبة من 14 مجسّمًا أصليًا** لأشكال السماعات مع تعرّف تلقائي وإمكانية التحديد اليدوي، إضافةً لإيقاف/استئناف تلقائي ومستشعر الأذن وتنبيهات البطارية المنخفضة.
 - **حماية التلاوات القرآنية:** أي تلاوة أو أذان أو رقية أو دعاء أو أذكار لا يُدمج مع غيره ولا يُخفَّض صوته قبل نهايته، ومضبوطة داخل محرّك التشغيل نفسه.
-- **المظهر واللغة:** 5 أنماط بصرية (**حبر وورق**، **ماتيريال 3**، **زجاج سائل**، **ضبابي**، **Nothing OS**) بالوضعين الفاتح والداكن مع أيقونات تطبيق مطابقة، وتبديل يدوي بين العربية والإنجليزية.
+- **المظهر واللغة:** 4 أنماط بصرية (**حبر وورق**، **ماتيريال 3**، **زجاج سائل**، **ضبابي**) بالوضعين الفاتح والداكن مع أيقونات تطبيق مطابقة، وتبديل يدوي بين العربية والإنجليزية.
 - **التحديث الذاتي الآمن:** يتحقق من إصدارات GitHub ويتأكد من بصمة **SHA-256** وشهادة التوقيع قبل تثبيت التحديث.
 
 ### الموقع الرسمي والنشر التلقائي (GitHub Pages)

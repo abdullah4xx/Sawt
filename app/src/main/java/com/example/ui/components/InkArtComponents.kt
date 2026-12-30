@@ -58,6 +58,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -95,13 +97,9 @@ import com.example.ui.theme.LiquidGlassPreset
 import com.example.ui.theme.LocalAppVisualStyle
 import com.example.ui.theme.LocalOverlayBlurHazeState
 import com.example.ui.theme.LocalOverlayLiquidState
-import com.example.ui.theme.NothingHaptics
-import com.example.ui.theme.NothingMotion
-import com.example.ui.theme.NothingRed
 import com.example.ui.theme.adaptiveBorder as inkletBorder
 import com.example.ui.theme.adaptiveDecoration as inkletDecoration
 import com.example.ui.theme.adaptiveSurface as inkletSurface
-import com.example.ui.theme.nothingSurface
 import com.example.ui.theme.blurGlassSurface
 import com.example.ui.theme.liquidGlass
 import com.example.ui.theme.liquidSquish
@@ -144,11 +142,6 @@ fun InkCoverArt(
     Box(
         modifier =
             when (style) {
-                AppVisualStyle.NOTHING_OS -> {
-                    modifier
-                        .clip(shape)
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-                }
                 AppVisualStyle.BLUR_THEME -> {
                     modifier
                         .clip(shape)
@@ -229,44 +222,6 @@ fun SketchedVinylGlyph(
     modifier: Modifier = Modifier,
     drawStaticTonearm: Boolean = true,
 ) {
-    if (LocalAppVisualStyle.current == AppVisualStyle.NOTHING_OS) {
-        val surface = MaterialTheme.colorScheme.surfaceVariant
-        val mono = MaterialTheme.colorScheme.onSurface
-        val outline = MaterialTheme.colorScheme.outline
-        Box(
-            modifier = modifier.fillMaxSize().background(surface),
-            contentAlignment = Alignment.Center,
-        ) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val cx = size.width / 2f
-                val cy = size.height / 2f
-                val r = minOf(size.width, size.height) * 0.40f
-                drawCircle(
-                    color = outline,
-                    radius = r,
-                    center = Offset(cx, cy),
-                    style = Stroke(width = 1.dp.toPx()),
-                )
-                drawCircle(
-                    color = outline.copy(alpha = 0.55f),
-                    radius = r * 0.62f,
-                    center = Offset(cx, cy),
-                    style = Stroke(width = 1.dp.toPx()),
-                )
-                drawCircle(
-                    color = mono,
-                    radius = r * 0.22f,
-                    center = Offset(cx, cy),
-                )
-                drawCircle(
-                    color = NothingRed,
-                    radius = (r * 0.09f).coerceAtLeast(2.dp.toPx()),
-                    center = Offset(cx + r * 0.54f, cy - r * 0.54f),
-                )
-            }
-        }
-        return
-    }
     if (LocalAppVisualStyle.current == AppVisualStyle.LIQUID_GLASS) {
         val d = com.example.ui.theme.LocalLiquidDarkProgress.current.coerceIn(0f, 1f)
         val bgTop = androidx.compose.ui.graphics.lerp(Color(0xFFE5E5EA), Color(0xFF2C2C2E), d)
@@ -554,37 +509,6 @@ fun InkEmptyIllustration(
             }
             return
         }
-        AppVisualStyle.NOTHING_OS -> {
-            Box(
-                modifier =
-                    modifier
-                        .size(104.dp)
-                        .nothingSurface(
-                            shape = CircleShape,
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            borderColor = MaterialTheme.colorScheme.outline,
-                            borderWidth = 1.dp,
-                        ),
-                contentAlignment = Alignment.Center,
-            ) {
-                AuxioThemedIcon(
-                    icon = AuxioIcon.LibraryMusic,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(42.dp),
-                )
-                Box(
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(14.dp)
-                            .size(8.dp)
-                            .clip(CircleShape)
-                            .background(NothingRed),
-                )
-            }
-            return
-        }
         AppVisualStyle.INKLET -> Unit
     }
     val ink = MaterialTheme.colorScheme.outline
@@ -721,7 +645,6 @@ fun AuxioTopBar(
     val isClean = style != AppVisualStyle.INKLET
     val isBlur = style == AppVisualStyle.BLUR_THEME
     val isLiquid = style == AppVisualStyle.LIQUID_GLASS
-    val isNothing = style == AppVisualStyle.NOTHING_OS
     Column(
         modifier =
             modifier
@@ -730,16 +653,6 @@ fun AuxioTopBar(
                 .padding(horizontal = AuxioSpace.md, vertical = AuxioSpace.sm)
                 .then(
                     when {
-                        isNothing -> {
-                            Modifier
-                                .nothingSurface(
-                                    shape = RoundedCornerShape(22.dp),
-                                    containerColor = MaterialTheme.colorScheme.surface,
-                                    borderColor = MaterialTheme.colorScheme.outlineVariant,
-                                    borderWidth = 1.dp,
-                                )
-                                .padding(horizontal = AuxioSpace.md, vertical = AuxioSpace.sm)
-                        }
                         isBlur -> {
                             Modifier
                                 .blurGlassSurface(
@@ -768,7 +681,6 @@ fun AuxioTopBar(
         ) {
             if (showBack && onBack != null) {
                 when (style) {
-                    AppVisualStyle.NOTHING_OS,
                     AppVisualStyle.BLUR_THEME,
                     AppVisualStyle.LIQUID_GLASS -> {
                         InkletIconButton(
@@ -952,14 +864,22 @@ fun SongCardRow(
                     textAlign = TextAlign.Center,
                 )
             } else {
-                InkCoverArt(
-                    uri = song.albumArtUri,
-                    contentDescription = song.album,
-                    seed = seed,
+                SpinningCoverHalo(
+                    isPlaying = isPlaying,
+                    isCurrent = isCurrent,
                     round = roundCovers,
-                    modifier = Modifier.size(48.dp),
-                    cornerRadius = 14.dp,
-                )
+                    accentColor = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(if (isCurrent) 54.dp else 48.dp),
+                ) {
+                    InkCoverArt(
+                        uri = song.albumArtUri,
+                        contentDescription = song.album,
+                        seed = seed,
+                        round = roundCovers,
+                        modifier = Modifier.size(48.dp),
+                        cornerRadius = 14.dp,
+                    )
+                }
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -985,9 +905,20 @@ fun SongCardRow(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            var moreAnchor by remember { mutableStateOf(Offset.Zero) }
             IconButton(
-                onClick = onMoreClick,
-                modifier = Modifier.testTag("song_more_${song.id}"),
+                onClick = {
+                    if (moreAnchor != Offset.Zero) {
+                        SongMenuAnchorRegistry.record(moreAnchor)
+                    }
+                    onMoreClick()
+                },
+                modifier =
+                    Modifier
+                        .onGloballyPositioned { coords ->
+                            moreAnchor = coords.boundsInRoot().center
+                        }
+                        .testTag("song_more_${song.id}"),
             ) {
                 AuxioThemedIcon(
                     icon = AuxioIcon.MoreVert,
@@ -1026,14 +957,22 @@ fun SongCardRow(
                         textAlign = TextAlign.Center,
                     )
                 } else {
-                    InkCoverArt(
-                        uri = song.albumArtUri,
-                        contentDescription = song.album,
-                        seed = seed,
+                    SpinningCoverHalo(
+                        isPlaying = isPlaying,
+                        isCurrent = isCurrent,
                         round = roundCovers,
-                        modifier = Modifier.size(48.dp),
-                        cornerRadius = 12.dp,
-                    )
+                        accentColor = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(if (isCurrent) 54.dp else 48.dp),
+                    ) {
+                        InkCoverArt(
+                            uri = song.albumArtUri,
+                            contentDescription = song.album,
+                            seed = seed,
+                            round = roundCovers,
+                            modifier = Modifier.size(48.dp),
+                            cornerRadius = 12.dp,
+                        )
+                    }
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -1060,9 +999,20 @@ fun SongCardRow(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                var moreAnchor by remember { mutableStateOf(Offset.Zero) }
                 IconButton(
-                    onClick = onMoreClick,
-                    modifier = Modifier.testTag("song_more_${song.id}"),
+                    onClick = {
+                        if (moreAnchor != Offset.Zero) {
+                            SongMenuAnchorRegistry.record(moreAnchor)
+                        }
+                        onMoreClick()
+                    },
+                    modifier =
+                        Modifier
+                            .onGloballyPositioned { coords ->
+                                moreAnchor = coords.boundsInRoot().center
+                            }
+                            .testTag("song_more_${song.id}"),
                 ) {
                     AuxioThemedIcon(
                         icon = AuxioIcon.MoreVert,
@@ -1103,14 +1053,22 @@ fun SongCardRow(
                     textAlign = TextAlign.Center,
                 )
             } else {
-                InkCoverArt(
-                    uri = song.albumArtUri,
-                    contentDescription = song.album,
-                    seed = seed,
+                SpinningCoverHalo(
+                    isPlaying = isPlaying,
+                    isCurrent = isCurrent,
                     round = roundCovers,
-                    modifier = Modifier.size(48.dp),
-                    cornerRadius = AuxioRadius.sm,
-                )
+                    accentColor = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(if (isCurrent) 54.dp else 48.dp),
+                ) {
+                    InkCoverArt(
+                        uri = song.albumArtUri,
+                        contentDescription = song.album,
+                        seed = seed,
+                        round = roundCovers,
+                        modifier = Modifier.size(48.dp),
+                        cornerRadius = AuxioRadius.sm,
+                    )
+                }
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -1136,9 +1094,20 @@ fun SongCardRow(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            var moreAnchor by remember { mutableStateOf(Offset.Zero) }
             IconButton(
-                onClick = onMoreClick,
-                modifier = Modifier.testTag("song_more_${song.id}"),
+                onClick = {
+                    if (moreAnchor != Offset.Zero) {
+                        SongMenuAnchorRegistry.record(moreAnchor)
+                    }
+                    onMoreClick()
+                },
+                modifier =
+                    Modifier
+                        .onGloballyPositioned { coords ->
+                            moreAnchor = coords.boundsInRoot().center
+                        }
+                        .testTag("song_more_${song.id}"),
             ) {
                 AuxioThemedIcon(
                     icon = AuxioIcon.MoreVert,
@@ -1326,59 +1295,6 @@ fun MiniPlaybackBar(
                         )
                         .testTag("mini_playback_bar")
                 }
-                AppVisualStyle.NOTHING_OS -> {
-                    val shape = RoundedCornerShape(22.dp)
-                    modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = AuxioSpace.md, vertical = AuxioSpace.xs)
-                        .offset { IntOffset(miniSwipeX.value.roundToInt(), 0) }
-                        .pointerInput(Unit) {
-                            var crossedSnap = false
-                            detectHorizontalDragGestures(
-                                onDragStart = { crossedSnap = false },
-                                onHorizontalDrag = { change, dragAmount ->
-                                    change.consume()
-                                    miniScope.launch {
-                                        val limit = 96.dp.toPx()
-                                        val nextVal = (miniSwipeX.value + dragAmount * 0.78f).coerceIn(-limit, limit)
-                                        if (!crossedSnap && nextVal < -110f) {
-                                            crossedSnap = true
-                                            NothingHaptics.tick(view)
-                                        }
-                                        miniSwipeX.snapTo(nextVal)
-                                    }
-                                },
-                                onDragEnd = {
-                                    miniScope.launch {
-                                        if (miniSwipeX.value < -110f) {
-                                            currentOnNext()
-                                        }
-                                        miniSwipeX.animateTo(0f, spring(dampingRatio = 0.82f, stiffness = 420f))
-                                    }
-                                },
-                                onDragCancel = {
-                                    miniScope.launch {
-                                        miniSwipeX.animateTo(0f, spring(dampingRatio = 0.82f, stiffness = 420f))
-                                    }
-                                },
-                            )
-                        }
-                        .nothingSurface(
-                            shape = shape,
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            borderColor = MaterialTheme.colorScheme.outline,
-                            borderWidth = 1.dp,
-                        )
-                        .clickable(
-                            interactionSource = miniInteraction,
-                            indication = null,
-                            onClick = {
-                                NothingHaptics.click(view)
-                                onExpand()
-                            },
-                        )
-                        .testTag("mini_playback_bar")
-                }
                 AppVisualStyle.MATERIAL3 -> {
                     modifier
                         .fillMaxWidth()
@@ -1413,14 +1329,23 @@ fun MiniPlaybackBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AuxioSpace.sm),
         ) {
-            InkCoverArt(
-                uri = song.albumArtUri,
-                contentDescription = song.album,
-                seed = song.id.hashCode(),
+            SpinningCoverHalo(
+                isPlaying = playbackState.isPlaying,
+                isCurrent = true,
                 round = roundCovers,
-                modifier = Modifier.size(44.dp).aspectRatio(1f),
-                cornerRadius = AuxioRadius.sm,
-            )
+                accentColor = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(50.dp),
+                ringPadding = 3.dp,
+            ) {
+                InkCoverArt(
+                    uri = song.albumArtUri,
+                    contentDescription = song.album,
+                    seed = song.id.hashCode(),
+                    round = roundCovers,
+                    modifier = Modifier.size(44.dp).aspectRatio(1f),
+                    cornerRadius = AuxioRadius.sm,
+                )
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = song.title,
@@ -1472,16 +1397,12 @@ fun MiniPlaybackBar(
                 )
             }
         }
-        InkletLinearProgressIndicator(
+        LivingProgressWaveBar(
             progress = { progress },
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = AuxioSpace.sm)
-                    .height(if (isLiquid || style == AppVisualStyle.NOTHING_OS) 4.dp else 8.dp),
+            isPlaying = playbackState.isPlaying,
             color = MaterialTheme.colorScheme.primary,
             trackColor = MaterialTheme.colorScheme.outlineVariant,
-            seed = 9003,
+            modifier = Modifier.padding(horizontal = AuxioSpace.sm),
         )
         Spacer(modifier = Modifier.height(AuxioSpace.xs))
     }

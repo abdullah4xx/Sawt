@@ -105,8 +105,6 @@ import com.example.ui.theme.LocalLiquidDarkProgress
 import com.example.ui.theme.LocalLiquidState
 import com.example.ui.theme.LocalOverlayBlurHazeState
 import com.example.ui.theme.LocalOverlayLiquidState
-import com.example.ui.theme.NothingDotBackdrop
-import com.example.ui.theme.NothingMotion
 import com.example.ui.theme.ThemeMode
 import com.example.ui.theme.rememberLiquidSurfacePhase
 import dev.chrisbanes.haze.hazeSource
@@ -191,7 +189,7 @@ private fun AuxioInkApp(
     val context = LocalContext.current
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val settingsLoaded by viewModel.settingsLoaded.collectAsStateWithLifecycle()
-    val replayOnboarding by viewModel.replayOnboarding.collectAsStateWithLifecycle()
+    val onboardingDone by viewModel.onboardingDone.collectAsStateWithLifecycle()
     val libraryState by viewModel.libraryState.collectAsStateWithLifecycle()
     val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
     val rootDestination by viewModel.rootDestination.collectAsStateWithLifecycle()
@@ -304,10 +302,23 @@ private fun AuxioInkApp(
         onResolvedIconStateChanged(settings.visualStyle, resolvedDark)
     }
 
+    if (!settingsLoaded) {
+        Box(modifier = Modifier.fillMaxSize().background(Color(0xFFF6F6F4)))
+        return
+    }
+
+    var themeSettled by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        themeSettled = true
+    }
+
     AuxioInkTheme(
         themeMode = settings.themeMode,
         visualStyle = settings.visualStyle,
         reduceMotion = settings.reduceMotion,
+        animateThemeChanges = themeSettled,
+        customWallpaperPath = settings.customWallpaperPath,
+        customWallpaperDim = settings.customWallpaperDim,
         holdBoil = { touching },
     ) {
         val liquidState = LocalLiquidState.current
@@ -317,7 +328,6 @@ private fun AuxioInkApp(
         val blurAmbientState = LocalBlurAmbientState.current
         val isLiquidStyle = settings.visualStyle == AppVisualStyle.LIQUID_GLASS
         val isBlurStyle = settings.visualStyle == AppVisualStyle.BLUR_THEME
-        val isNothingStyle = settings.visualStyle == AppVisualStyle.NOTHING_OS
         val causticPhase = rememberLiquidSurfacePhase(active = isLiquidStyle, periodMillis = 7200)
         Box(
             modifier =
@@ -335,7 +345,9 @@ private fun AuxioInkApp(
         ) {
             Crossfade(
                 targetState = settings.visualStyle,
-                animationSpec = tween(durationMillis = 380, easing = FastOutSlowInEasing),
+                animationSpec =
+                    if (!themeSettled || settings.reduceMotion) tween(durationMillis = 1)
+                    else tween(durationMillis = 380, easing = FastOutSlowInEasing),
                 label = "backdrop_style_crossfade",
                 modifier = Modifier.fillMaxSize(),
             ) { activeStyle ->
@@ -359,9 +371,6 @@ private fun AuxioInkApp(
                     )
                 } else {
                 when (activeStyle) {
-                    AppVisualStyle.NOTHING_OS -> {
-                        NothingDotBackdrop(modifier = Modifier.fillMaxSize())
-                    }
                     AppVisualStyle.BLUR_THEME -> {
                         if (blurHazeState != null) {
                             BlurAmbientBackdrop(
@@ -632,10 +641,6 @@ private fun AuxioInkApp(
                 enter =
                     when {
                         settings.reduceMotion -> fadeIn(tween(1))
-                        isNothingStyle ->
-                            slideInVertically(NothingMotion.screenSpring()) { (it * 0.38f).toInt() } +
-                                scaleIn(AuxioMotion.precisionSpring(), initialScale = 0.96f) +
-                                fadeIn(AuxioMotion.enterTween(240))
                         isBlurStyle ->
                             slideInVertically(AuxioMotion.screenSlideSpring(AppVisualStyle.BLUR_THEME)) { (it * 0.38f).toInt() } +
                                 scaleIn(AuxioMotion.precisionSpring(), initialScale = 0.94f) +
@@ -739,17 +744,18 @@ private fun AuxioInkApp(
                 viewModel = viewModel,
             )
 
-            // Animated ink-and-paper intro on launch
+            // Animated per-theme launch intro locked to the saved style (starts on clean light canvas)
             if (showIntro) {
                 LaunchIntroOverlay(
+                    style = settings.visualStyle,
                     reduceMotion = settings.reduceMotion,
                     onFinished = { showIntro = false },
                 )
             }
 
-            // Interactive first-launch onboarding tour (or replayed from Settings -> About)
+            // First-install onboarding setup (shown once on initial install)
             AnimatedVisibility(
-                visible = settingsLoaded && !showIntro && (!settings.onboardingCompleted || replayOnboarding),
+                visible = settingsLoaded && !showIntro && !onboardingDone && !settings.onboardingCompleted,
                 enter = fadeIn(if (settings.reduceMotion) tween(1) else tween(320)),
                 exit = fadeOut(if (settings.reduceMotion) tween(1) else tween(220)),
                 modifier = Modifier.zIndex(40f),

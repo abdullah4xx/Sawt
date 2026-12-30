@@ -28,7 +28,6 @@ STYLES = [
     ("Material 3", "m3"),
     ("Liquid Glass", "liquid"),
     ("Blur Theme", "blur"),
-    ("Nothing OS", "nothing"),
 ]
 
 

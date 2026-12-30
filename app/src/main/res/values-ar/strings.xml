@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Sawt</string>
-    <string name="info_app_desc">مشغّل صوتيات أنيق يحترم خصوصيتك، مع ذكاء أجهزة البلوتوث وحماية التلاوات القرآنية.</string>
+    <string name="info_app_desc">مشغّل صوتيات خاص بدون إنترنت.</string>
+    <string name="about_hub_subtitle">التحديثات والإصدار والروابط</string>
     <string name="info_version_line">Sawt • Media3 • مفتوح المصدر (GPL-3.0)</string>
 
     <!-- Navigation & Labels -->
@@ -143,7 +144,7 @@
     <string name="lbl_timer_off">متوقف</string>
     <string name="lbl_playback_speed">سرعة التشغيل</string>
     <string name="lbl_equalizer">مُعادِل الصوت</string>
-    <string name="set_ui_desc">الستايل، الوضع الداكن وشكل الأغلفة</string>
+    <string name="set_ui_desc">الستايل، الخلفية، الوضع الداكن وشكل الأغلفة</string>
     <string name="set_personalize_desc">الأقسام، الترتيب وتصفية الملفات</string>
     <string name="set_audio_desc">الصوت، المُعادِل، السرعة ومؤقت النوم</string>
     <string name="set_content_desc">الأقسام، الترتيب، الملفات وإعادة الفحص</string>
@@ -154,7 +155,7 @@
     <string name="about_highlights_title">أبرز المزايا</string>
     <string name="about_highlight_bt">ذكاء أجهزة البلوتوث بقراءات بطارية حقيقية و14 مجسمًا أصليًا بدون شعارات</string>
     <string name="about_highlight_quran">حماية التلاوات القرآنية والأذكار داخل محرّك التشغيل نفسه</string>
-    <string name="about_highlight_themes">5 أنماط تصميم متكاملة مع أيقونات تطبيق مطابقة بالوضعين الفاتح والداكن</string>
+    <string name="about_highlight_themes">4 أنماط تصميم متكاملة مع أيقونات تطبيق مطابقة بالوضعين الفاتح والداكن</string>
     <string name="about_highlight_privacy">تشغيل محلي كامل مع مضاعفة الصوت حتى 300% وتحديثات موثّقة بـ SHA-256</string>
     <string name="about_links_title">المشروع والروابط</string>
     <string name="about_link_website">الموقع الرسمي</string>
@@ -215,6 +216,16 @@
     <string name="msg_update_failed">تعذّر التحقق من التحديثات.</string>
     <string name="msg_update_checksum_failed">فشل التحقق من سلامة الملف المنزّل.</string>
     <string name="msg_update_signature_mismatch">توقيع الملف غير مطابق لهذا التطبيق، وتم حذفه حفاظًا على أمانك.</string>
+    <string name="lbl_update_stage_check">فحص</string>
+    <string name="lbl_update_stage_download">تنزيل</string>
+    <string name="lbl_update_stage_verify">توثيق</string>
+    <string name="lbl_update_retry">إعادة المحاولة</string>
+    <string name="lbl_update_download_install">تنزيل وتثبيت</string>
+    <string name="lbl_update_whats_new">ما الجديد؟</string>
+    <string name="lbl_update_sha_verified">موثّق بـ SHA-256</string>
+    <string name="lbl_update_up_to_date_badge">محدّث</string>
+    <string name="lbl_update_new_badge">إصدار جديد</string>
+    <string name="lbl_update_ready_badge">جاهز</string>
     <string name="msg_update_allow_installs">اسمح للتطبيق بتثبيت التحديثات ثم أعد المحاولة.</string>
     <string name="notif_update_channel">تحديثات التطبيق</string>
     <string name="notif_update_title">الإصدار %1$s من Sawt جاهز</string>
@@ -252,10 +263,6 @@
     <string name="widget_tag_paused">متوقف</string>
     <string name="widget_tag_protected">تلاوة محمية</string>
     <string name="widget_tag_ready">مشغّل Sawt</string>
-
-    <!-- Nothing OS Theme -->
-    <string name="set_style_nothing">ناثينج</string>
-    <string name="set_style_nothing_desc">تصميم نقطي أحادي اللون بتباين عالٍ</string>
 
     <!-- Language -->
     <string name="set_sec_language">اللغة</string>
@@ -297,6 +304,11 @@
     <string name="audio_dev_source_ble">بث لاسلكي</string>
     <string name="audio_dev_source_gatt">خدمة بطارية</string>
     <string name="audio_dev_source_hfp">النظام</string>
+    <string name="audio_dev_source_os">بيانات النظام</string>
+    <string name="audio_dev_bat_l_short">L</string>
+    <string name="audio_dev_bat_r_short">R</string>
+    <string name="audio_dev_bat_c_short">العلبة</string>
+    <string name="audio_dev_waiting_buds_hint">افتح علبة السماعة بالقرب من الهاتف لقراءة نسبة اليسرى واليمنى والعلبة.</string>
     <string name="audio_dev_audio_info">معلومات الصوت</string>
     <string name="audio_dev_codec">الترميز</string>
     <string name="audio_dev_sample_rate">معدل العينات</string>
@@ -363,56 +375,87 @@
     <string name="tour_back">السابق</string>
     <string name="tour_next">التالي</string>
     <string name="tour_start">ابدأ الاستماع</string>
-    <string name="tour_replay">إعادة الجولة التعريفية</string>
-    <string name="tour_replay_desc">استعراض مزايا Sawt واختيار اللغة والمظهر من جديد</string>
     <string name="tour_step_fmt">%1$d / %2$d</string>
 
     <string name="tour_welcome_title">مرحبًا بك في Sawt</string>
-    <string name="tour_welcome_desc">مشغّل صوتيات هادئ يحترم خصوصيتك ويعرض مكتبتك على جهازك مباشرةً. اختر لغتك المفضلة للبدء.</string>
+    <string name="tour_welcome_desc">مشغّل صوتيات هادئ يحترم خصوصيتك ويعمل مباشرةً مع ملفات جهازك. اختر لغتك للبدء.</string>
+    <string name="tour_pill_offline">يعمل بدون إنترنت</string>
+    <string name="tour_pill_private">بدون إعلانات أو تتبّع</string>
+    <string name="tour_pill_widget">ويدجت كلمات</string>
 
-    <string name="tour_library_title">مكتبتك كاملة في متناول يدك</string>
-    <string name="tour_library_desc">تصفّح الأغاني والألبومات والفنانين والأنواع وقوائم التشغيل عبر محرّك Media3، واستخدم القائمة العائمة للوصول السريع للبحث والبلوتوث والمظهر والإعدادات.</string>
-    <string name="tour_chip_offline">بدون إنترنت</string>
-    <string name="tour_chip_media3">محرّك Media3</string>
-    <string name="tour_chip_widget">ويدجت أنيق</string>
+    <string name="tour_library_title">مكتبتك الكاملة بتنظيمٍ مريح</string>
+    <string name="tour_library_desc">تصفّح الأغاني والألبومات والفنانين والأنواع وقوائم التشغيل مع أدوات صوت احترافية مدمجة.</string>
+    <string name="tour_feat_eq">معادل صوت ومضخّم</string>
+    <string name="tour_feat_playback">السرعة وتداخل المقاطع</string>
+    <string name="tour_feat_queue">قائمة انتظار ومؤقت نوم</string>
+    <string name="tour_feat_widget">ويدجت متزامن للشاشة</string>
 
-    <string name="tour_bt_title">ذكاء أجهزة البلوتوث</string>
-    <string name="tour_bt_desc">يعرض قراءات البطارية الحقيقية فقط من مصادر متعددة مع معلومات الترميز و14 مجسمًا أصليًا تتطابق تلقائيًا مع سماعتك.</string>
-    <string name="tour_bt_hint">اسحب أو اضغط على المجسم للتجربة</string>
+    <string name="tour_audio_title">صوتيات ذكية وراحة في الاستماع</string>
+    <string name="tour_audio_desc">تفاصيل بطارية سماعات البلوتوث وأبل إيربودز مع حماية التلاوات ومضاعفة الصوت.</string>
+    <string name="tour_bt_title">ذكاء إيربودز والبلوتوث</string>
+    <string name="tour_bt_desc">نسب البطارية الدقيقة لليسار واليمين والعلبة مع نوع الترميز ومجسم مطابق لسماعتك.</string>
+    <string name="tour_bt_sample_battery" formatted="false">يسار 94% • يمين 92% • العلبة 80%</string>
+    <string name="tour_bt_hint">اضغط للتجربة</string>
 
-    <string name="tour_quran_title">حماية التلاوات ومضاعفة الصوت</string>
-    <string name="tour_quran_desc">التلاوات القرآنية والأذان والرقية والدعاء والأذكار لا تُدمج مع غيرها ولا يُخفَّض صوتها مبكرًا داخل محرّك التشغيل نفسه.</string>
-    <string name="tour_boost_note">مع إمكانية مضاعفة الصوت تدريجيًا حتى 300% للمقاطع الهادئة عند الحاجة.</string>
+    <string name="tour_quran_title">حماية القرآن والأذان</string>
+    <string name="tour_quran_desc">التلاوات والأذان والرقية والدعاء لا تُدمج مع غيرها ولا يُقطع آخرها.</string>
+    <string name="tour_boost_title">مضاعفة الصوت حتى 300%</string>
+    <string name="tour_boost_note">رفع تدريجي وآمن للمقاطع المنخفضة عند الحاجة.</string>
 
-    <string name="tour_style_title">اختر المظهر الذي يناسبك</string>
-    <string name="tour_style_desc">جرّب أنماط التصميم الخمسة والوضع الفاتح أو الداكن الآن، وتتكيّف أيقونة التطبيق تلقائيًا مع اختيارك.</string>
+    <string name="tour_style_title">اختر مظهرك المفضّل</string>
+    <string name="tour_style_desc">حدّد الوضع الفاتح أو الداكن ونمط التصميم الآن، ويمكنك تعديله لاحقًا من الإعدادات.</string>
 
     <string name="tablet_empty_title">لا يوجد تشغيل حاليًا</string>
     <string name="tablet_empty_desc">اختر أي مقطع من المكتبة أو ابدأ التشغيل العشوائي للمكتبة كاملة.</string>
     <string name="tablet_open_player">توسيع المشغّل</string>
     <string name="tablet_audio_devices">الأجهزة</string>
     <string name="tablet_toggle_theme">المظهر</string>
-    <string name="updater_downloading">بينزّل v%1$s…</string>
-    <string name="updater_downloading_pct">بينزّل v%1$s… %2$d%%</string>
-    <string name="updater_bytes">%1$s من %2$s</string>
-    <string name="updater_idle">بيتأكد من التحديثات كل ست ساعات من غير ما يسأل.</string>
-    <string name="updater_checking">بيدوّر على إصدار جديد…</string>
-    <string name="updater_uptodate">إنت على آخر إصدار.</string>
-    <string name="updater_ready">v%1$s جاهز للتثبيت.</string>
-    <string name="updater_fail_no_network">مفيش نت دلوقتي. الفحص هيتكرر أول ما الشبكة ترجع.</string>
-    <string name="updater_fail_unreachable">مش قادر أوصل لجت هب. ممكن الشبكة دي بتحجبه أو بطيئة؛ الفحص هيعيد المحاولة بعدين.</string>
-    <string name="updater_fail_download">التنزيل مكملش. جرّب تاني بعد شوية.</string>
-    <string name="updater_fail_signature">الملف ده مش موقّع بمفتاح التطبيق، فمستخدمش.</string>
-    <string name="updater_fail_other">الفحص مكملش.</string>
+
+    <!-- Custom wallpaper for Blur & Liquid Glass -->
+    <string name="set_wallpaper_title">خلفية مخصصة</string>
+    <string name="set_wallpaper_desc">تظهر في ستايل البلور والليكود جلاس</string>
+    <string name="set_wallpaper_pick">اختيار صورة</string>
+    <string name="set_wallpaper_change">تغيير الصورة</string>
+    <string name="set_wallpaper_remove">إزالة</string>
+    <string name="set_wallpaper_dim">تعتيم الخلفية</string>
+    <string name="set_wallpaper_active_hint">مفعّلة الآن في البلور والليكود جلاس</string>
+    <string name="set_wallpaper_style_hint">تظهر تلقائيًا عند اختيار ستايل البلور أو الليكود جلاس</string>
+    <string name="set_wallpaper_error">تعذّر تحميل الصورة المختارة</string>
+    <string name="set_wallpaper_default">التدرّج الافتراضي</string>
+    <string name="set_wallpaper_custom_active">تم تعيين صورة مخصصة</string>
+    <string name="cd_wallpaper_preview">معاينة الخلفية</string>
+
+    <!-- In-app updater -->
+    <string name="updater_check_now">فحص الآن</string>
+    <string name="updater_checking_short">جارٍ الفحص…</string>
+    <string name="updater_checking">جارٍ البحث عن إصدارات جديدة…</string>
+    <string name="updater_idle">جاهز للتحقق من التحديثات.</string>
+    <string name="updater_uptodate">لديك أحدث إصدار بالفعل.</string>
+    <string name="updater_downloading">جارٍ تنزيل v%1$s…</string>
+    <string name="updater_downloading_pct">جارٍ تنزيل v%1$s (%2$d%%)</string>
+    <string name="updater_ready">الإصدار %1$s جاهز للتثبيت الآن.</string>
+    <string name="updater_install">تثبيت v%1$s</string>
+    <string name="updater_bytes">%1$s / %2$s</string>
+    <string name="updater_size_unknown">الحجم غير معروف</string>
+    <string name="updater_fail_no_network">لا يوجد اتصال بالإنترنت.</string>
+    <string name="updater_fail_unreachable">تعذّر الوصول إلى خادم التحديثات.</string>
+    <string name="updater_fail_download">فشل التنزيل. حاول مرة أخرى.</string>
+    <string name="updater_fail_signature">توقيع التحديث غير مطابق وتم حذفه حفاظًا على أمانك.</string>
+    <string name="updater_fail_other">تعذّر إكمال فحص التحديث.</string>
     <string name="updater_fail_details">التفاصيل: %1$s</string>
-    <string name="updater_check_now">اتأكد دلوقتي</string>
-    <string name="updater_checking_short">بيتأكد…</string>
-    <string name="updater_install">ثبّت v%1$s</string>
-    <string name="updater_note">التحديث بيتنزّل من إصدارات التطبيق على جيت هب بس، وبيتثبت لو التوقيع هو نفس توقيع التطبيق.</string>
-    <string name="updater_notif_blocked">إشعارات التطبيق مقفولة، فإشعار التحديث مش هيوصلك.</string>
-    <string name="updater_notif_fix">افتح إعدادات الإشعارات</string>
+    <string name="updater_notif_blocked">الإشعارات معطّلة، لذا لن يصلك تنبيه عند اكتمال تنزيل تحديث جديد.</string>
+    <string name="updater_notif_fix">تفعيل الإشعارات</string>
+    <string name="updater_note">يتم التحقق من توقيع التحديث تلقائيًا بمفتاح التطبيق قبل التثبيت.</string>
     <string name="updater_channel">تحديثات التطبيق</string>
-    <string name="updater_notif_title">تحديث جاهز</string>
-    <string name="updater_notif_body">الإصدار %1$s اتنزّل. افتح التطبيق لتثبيته.</string>
-    <string name="updater_size_unknown">الحجم مش معروف، بنعدّ اللي بيوصل</string>
+    <string name="updater_notif_title">تحديث Sawt جاهز</string>
+    <string name="updater_notif_body">تم تنزيل الإصدار %1$s. اضغط للتثبيت.</string>
+
+    <!-- Custom background photo -->
+    <string name="set_background">خلفية مخصصة</string>
+    <string name="set_background_desc">اختر صورة تظهر خلف أسطح البلور والليكود جلاس.</string>
+    <string name="set_background_desc_locked">متاحة عند اختيار ستايل البلور أو الليكود جلاس.</string>
+    <string name="set_background_choose">اختيار صورة</string>
+    <string name="set_background_change">تغيير الصورة</string>
+    <string name="set_background_remove">إزالة</string>
+    <string name="set_background_dim">تعتيم الخلفية</string>
 </resources>

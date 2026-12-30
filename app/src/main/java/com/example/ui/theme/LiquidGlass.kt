@@ -74,7 +74,6 @@ import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.highlight.HighlightStyle
 import com.kyant.backdrop.shadow.InnerShadow
 import com.kyant.backdrop.shadow.Shadow
-import dev.ggoggam.inklet.LocalInkletReduceMotion
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.PI
 import kotlin.math.cos
@@ -485,7 +484,7 @@ class LiquidTouchState(
 @Composable
 fun rememberLiquidTouchState(interactionSource: InteractionSource): LiquidTouchState {
     val pressState = rememberLiquidPressProgress(interactionSource)
-    val reduceMotion = LocalInkletReduceMotion.current
+    val reduceMotion = LocalAppReduceMotion.current
     var targetX by remember { mutableFloatStateOf(0.5f) }
     var targetY by remember { mutableFloatStateOf(0.5f) }
     var widthPx by remember { mutableFloatStateOf(1f) }
@@ -535,7 +534,7 @@ fun Modifier.bindLiquidTouchSize(state: LiquidTouchState): Modifier =
 @Composable
 fun rememberLiquidPressProgress(interactionSource: InteractionSource): State<Float> {
     val pressed by interactionSource.collectIsPressedAsState()
-    val reduceMotion = LocalInkletReduceMotion.current
+    val reduceMotion = LocalAppReduceMotion.current
     return animateFloatAsState(
         targetValue = if (pressed) 1f else 0f,
         animationSpec =
@@ -554,7 +553,7 @@ fun rememberLiquidSurfacePhase(
     active: Boolean = true,
     periodMillis: Int = 5200,
 ): State<Float>? {
-    val reduceMotion = LocalInkletReduceMotion.current
+    val reduceMotion = LocalAppReduceMotion.current
     if (!active || reduceMotion) return null
     val transition = rememberInfiniteTransition(label = "liquid_surface_tension")
     return transition.animateFloat(
@@ -801,6 +800,13 @@ fun LiquidGlassBackdropCanvas(
     // Soft chalk-pearl (#F2F2F7 -> #E7E8EE) in Light and deep obsidian (#090A0E -> #14161D) in Dark
     // so Liquid Glass specular rims, shadows, and scrolled-row refraction pop cleanly.
     val d = LocalLiquidDarkProgress.current.coerceIn(0f, 1f)
+    val wallpaperPath = LocalCustomWallpaperPath.current
+    val wallpaperDim = LocalCustomWallpaperDim.current.coerceIn(0f, 0.78f)
+    val wallpaperFile =
+        remember(wallpaperPath) {
+            if (wallpaperPath.isBlank()) null
+            else File(wallpaperPath).takeIf { it.exists() && it.length() > 0L }
+        }
     val topTone = lerp(Color(0xFFF2F2F7), Color(0xFF090A0E), d)
     val bottomTone = lerp(Color(0xFFE7E8EE), Color(0xFF14161D), d)
     val bloomTint = lerp(Color(0xFFFFFFFF), Color(0xFF202534), d)
@@ -815,7 +821,38 @@ fun LiquidGlassBackdropCanvas(
                         radius = 900f,
                     ),
                 ),
-    )
+    ) {
+        if (wallpaperFile != null) {
+            val context = LocalContext.current
+            AsyncImage(
+                model =
+                    remember(wallpaperFile, context) {
+                        ImageRequest.Builder(context)
+                            .data(wallpaperFile)
+                            .crossfade(true)
+                            .build()
+                    },
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+            // Sheer optical veil preserves real lens refraction while ensuring text contrast
+            val veilBase = lerp(Color(0xFFF2F4F8), Color(0xFF090A0F), d)
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .background(veilBase.copy(alpha = wallpaperDim))
+                        .background(
+                            Brush.verticalGradient(
+                                0f to veilBase.copy(alpha = (wallpaperDim * 0.40f).coerceIn(0f, 0.36f)),
+                                0.5f to Color.Transparent,
+                                1f to veilBase.copy(alpha = (wallpaperDim * 0.48f).coerceIn(0f, 0.40f)),
+                            ),
+                        ),
+            )
+        }
+    }
 }
 
 private fun lerp(start: Float, stop: Float, fraction: Float): Float =

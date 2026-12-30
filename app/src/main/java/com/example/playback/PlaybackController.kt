@@ -5,7 +5,6 @@ import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import androidx.core.content.ContextCompat
-import androidx.core.os.bundleOf
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
@@ -119,7 +118,7 @@ class PlaybackController(private val context: Context) {
         runCatching {
             controller.sendCustomCommand(
                 SessionCommand(AuxioPlaybackService.CMD_SET_BASE_GAIN, Bundle.EMPTY),
-                bundleOf(AuxioPlaybackService.ARG_BASE_GAIN to linear),
+                Bundle(1).apply { putFloat(AuxioPlaybackService.ARG_BASE_GAIN, linear) },
             )
         }
         if (currentSettings.crossfadeSec <= 0) {
@@ -131,7 +130,7 @@ class PlaybackController(private val context: Context) {
         runCatching {
             controller.sendCustomCommand(
                 SessionCommand(AuxioPlaybackService.CMD_SET_CROSSFADE, Bundle.EMPTY),
-                bundleOf(AuxioPlaybackService.ARG_CROSSFADE_SEC to seconds.coerceIn(0, 10)),
+                Bundle(1).apply { putInt(AuxioPlaybackService.ARG_CROSSFADE_SEC, seconds.coerceIn(0, 10)) },
             )
         }
     }
@@ -151,7 +150,7 @@ class PlaybackController(private val context: Context) {
         runCatching {
             controller.sendCustomCommand(
                 SessionCommand(AuxioPlaybackService.CMD_SET_VOLUME_BOOST, Bundle.EMPTY),
-                bundleOf(AuxioPlaybackService.ARG_BOOST_PERCENT to percent),
+                Bundle(1).apply { putInt(AuxioPlaybackService.ARG_BOOST_PERCENT, percent) },
             )
         }
     }
@@ -456,11 +455,11 @@ class PlaybackController(private val context: Context) {
                     .setGenre(genre)
                     .setArtworkUri(albumArtUri)
                     .setExtras(
-                        bundleOf(
-                            QuranRecitationGuard.EXTRA_FILE_PATH to path,
-                            QuranRecitationGuard.EXTRA_GENRE to genre,
-                            "auxio_duration_ms" to durationMs,
-                        ),
+                        Bundle(3).apply {
+                            putString(QuranRecitationGuard.EXTRA_FILE_PATH, path)
+                            putString(QuranRecitationGuard.EXTRA_GENRE, genre)
+                            putLong("auxio_duration_ms", durationMs)
+                        },
                     )
                     .build(),
             )

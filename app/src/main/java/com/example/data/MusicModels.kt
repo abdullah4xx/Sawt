@@ -130,6 +130,8 @@ data class AuxioSettings(
     val crossfadeSec: Int = 0,
     val appLanguage: com.example.ui.theme.AppLanguage = com.example.ui.theme.AppLanguage.SYSTEM,
     val onboardingCompleted: Boolean = false,
+    val customWallpaperPath: String = "",
+    val customWallpaperDim: Float = 0.25f,
 )
 
 enum class SmartPlaylistType(val key: String) {

@@ -235,8 +235,8 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
     private val _settingsLoaded = MutableStateFlow(false)
     val settingsLoaded: StateFlow<Boolean> = _settingsLoaded.asStateFlow()
 
-    private val _replayOnboarding = MutableStateFlow(false)
-    val replayOnboarding: StateFlow<Boolean> = _replayOnboarding.asStateFlow()
+    private val _onboardingDone = MutableStateFlow(settingsRepository.isFirstInstallOnboardingDone())
+    val onboardingDone: StateFlow<Boolean> = _onboardingDone.asStateFlow()
 
     val settings: StateFlow<AuxioSettings> =
         settingsRepository.settings.stateIn(
@@ -268,13 +268,7 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
             _scanError,
             _rawLibrary,
             playlists,
-        ) { values ->
-            val hasPerm = values[0] as Boolean
-            val scanning = values[1] as Boolean
-            val error = values[2] as String?
-            val raw = values[3] as MusicLibrary
-            @Suppress("UNCHECKED_CAST")
-            val pls = values[4] as List<Playlist>
+        ) { hasPerm, scanning, error, raw, pls ->
             when {
                 !hasPerm -> LibraryLoadState.NeedsPermission
                 scanning && raw.songs.isEmpty() -> LibraryLoadState.Loading
@@ -289,6 +283,9 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         bluetoothEngine.start()
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { File(application.filesDir, "demo_audio").deleteRecursively() }
+        }
         runCatching {
             ContextCompat.registerReceiver(
                 application,
@@ -304,6 +301,10 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
         }
         viewModelScope.launch {
             settings.collect { current ->
+                if (current.onboardingCompleted && !_onboardingDone.value) {
+                    settingsRepository.markFirstInstallOnboardingDone()
+                    _onboardingDone.value = true
+                }
                 playbackController.updateSettings(current)
                 if (!current.volumeBoostEnabled && _volumeState.value.boostPercent > 100) {
                     applyBoostPercent(100, showHud = false)
@@ -851,13 +852,44 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun openOnboardingTour() {
-        _replayOnboarding.value = true
+    fun completeOnboarding() {
+        _onboardingDone.value = true
+        settingsRepository.markFirstInstallOnboardingDone()
+        updateSettings { it.copy(onboardingCompleted = true) }
     }
 
-    fun completeOnboarding() {
-        _replayOnboarding.value = false
-        updateSettings { it.copy(onboardingCompleted = true) }
+    fun setCustomWallpaper(uri: android.net.Uri, onResult: (Boolean) -> Unit = {}) {
+        viewModelScope.launch {
+            val prevPath = settings.value.customWallpaperPath
+            val savedPath =
+                com.example.data.CustomWallpaperStore.saveFromUri(
+                    context = getApplication(),
+                    uri = uri,
+                    previousPath = prevPath,
+                )
+            if (savedPath != null) {
+                settingsRepository.update { it.copy(customWallpaperPath = savedPath) }
+                onResult(true)
+            } else {
+                onResult(false)
+            }
+        }
+    }
+
+    fun clearCustomWallpaper() {
+        viewModelScope.launch {
+            val prevPath = settings.value.customWallpaperPath
+            settingsRepository.update { it.copy(customWallpaperPath = "") }
+            com.example.data.CustomWallpaperStore.clear(
+                context = getApplication(),
+                previousPath = prevPath,
+            )
+        }
+    }
+
+    fun setCustomWallpaperDim(dim: Float) {
+        val clamped = dim.coerceIn(0f, 0.78f)
+        updateSettings { it.copy(customWallpaperDim = clamped) }
     }
 
     fun sortedSongs(songs: List<Song>, option: SortOption, intelligent: Boolean): List<Song> {

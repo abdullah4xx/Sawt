@@ -14,7 +14,6 @@ import android.os.Build
 import android.os.Bundle
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import androidx.core.os.bundleOf
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -150,6 +149,7 @@ class AuxioPlaybackService : MediaSessionService() {
                         .add(SessionCommand(CMD_SET_CROSSFADE, Bundle.EMPTY))
                         .add(SessionCommand(CMD_SET_BASE_GAIN, Bundle.EMPTY))
                         .build()
+                @Suppress("DEPRECATION")
                 return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                     .setAvailableSessionCommands(commands)
                     .build()
@@ -386,11 +386,11 @@ class AuxioPlaybackService : MediaSessionService() {
                     .setGenre(genre)
                     .setArtworkUri(albumArtUri)
                     .setExtras(
-                        bundleOf(
-                            QuranRecitationGuard.EXTRA_FILE_PATH to path,
-                            QuranRecitationGuard.EXTRA_GENRE to genre,
-                            "auxio_duration_ms" to durationMs,
-                        ),
+                        Bundle(3).apply {
+                            putString(QuranRecitationGuard.EXTRA_FILE_PATH, path)
+                            putString(QuranRecitationGuard.EXTRA_GENRE, genre)
+                            putLong("auxio_duration_ms", durationMs)
+                        },
                     )
                     .build(),
             )

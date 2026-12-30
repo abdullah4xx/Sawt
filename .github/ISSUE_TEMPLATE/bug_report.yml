@@ -31,7 +31,6 @@ body:
         - Material 3
         - Liquid Glass
         - Blur
-        - Nothing OS
         - Not sure
     validations:
       required: false

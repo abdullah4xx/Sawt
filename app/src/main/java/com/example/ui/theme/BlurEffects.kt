@@ -120,12 +120,13 @@ fun Modifier.blurGlassSurface(
     val topSheenAlpha =
         when (tier) {
             BlurSurfaceTier.BASE -> 0f
-            BlurSurfaceTier.ELEVATED, BlurSurfaceTier.BAR -> lerp(0.28f, 0.10f, d)
-            BlurSurfaceTier.PILL -> lerp(0.32f, 0.12f, d)
-            else -> lerp(0.18f, 0.07f, d)
+            BlurSurfaceTier.ELEVATED, BlurSurfaceTier.BAR -> lerp(0.36f, 0.14f, d)
+            BlurSurfaceTier.PILL -> lerp(0.42f, 0.16f, d)
+            BlurSurfaceTier.SHEET -> lerp(0.30f, 0.12f, d)
+            else -> lerp(0.24f, 0.09f, d)
         }
-    val rimTopColor = lerp(Color(0xD9FFFFFF), Color(0x47FFFFFF), d)
-    val rimBottomColor = borderColor
+    val rimTopColor = lerp(Color(0xE6FFFFFF), Color(0x62FFFFFF), d)
+    val rimBottomColor = lerp(Color(0x45B5C5FF), borderColor, d)
 
     return this
         .then(shadowMod)
@@ -137,7 +138,7 @@ fun Modifier.blurGlassSurface(
                 if (topSheenAlpha > 0.005f) {
                     Brush.verticalGradient(
                         0f to Color.White.copy(alpha = topSheenAlpha),
-                        0.28f to Color.White.copy(alpha = topSheenAlpha * 0.20f),
+                        0.26f to Color.White.copy(alpha = topSheenAlpha * 0.24f),
                         0.60f to Color.Transparent,
                         1f to Color.Transparent,
                     )

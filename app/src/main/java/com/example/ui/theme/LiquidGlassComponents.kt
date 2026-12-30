@@ -128,13 +128,37 @@ fun LiquidGlassButton(
     val interactionSource = remember { MutableInteractionSource() }
     val pressProgress = rememberLiquidPressProgress(interactionSource)
     var focalPoint by remember { mutableStateOf(Offset(0.5f, 0.5f)) }
-    val btnShape = remember(cornerRadius) { RoundedCornerShape(cornerRadius.coerceAtLeast(22.dp)) }
+    val btnShape = remember(cornerRadius) { RoundedCornerShape(cornerRadius.coerceAtLeast(24.dp)) }
     val d = LocalLiquidDarkProgress.current.coerceIn(0f, 1f)
+    val isDark = d >= 0.5f
     val isSolid = variant == InkletVariant.Solid
-    val solidTint = lerp(Color(0xC20E1118), Color(0x38FFFFFF), d)
+    val glassTint =
+        if (isSolid) {
+            if (isDark) Color(0x1EE8F0FF)
+            else Color(0x66FFFFFF)
+        } else {
+            if (isDark) Color(0x0DFFFFFF)
+            else Color(0x2EFFFFFF)
+        }
     val contentCol =
-        if (isSolid) Color.White
-        else MaterialTheme.colorScheme.onSurface
+        if (isDark) Color.White
+        else Color(0xFF0E1118)
+    val borderBrush =
+        if (isSolid) {
+            Brush.verticalGradient(
+                listOf(
+                    Color.White.copy(alpha = if (isDark) 0.58f else 0.96f),
+                    Color.White.copy(alpha = if (isDark) 0.14f else 0.34f),
+                ),
+            )
+        } else {
+            Brush.verticalGradient(
+                listOf(
+                    Color.White.copy(alpha = if (isDark) 0.32f else 0.80f),
+                    Color.White.copy(alpha = if (isDark) 0.08f else 0.22f),
+                ),
+            )
+        }
 
     Box(
         modifier =
@@ -146,16 +170,17 @@ fun LiquidGlassButton(
                     pressProgress = { pressProgress.value },
                     amplitude = 0.06f,
                     tiltFocal = { focalPoint },
-                    tiltDegrees = 3f,
+                    tiltDegrees = 3.2f,
                 )
                 .liquidGlass(
                     shape = btnShape,
-                    preset = LiquidGlassPreset.BAR,
-                    tintOverride = if (isSolid) solidTint else lerp(Color(0x28FFFFFF), Color(0x20FFFFFF), d),
-                    frostOverride = if (isSolid && d >= 0.5f) 4.dp else 2.dp,
+                    preset = LiquidGlassPreset.DROPLENS,
+                    tintOverride = glassTint,
+                    frostOverride = 0.dp,
                     pressProgress = { pressProgress.value },
                     focalPoint = { focalPoint },
                 )
+                .border(if (isSolid) 1.dp else 0.75.dp, borderBrush, btnShape)
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,

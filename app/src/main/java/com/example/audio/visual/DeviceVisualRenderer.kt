@@ -26,7 +26,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
-import dev.ggoggam.inklet.LocalInkletReduceMotion
+import com.example.ui.theme.LocalAppReduceMotion
 
 /**
  * Public entrypoint for the Universal Audio Device Visual Library.
@@ -40,7 +40,7 @@ fun AudioDeviceVisual(
     modifier: Modifier = Modifier,
     interactiveTilt: Boolean = false,
 ) {
-    val reduceMotion = LocalInkletReduceMotion.current
+    val reduceMotion = LocalAppReduceMotion.current
     val palette = rememberDeviceVisualPalette(finish = category.materialFinish)
     val anim = rememberDeviceAnimFrame(state = state, appearKey = category)
     val label = stringResource(category.labelRes)

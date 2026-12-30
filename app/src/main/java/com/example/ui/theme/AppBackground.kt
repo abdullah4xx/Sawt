@@ -48,8 +48,8 @@ import kotlinx.coroutines.withContext
  * as the app's backdrop rather than on top of the screens: the blur and liquid-glass surfaces
  * refract the photo the same way they refract their own backdrops.
  *
- * How much the photo is toned down is a per-theme decision. Ink, Material and Nothing let the user
- * tune it; the lock (liquid glass) and blur themes keep one fixed level so the photo never fights
+ * How much the photo is toned down is a per-theme decision. Ink and Material let the user
+ * tune it; the liquid glass and blur themes keep one fixed level so the photo never fights
  * their surfaces.
  */
 object AppBackground {

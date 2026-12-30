@@ -144,4 +144,68 @@ class AudioDeviceIntelligenceUnitTest {
         assertEquals(false, frame.isCaseCharging)
         assertNull(FastPairBatteryProtocolPlugin.parseServiceData(byteArrayOf(0x33, 0x50)))
     }
+
+    @Test
+    fun proximityPairingParser_resolvesModernAirPodsAndSingleUnitMax() {
+        // AirPods Pro 2 (USB-C) = 0x2420
+        val pro2UsbC = byteArrayOf(
+            0x07, 0x19, 0x01, 0x24, 0x20, 0x20, 0x97.toByte(), 0x48, 0x00, 0x00, 0x00,
+        )
+        val proFrame = ProximityPairingProtocolPlugin.parseBytes(pro2UsbC)
+        assertNotNull(proFrame)
+        assertEquals("AirPods Pro 2 (USB-C)", proFrame!!.modelName)
+        assertEquals("stem_in_ear", proFrame.protocolSubHint)
+        assertEquals(90, proFrame.leftBattery)
+        assertEquals(70, proFrame.rightBattery)
+        assertEquals(80, proFrame.caseBattery)
+        assertEquals(true, proFrame.isCaseCharging)
+
+        // AirPods Max = 0x0A20 (single unit maps to mainBattery)
+        val maxFrameBytes = byteArrayOf(
+            0x07, 0x19, 0x01, 0x0A, 0x20, 0x20, 0x8F.toByte(), 0x1F, 0x08, 0x00, 0x00,
+        )
+        val maxFrame = ProximityPairingProtocolPlugin.parseBytes(maxFrameBytes)
+        assertNotNull(maxFrame)
+        assertEquals("AirPods Max", maxFrame!!.modelName)
+        assertEquals("over_ear", maxFrame.protocolSubHint)
+        assertNull(maxFrame.leftBattery)
+        assertNull(maxFrame.rightBattery)
+        assertNull(maxFrame.caseBattery)
+        assertEquals(80, maxFrame.mainBattery)
+        assertEquals(true, maxFrame.isMainCharging)
+    }
+
+    @Test
+    fun proximityPairingParser_decodesMultiTlvAndPairingMode() {
+        // Prefix Continuity TLV (type=0x10, len=0x02, 2 bytes) followed by type=0x07 mode=0x00 (AirPods 4 ANC 0x1B20)
+        // Payload length = 15: [0..1]=07,0F; [2]=00; [3..4]=1B,20; [5..11]=0; [12]=Right(75); [13]=Left(82); [14]=Case(60); [15..16]=0
+        val packet = byteArrayOf(
+            0x10, 0x02, 0x01, 0x02,
+            0x07, 0x0F, 0x00, 0x1B, 0x20,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+            75, 82, 60,
+            0x00, 0x00,
+        )
+        val frame = ProximityPairingProtocolPlugin.parseBytes(packet)
+        assertNotNull(frame)
+        assertEquals("AirPods 4 (ANC)", frame!!.modelName)
+        assertEquals(82, frame.leftBattery)
+        assertEquals(75, frame.rightBattery)
+        assertEquals(60, frame.caseBattery)
+        assertEquals(true, frame.isCaseOpen)
+    }
+
+    @Test
+    fun fastPairParser_decodesSingleUnitMainBattery() {
+        // TLV header 0x13 (len=1, type=3), Main=0x80|92
+        val data = byteArrayOf(0x13, (0x80 or 92).toByte())
+        val frame = FastPairBatteryProtocolPlugin.parseServiceData(data)
+        assertNotNull(frame)
+        assertEquals(92, frame!!.mainBattery)
+        assertEquals(true, frame.isMainCharging)
+        assertNull(frame.leftBattery)
+        assertNull(frame.rightBattery)
+        assertNull(frame.caseBattery)
+    }
 }
+

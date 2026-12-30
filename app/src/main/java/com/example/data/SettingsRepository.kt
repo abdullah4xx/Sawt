@@ -19,6 +19,17 @@ import kotlinx.coroutines.flow.map
 private val Context.auxioDataStore: DataStore<Preferences> by preferencesDataStore(name = "auxio_settings")
 
 class SettingsRepository(private val context: Context) {
+    private val installPrefs by lazy {
+        context.getSharedPreferences("sawt_install_state", Context.MODE_PRIVATE)
+    }
+
+    fun isFirstInstallOnboardingDone(): Boolean =
+        installPrefs.getBoolean("first_install_onboarding_done", false)
+
+    fun markFirstInstallOnboardingDone() {
+        installPrefs.edit().putBoolean("first_install_onboarding_done", true).commit()
+    }
+
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val VISUAL_STYLE = stringPreferencesKey("visual_style")
@@ -41,6 +52,8 @@ class SettingsRepository(private val context: Context) {
         val CROSSFADE_SEC = intPreferencesKey("crossfade_sec")
         val APP_LANGUAGE = stringPreferencesKey("app_language")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+        val CUSTOM_WALLPAPER_PATH = stringPreferencesKey("custom_wallpaper_path")
+        val CUSTOM_WALLPAPER_DIM = floatPreferencesKey("custom_wallpaper_dim")
     }
 
     val settings: Flow<AuxioSettings> =
@@ -58,7 +71,8 @@ class SettingsRepository(private val context: Context) {
             AuxioSettings(
                 themeMode = ThemeMode.entries.find { it.name == themeName } ?: ThemeMode.LIGHT,
                 visualStyle =
-                    AppVisualStyle.entries.find { it.name == styleName } ?: AppVisualStyle.INKLET,
+                    if (styleName == "NOTHING_OS") AppVisualStyle.BLUR_THEME
+                    else AppVisualStyle.entries.find { it.name == styleName } ?: AppVisualStyle.INKLET,
                 roundCovers = prefs[Keys.ROUND_COVERS] ?: false,
                 hideCollaborators = prefs[Keys.HIDE_COLLABORATORS] ?: false,
                 intelligentSorting = prefs[Keys.INTELLIGENT_SORTING] ?: true,
@@ -80,7 +94,10 @@ class SettingsRepository(private val context: Context) {
                     prefs[Keys.APP_LANGUAGE]
                         ?.let { name -> AppLanguage.entries.find { it.name == name } }
                         ?: AppLanguageManager.getSavedLanguage(context),
-                onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
+                onboardingCompleted =
+                    (prefs[Keys.ONBOARDING_COMPLETED] ?: false) || isFirstInstallOnboardingDone(),
+                customWallpaperPath = prefs[Keys.CUSTOM_WALLPAPER_PATH] ?: "",
+                customWallpaperDim = (prefs[Keys.CUSTOM_WALLPAPER_DIM] ?: 0.25f).coerceIn(0f, 0.78f),
             )
         }
 
@@ -91,8 +108,10 @@ class SettingsRepository(private val context: Context) {
                     themeMode =
                         ThemeMode.entries.find { it.name == prefs[Keys.THEME_MODE] } ?: ThemeMode.LIGHT,
                     visualStyle =
-                        AppVisualStyle.entries.find { it.name == prefs[Keys.VISUAL_STYLE] }
-                            ?: AppVisualStyle.INKLET,
+                        when (val rawStyle = prefs[Keys.VISUAL_STYLE]) {
+                            "NOTHING_OS" -> AppVisualStyle.BLUR_THEME
+                            else -> AppVisualStyle.entries.find { it.name == rawStyle } ?: AppVisualStyle.INKLET
+                        },
                     roundCovers = prefs[Keys.ROUND_COVERS] ?: false,
                     hideCollaborators = prefs[Keys.HIDE_COLLABORATORS] ?: false,
                     intelligentSorting = prefs[Keys.INTELLIGENT_SORTING] ?: true,
@@ -120,7 +139,10 @@ class SettingsRepository(private val context: Context) {
                         prefs[Keys.APP_LANGUAGE]
                             ?.let { name -> AppLanguage.entries.find { it.name == name } }
                             ?: AppLanguageManager.getSavedLanguage(context),
-                    onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
+                    onboardingCompleted =
+                        (prefs[Keys.ONBOARDING_COMPLETED] ?: false) || isFirstInstallOnboardingDone(),
+                    customWallpaperPath = prefs[Keys.CUSTOM_WALLPAPER_PATH] ?: "",
+                    customWallpaperDim = (prefs[Keys.CUSTOM_WALLPAPER_DIM] ?: 0.25f).coerceIn(0f, 0.78f),
                 )
             val next = transform(current)
             prefs[Keys.THEME_MODE] = next.themeMode.name
@@ -145,6 +167,8 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.CROSSFADE_SEC] = next.crossfadeSec.coerceIn(0, 10)
             prefs[Keys.APP_LANGUAGE] = next.appLanguage.name
             prefs[Keys.ONBOARDING_COMPLETED] = next.onboardingCompleted
+            prefs[Keys.CUSTOM_WALLPAPER_PATH] = next.customWallpaperPath
+            prefs[Keys.CUSTOM_WALLPAPER_DIM] = next.customWallpaperDim.coerceIn(0f, 0.78f)
         }
     }
 }

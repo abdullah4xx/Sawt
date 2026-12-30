@@ -16,7 +16,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import dev.ggoggam.inklet.LocalInkletReduceMotion
+import com.example.ui.theme.LocalAppReduceMotion
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -41,7 +41,7 @@ fun rememberDeviceAnimFrame(
     state: DeviceVisualState,
     appearKey: Any,
 ): DeviceAnimFrame {
-    val reduceMotion = LocalInkletReduceMotion.current
+    val reduceMotion = LocalAppReduceMotion.current
 
     val appear by animateFloatAsState(
         targetValue = 1f,

@@ -61,6 +61,7 @@ import io.github.hlcaptain.symbols.material.rounded.vectors.Repeat
 import io.github.hlcaptain.symbols.material.rounded.vectors.RepeatOne
 import io.github.hlcaptain.symbols.material.rounded.vectors.Search
 import io.github.hlcaptain.symbols.material.rounded.vectors.Settings
+import io.github.hlcaptain.symbols.material.rounded.vectors.Share
 import io.github.hlcaptain.symbols.material.rounded.vectors.Shuffle
 import io.github.hlcaptain.symbols.material.rounded.vectors.SkipNext
 import io.github.hlcaptain.symbols.material.rounded.vectors.SkipPrevious
@@ -111,6 +112,7 @@ enum class AuxioIcon {
     RepeatOne,
     Search,
     Settings,
+    Share,
     Shuffle,
     SkipNext,
     SkipPrevious,
@@ -200,6 +202,7 @@ fun AuxioThemedIcon(
                     AuxioIcon.RepeatOne -> MaterialSymbolIcons.Rounded.RepeatOne
                     AuxioIcon.Search -> MaterialSymbolIcons.Rounded.Search
                     AuxioIcon.Settings -> MaterialSymbolIcons.Rounded.Settings
+                    AuxioIcon.Share -> MaterialSymbolIcons.Rounded.Share
                     AuxioIcon.Shuffle -> MaterialSymbolIcons.Rounded.Shuffle
                     AuxioIcon.SkipNext -> MaterialSymbolIcons.Rounded.SkipNext
                     AuxioIcon.SkipPrevious -> MaterialSymbolIcons.Rounded.SkipPrevious
@@ -215,18 +218,6 @@ fun AuxioThemedIcon(
                 modifier = modifier.then(mirrorModifier),
                 tint = tint,
             )
-        }
-        AppVisualStyle.NOTHING_OS -> {
-            Canvas(
-                modifier = modifier.size(24.dp).then(mirrorModifier).then(semanticMod),
-            ) {
-                drawLinearGeometricIcon(
-                    icon = icon,
-                    tint = tint,
-                    strokeWidthDp = 1.9f,
-                    filledAccent = icon == AuxioIcon.Favorite || icon == AuxioIcon.Play || icon == AuxioIcon.Pause,
-                )
-            }
         }
         AppVisualStyle.LIQUID_GLASS -> {
             val lucideStroke = LocalLucideIconConfig.current.strokeWidth
@@ -708,6 +699,17 @@ private fun DrawScope.drawLinearGeometricIcon(
                     StrokeCap.Round,
                 )
             }
+        }
+        AuxioIcon.Share -> {
+            val r = 2.4f * s
+            val left = pt(6f, 12f)
+            val top = pt(17.8f, 5.6f)
+            val bottom = pt(17.8f, 18.4f)
+            drawLine(tint, Offset(left.x + r * 0.85f, left.y - r * 0.45f), Offset(top.x - r * 0.85f, top.y + r * 0.45f), strokePx, StrokeCap.Round)
+            drawLine(tint, Offset(left.x + r * 0.85f, left.y + r * 0.45f), Offset(bottom.x - r * 0.85f, bottom.y - r * 0.45f), strokePx, StrokeCap.Round)
+            drawCircle(tint, radius = r, center = left, style = stroke)
+            drawCircle(tint, radius = r, center = top, style = stroke)
+            drawCircle(tint, radius = r, center = bottom, style = stroke)
         }
         AuxioIcon.Shuffle -> {
             drawLine(tint, pt(3.5f, 7f), pt(8f, 7f), strokePx, StrokeCap.Round)

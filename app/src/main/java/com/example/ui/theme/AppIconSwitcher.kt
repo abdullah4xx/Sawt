@@ -16,7 +16,6 @@ object AppIconSwitcher {
     private const val M3_ALIAS = "com.example.MainActivityM3"
     private const val LIQUID_ALIAS = "com.example.MainActivityLiquid"
     private const val BLUR_ALIAS = "com.example.MainActivityBlur"
-    private const val NOTHING_ALIAS = "com.example.MainActivityNothing"
 
     private val allAliases =
         listOf(
@@ -25,7 +24,6 @@ object AppIconSwitcher {
             M3_ALIAS,
             LIQUID_ALIAS,
             BLUR_ALIAS,
-            NOTHING_ALIAS,
         )
 
     @DrawableRes
@@ -40,7 +38,6 @@ object AppIconSwitcher {
             AppVisualStyle.MATERIAL3 -> R.drawable.auxio_icon_m3_1798527562977
             AppVisualStyle.LIQUID_GLASS -> R.drawable.auxio_icon_liquid_1798527564076
             AppVisualStyle.BLUR_THEME -> R.drawable.auxio_icon_blur_1798527564348
-            AppVisualStyle.NOTHING_OS -> R.drawable.auxio_icon_nothing_1798527564655
         }
 
     fun applyAppIcon(
@@ -55,7 +52,6 @@ object AppIconSwitcher {
                 AppVisualStyle.MATERIAL3 -> M3_ALIAS
                 AppVisualStyle.LIQUID_GLASS -> LIQUID_ALIAS
                 AppVisualStyle.BLUR_THEME -> BLUR_ALIAS
-                AppVisualStyle.NOTHING_OS -> NOTHING_ALIAS
             }
 
         val targetComponent = ComponentName(context, targetAlias)

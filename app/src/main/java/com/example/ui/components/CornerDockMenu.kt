@@ -90,17 +90,13 @@ import com.example.ui.theme.LocalAppVisualStyle
 import com.example.ui.theme.LocalLiquidDarkProgress
 import com.example.ui.theme.LocalOverlayBlurHazeState
 import com.example.ui.theme.LocalOverlayLiquidState
-import com.example.ui.theme.NothingHaptics
-import com.example.ui.theme.NothingMotion
-import com.example.ui.theme.NothingRed
 import com.example.ui.theme.adaptiveSurface
 import com.example.ui.theme.blurGlassSurface
 import com.example.ui.theme.liquidGlass
 import com.example.ui.theme.liquidTouchPointTracker
-import com.example.ui.theme.nothingSurface
 import com.example.ui.theme.rememberLiquidPressProgress
 import com.example.ui.theme.rememberLiquidSurfacePhase
-import dev.ggoggam.inklet.LocalInkletReduceMotion
+import com.example.ui.theme.LocalAppReduceMotion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -129,15 +125,14 @@ fun CornerDockMenu(
     onOpenAudioDevices: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    val reduceMotion = LocalInkletReduceMotion.current
+    val reduceMotion = LocalAppReduceMotion.current
     val view = LocalView.current
     val style = LocalAppVisualStyle.current
     val overlayLiquidState = LocalOverlayLiquidState.current
     val isM3 = style == AppVisualStyle.MATERIAL3
     val isLiquid = style == AppVisualStyle.LIQUID_GLASS
     val isBlur = style == AppVisualStyle.BLUR_THEME
-    val isNothing = style == AppVisualStyle.NOTHING_OS
-    val isClean = isM3 || isLiquid || isBlur || isNothing
+    val isClean = isM3 || isLiquid || isBlur
     var gearExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(expanded) {
@@ -374,7 +369,6 @@ fun CornerDockMenu(
                             onClick = {
                                 if (isLiquid) LiquidGlassHaptics.tap(view)
                                 else if (isBlur) BlurHaptics.tap(view)
-                                else if (isNothing) NothingHaptics.tick(view)
                                 onExpandedChange(false)
                             },
                         ),
@@ -424,8 +418,9 @@ fun CornerDockMenu(
                     .size(68.dp),
             contentAlignment = Alignment.Center,
         ) {
-            if (!isClean) {
-                val ringColor = MaterialTheme.colorScheme.outline
+            val ringColor = MaterialTheme.colorScheme.outline
+            val accentColor = MaterialTheme.colorScheme.primary
+            if (!isM3) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val cx = size.width / 2f
                     val cy = size.height / 2f
@@ -435,30 +430,46 @@ fun CornerDockMenu(
                     val idlePulse = idlePulseState?.value ?: 0f
 
                     if (rippleBurst.value in 0.01f..0.99f) {
-                        val waveR = baseR + rippleBurst.value * 18.dp.toPx()
-                        val waveAlpha = (1f - rippleBurst.value) * 0.50f
+                        val waveR = baseR + rippleBurst.value * 20.dp.toPx()
+                        val waveAlpha = (1f - rippleBurst.value) * 0.52f
                         drawCircle(
-                            color = ringColor.copy(alpha = waveAlpha),
+                            color = (if (isBlur || isLiquid) accentColor else ringColor).copy(alpha = waveAlpha),
                             radius = waveR,
                             center = Offset(cx, cy),
                             style = Stroke(width = 1.6.dp.toPx()),
                         )
                     }
 
-                    val breath = sin(idlePulse) * 1.4.dp.toPx()
+                    val breath = if (reduceMotion) 0f else sin(idlePulse) * 1.5.dp.toPx()
                     val r = baseR + breath + (ringProgress * 3.dp.toPx())
-                    val sweep1 = 100f + (ringProgress * 60f)
-                    val rot = idleSpin + (ringProgress * 180f) + sin(idlePulse) * 8f
-                    for (i in 0..2) {
-                        drawArc(
-                            color = ringColor.copy(alpha = 0.45f + ringProgress * 0.4f),
-                            startAngle = rot + i * 120f,
-                            sweepAngle = sweep1 * 0.65f,
-                            useCenter = false,
-                            topLeft = Offset(cx - r, cy - r),
-                            size = Size(r * 2f, r * 2f),
-                            style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round),
-                        )
+                    when (style) {
+                        AppVisualStyle.BLUR_THEME,
+                        AppVisualStyle.LIQUID_GLASS,
+                        -> {
+                            if (isPlaying || expanded) {
+                                drawCircle(
+                                    color = accentColor.copy(alpha = 0.18f + ringProgress * 0.20f),
+                                    radius = r + 1.dp.toPx(),
+                                    center = Offset(cx, cy),
+                                    style = Stroke(width = 1.2.dp.toPx()),
+                                )
+                            }
+                        }
+                        else -> {
+                            val sweep1 = 100f + (ringProgress * 60f)
+                            val rot = idleSpin + (ringProgress * 180f) + sin(idlePulse) * 8f
+                            for (i in 0..2) {
+                                drawArc(
+                                    color = ringColor.copy(alpha = 0.45f + ringProgress * 0.4f),
+                                    startAngle = rot + i * 120f,
+                                    sweepAngle = sweep1 * 0.65f,
+                                    useCenter = false,
+                                    topLeft = Offset(cx - r, cy - r),
+                                    size = Size(r * 2f, r * 2f),
+                                    style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round),
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -771,91 +782,6 @@ fun CornerDockMenu(
                                     modifier = Modifier.size(22.dp),
                                 )
                             }
-                        }
-                    }
-                }
-
-                AppVisualStyle.NOTHING_OS -> {
-                    val plusRotation by
-                        animateFloatAsState(
-                            targetValue = if (expanded) 45f else 0f,
-                            animationSpec =
-                                if (reduceMotion) tween(1)
-                                else NothingMotion.crispSpring(),
-                            label = "nothing_fab_rot",
-                        )
-                    val container by
-                        animateColorAsState(
-                            targetValue =
-                                if (expanded) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.surface,
-                            animationSpec = NothingMotion.colorSpec(180),
-                            label = "nothing_fab_container",
-                        )
-                    val contentColor by
-                        animateColorAsState(
-                            targetValue =
-                                if (expanded) MaterialTheme.colorScheme.onPrimary
-                                else MaterialTheme.colorScheme.onSurface,
-                            animationSpec = NothingMotion.colorSpec(180),
-                            label = "nothing_fab_content",
-                        )
-                    val borderColor by
-                        animateColorAsState(
-                            targetValue =
-                                if (expanded) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.outline,
-                            animationSpec = NothingMotion.colorSpec(180),
-                            label = "nothing_fab_border",
-                        )
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(56.dp)
-                                .graphicsLayer {
-                                    scaleX = bounceScaleX.value
-                                    scaleY = bounceScaleY.value
-                                }
-                                .nothingSurface(
-                                    shape = CircleShape,
-                                    containerColor = container,
-                                    borderColor = borderColor,
-                                    borderWidth = 1.dp,
-                                )
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null,
-                                    role = Role.Button,
-                                    onClick = {
-                                        NothingHaptics.click(view)
-                                        onExpandedChange(!expanded)
-                                    },
-                                )
-                                .testTag("corner_dock_button"),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        AuxioThemedIcon(
-                            icon = AuxioIcon.Add,
-                            contentDescription =
-                                stringResource(
-                                    if (expanded) R.string.cd_close_menu else R.string.cd_open_menu,
-                                ),
-                            tint = contentColor,
-                            modifier =
-                                Modifier
-                                    .size(24.dp)
-                                    .graphicsLayer { rotationZ = plusRotation },
-                        )
-                        if (isPlaying && !expanded) {
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(top = 11.dp, end = 11.dp)
-                                        .size(6.dp)
-                                        .clip(CircleShape)
-                                        .background(NothingRed),
-                            )
                         }
                     }
                 }
@@ -1283,74 +1209,6 @@ private fun ArcCircleButton(
                                 Modifier
                                     .size(20.dp)
                                     .graphicsLayer { rotationZ = iconRotationDeg },
-                        )
-                    }
-                }
-            }
-        }
-
-        AppVisualStyle.NOTHING_OS -> {
-            val container =
-                if (selected) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.surface
-            val contentColor =
-                if (selected) MaterialTheme.colorScheme.onPrimary
-                else MaterialTheme.colorScheme.onSurface
-            val borderColor =
-                if (selected) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.outline
-            Box(
-                modifier =
-                    Modifier
-                        .size(48.dp)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            role = Role.Button,
-                            onClick = {
-                                NothingHaptics.click(view)
-                                onClick()
-                            },
-                        )
-                        .then(semanticModifier),
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(44.dp)
-                            .nothingSurface(
-                                shape = CircleShape,
-                                containerColor = container,
-                                borderColor = borderColor,
-                                borderWidth = 1.dp,
-                            ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (customIcon != null) {
-                        Box(modifier = Modifier.graphicsLayer { rotationZ = iconRotationDeg }) {
-                            customIcon(contentColor)
-                        }
-                    } else if (icon != null) {
-                        AuxioThemedIcon(
-                            icon = icon,
-                            contentDescription = label,
-                            tint = contentColor,
-                            modifier =
-                                Modifier
-                                    .size(20.dp)
-                                    .graphicsLayer { rotationZ = iconRotationDeg },
-                        )
-                    }
-                    if (selected) {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(top = 8.dp, end = 8.dp)
-                                    .size(5.dp)
-                                    .clip(CircleShape)
-                                    .background(NothingRed),
                         )
                     }
                 }

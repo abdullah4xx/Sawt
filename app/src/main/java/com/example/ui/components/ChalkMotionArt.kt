@@ -43,7 +43,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.example.ui.theme.AppVisualStyle
 import com.example.ui.theme.LocalAppVisualStyle
-import dev.ggoggam.inklet.LocalInkletReduceMotion
+import com.example.ui.theme.LocalAppReduceMotion
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -62,7 +62,7 @@ fun ChalkVinylStage(
     content: @Composable () -> Unit,
 ) {
     val isM3 = LocalAppVisualStyle.current != AppVisualStyle.INKLET
-    val reduceMotion = LocalInkletReduceMotion.current
+    val reduceMotion = LocalAppReduceMotion.current
     val active = isPlaying && !reduceMotion
     val ink = MaterialTheme.colorScheme.outline
     val softInk = MaterialTheme.colorScheme.outlineVariant
@@ -456,7 +456,7 @@ fun ChalkWaveformRibbon(
     modifier: Modifier = Modifier,
 ) {
     val isM3 = LocalAppVisualStyle.current != AppVisualStyle.INKLET
-    val reduceMotion = LocalInkletReduceMotion.current
+    val reduceMotion = LocalAppReduceMotion.current
     val active = isPlaying && !reduceMotion
     val playedColor = MaterialTheme.colorScheme.primary
     val unplayedColor =
@@ -687,7 +687,7 @@ fun ChalkMiniEqualizer(
     isPlaying: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val reduceMotion = LocalInkletReduceMotion.current
+    val reduceMotion = LocalAppReduceMotion.current
     val active = isPlaying && !reduceMotion
     val ink = MaterialTheme.colorScheme.primary
 

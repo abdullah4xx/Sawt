@@ -140,7 +140,6 @@ fun VolumeBoostOverlay(
     val isBlur = style == AppVisualStyle.BLUR_THEME
     val isLiquid = style == AppVisualStyle.LIQUID_GLASS
     val isM3 = style == AppVisualStyle.MATERIAL3
-    val isNothing = style == AppVisualStyle.NOTHING_OS
     val overlayBlurHazeState = LocalOverlayBlurHazeState.current
     val overlayLiquidState = LocalOverlayLiquidState.current
     val d = LocalLiquidDarkProgress.current.coerceIn(0f, 1f)
@@ -352,8 +351,6 @@ fun VolumeBoostOverlay(
                 animateColorAsState(
                     targetValue =
                         when {
-                            isNothing && isBoosted -> com.example.ui.theme.NothingRed
-                            isNothing -> MaterialTheme.colorScheme.onSurface
                             isBlur -> MaterialTheme.colorScheme.onSurface
                             targetPercent >= 300 -> Color(0xFFFF5722)
                             targetPercent >= 200 -> Color(0xFFFF7A00)
@@ -434,8 +431,6 @@ fun VolumeBoostOverlay(
                                 animateColorAsState(
                                     targetValue =
                                         when {
-                                            isNothing && tierBucket >= 2 -> com.example.ui.theme.NothingRed
-                                            isNothing -> MaterialTheme.colorScheme.surfaceVariant
                                             isBlur && tierBucket == 3 ->
                                                 lerp(Color(0xFF141414), Color(0xFFFFFFFF), d)
                                             isBlur && tierBucket == 2 ->
@@ -452,8 +447,6 @@ fun VolumeBoostOverlay(
                                 animateColorAsState(
                                     targetValue =
                                         when {
-                                            isNothing && tierBucket >= 2 -> Color.White
-                                            isNothing -> com.example.ui.theme.NothingRed
                                             isBlur && tierBucket == 3 ->
                                                 lerp(Color.White, Color.Black, d)
                                             isBlur -> MaterialTheme.colorScheme.onSurface
@@ -584,16 +577,6 @@ fun VolumeBoostOverlay(
                     .testTag("volume_boost_hud")
 
             when {
-                isNothing -> {
-                    Surface(
-                        modifier = cardModifier,
-                        shape = shape,
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                    ) {
-                        content()
-                    }
-                }
                 isBlur -> {
                     Box(
                         modifier =
@@ -1047,7 +1030,7 @@ private fun HarmonicReactorVolumeBar(
                                     val sx = cStart + stripeStep * sIdx
                                     if (sx < cStart + filledW - 2.dp.toPx()) {
                                         val harmonicWave =
-                                            0.36f + 0.18f * sin((shimmerPhase * 2f * PI + sIdx).toDouble()).toFloat()
+                                            0.36f + 0.18f * sin(shimmerPhase * 2f * PI + sIdx).toFloat()
                                         val sh = cH * harmonicWave
                                         drawLine(
                                             color =

@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -71,10 +72,12 @@ enum class AppVisualStyle {
     MATERIAL3,
     LIQUID_GLASS,
     BLUR_THEME,
-    NOTHING_OS,
 }
 
 val LocalAppVisualStyle = compositionLocalOf { AppVisualStyle.INKLET }
+val LocalAppReduceMotion = compositionLocalOf { false }
+val LocalCustomWallpaperPath = compositionLocalOf { "" }
+val LocalCustomWallpaperDim = compositionLocalOf { 0.25f }
 
 private val AuxioShapes =
     Shapes(
@@ -209,6 +212,9 @@ fun AuxioInkTheme(
     themeMode: ThemeMode = ThemeMode.LIGHT,
     visualStyle: AppVisualStyle = AppVisualStyle.INKLET,
     reduceMotion: Boolean = false,
+    animateThemeChanges: Boolean = true,
+    customWallpaperPath: String = "",
+    customWallpaperDim: Float = 0.25f,
     holdBoil: () -> Boolean = { false },
     content: @Composable () -> Unit,
 ) {
@@ -222,13 +228,9 @@ fun AuxioInkTheme(
     val isM3 = visualStyle == AppVisualStyle.MATERIAL3
     val isLiquid = visualStyle == AppVisualStyle.LIQUID_GLASS
     val isBlur = visualStyle == AppVisualStyle.BLUR_THEME
-    val isNothing = visualStyle == AppVisualStyle.NOTHING_OS
-    val isCleanStyle = isM3 || isLiquid || isBlur || isNothing
+    val isCleanStyle = isM3 || isLiquid || isBlur
     val colors =
         when (visualStyle) {
-            AppVisualStyle.NOTHING_OS -> {
-                if (isDark) NothingDarkColors else NothingLightColors
-            }
             AppVisualStyle.BLUR_THEME -> {
                 if (isDark) BlurDarkColors else BlurLightColors
             }
@@ -248,7 +250,6 @@ fun AuxioInkTheme(
         }
     val typography =
         when (visualStyle) {
-            AppVisualStyle.NOTHING_OS -> NothingTypography
             AppVisualStyle.BLUR_THEME -> BlurTypography
             AppVisualStyle.LIQUID_GLASS -> LiquidGlassTypography
             AppVisualStyle.MATERIAL3 -> Typography()
@@ -256,7 +257,6 @@ fun AuxioInkTheme(
         }
     val shapes =
         when (visualStyle) {
-            AppVisualStyle.NOTHING_OS -> NothingShapes
             AppVisualStyle.BLUR_THEME -> BlurShapes
             AppVisualStyle.LIQUID_GLASS -> LiquidGlassShapes
             AppVisualStyle.MATERIAL3 -> Material3Shapes
@@ -279,11 +279,12 @@ fun AuxioInkTheme(
     val overlayBlurHazeState = if (isBlur) rememberHazeState() else null
     val blurAmbientState = rememberBlurAmbientState(active = isBlur && !reduceMotion)
     val lucideConfig = remember { LucideIconConfig(strokeWidth = 1.75f) }
-    val animatedColors = animateAuxioColorScheme(target = colors, animate = !reduceMotion)
+    val shouldAnimateTheme = !reduceMotion && animateThemeChanges
+    val animatedColors = animateAuxioColorScheme(target = colors, animate = shouldAnimateTheme)
     val liquidDarkProgress by
         animateFloatAsState(
             targetValue = if (isDark) 1f else 0f,
-            animationSpec = if (reduceMotion) tween(1) else tween(420, easing = FastOutSlowInEasing),
+            animationSpec = if (shouldAnimateTheme) tween(420, easing = FastOutSlowInEasing) else snap(),
             label = "liquid_dark_progress",
         )
 
@@ -299,6 +300,9 @@ fun AuxioInkTheme(
     val calmMotion = remember { InkletMotion(boilFrameMillis = 600) }
     CompositionLocalProvider(
         LocalAppVisualStyle provides visualStyle,
+        LocalAppReduceMotion provides reduceMotion,
+        LocalCustomWallpaperPath provides customWallpaperPath,
+        LocalCustomWallpaperDim provides customWallpaperDim.coerceIn(0f, 0.78f),
         LocalLiquidState provides liquidState,
         LocalOverlayLiquidState provides overlayLiquidState,
         LocalBlurHazeState provides blurHazeState,

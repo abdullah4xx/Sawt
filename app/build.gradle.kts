@@ -23,9 +23,12 @@ android {
   }
 
   // Two files per release: a per-ABI APK for in-app updates and a universal one for the site.
+  // Keep ABI splits off for debug builds so Gradle emits the standard app-debug.apk expected by the emulator.
+  val isReleaseBuild =
+    gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
   splits {
     abi {
-      isEnable = true
+      isEnable = isReleaseBuild
       reset()
       include("arm64-v8a", "armeabi-v7a")
       isUniversalApk = true

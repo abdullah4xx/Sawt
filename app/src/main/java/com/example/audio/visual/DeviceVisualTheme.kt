@@ -35,7 +35,7 @@ data class DeviceVisualPalette(
 
 /**
  * Computes harmonious, material-aware colors for any audio device illustration so every
- * visual looks native inside Inklet, Material 3, Liquid Glass, Blur, and Nothing OS.
+ * visual looks native inside Inklet, Material 3, Liquid Glass, and Blur.
  */
 @Composable
 fun rememberDeviceVisualPalette(
@@ -47,7 +47,6 @@ fun rememberDeviceVisualPalette(
 
     return remember(style, isDark, finish, cs.primary, cs.surface, cs.onSurface, cs.outline) {
         val baseSurface = when (style) {
-            AppVisualStyle.NOTHING_OS -> if (isDark) Color(0xFF1D1D1F) else Color(0xFFF3F3F1)
             AppVisualStyle.INKLET -> if (isDark) Color(0xFF282522) else Color(0xFFF5F1E8)
             AppVisualStyle.LIQUID_GLASS -> if (isDark) Color(0xFF252A36) else Color(0xFFF1F5FB)
             AppVisualStyle.BLUR_THEME -> if (isDark) Color(0xFF242833) else Color(0xFFEEF2F8)
@@ -75,7 +74,6 @@ fun rememberDeviceVisualPalette(
         )
         val outline = when (style) {
             AppVisualStyle.INKLET -> cs.onSurface.copy(alpha = if (isDark) 0.78f else 0.82f)
-            AppVisualStyle.NOTHING_OS -> cs.onSurface.copy(alpha = if (isDark) 0.65f else 0.78f)
             else -> cs.outline.copy(alpha = if (isDark) 0.55f else 0.45f)
         }
         val metalTrim = lerp(
@@ -123,7 +121,6 @@ fun rememberDeviceVisualPalette(
             style = style,
             strokeWidthScale = when (style) {
                 AppVisualStyle.INKLET -> 1.32f
-                AppVisualStyle.NOTHING_OS -> 1.05f
                 else -> 0.90f
             },
             allowSpecularSheen = allowSheen,

@@ -1,25 +1,30 @@
 package com.example.ui.components
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,13 +43,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -52,12 +56,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -67,24 +78,26 @@ import com.example.audio.visual.AudioDeviceVisual
 import com.example.audio.visual.AudioDeviceVisualCategory
 import com.example.audio.visual.DeviceVisualState
 import com.example.data.AuxioSettings
-import com.example.ui.theme.AdaptiveBadge
+import com.example.ui.screens.AppearanceModeSelector
+import com.example.ui.screens.VisualStylePreviewGrid
 import com.example.ui.theme.AdaptiveButton
 import com.example.ui.theme.AdaptiveCard
 import com.example.ui.theme.AppLanguage
 import com.example.ui.theme.AppVisualStyle
 import com.example.ui.theme.AuxioIcon
-import com.example.ui.theme.AuxioRadius
 import com.example.ui.theme.AuxioSpace
 import com.example.ui.theme.AuxioThemedIcon
+import com.example.ui.theme.LiquidGlassHaptics
+import com.example.ui.theme.LocalLiquidDarkProgress
 import com.example.ui.theme.ThemeMode
 import dev.ggoggam.inklet.material3.InkletVariant
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
-private const val TOUR_PAGE_COUNT = 5
+private const val TOUR_PAGE_COUNT = 4
 
 /**
- * Interactive first-launch onboarding tour for Sawt.
- * Adapts smoothly to RTL/LTR, all five visual styles, light/dark modes, and tablet screen widths.
+ * Clean, comprehensive first-install onboarding flow shown strictly once after initial install.
  */
 @Composable
 fun OnboardingTourOverlay(
@@ -97,7 +110,22 @@ fun OnboardingTourOverlay(
 ) {
     val pagerState = rememberPagerState(pageCount = { TOUR_PAGE_COUNT })
     val scope = rememberCoroutineScope()
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val isDark = LocalLiquidDarkProgress.current >= 0.5f
+    val reduceMotion = settings.reduceMotion
+
+    val primary = MaterialTheme.colorScheme.primary
+    val tertiary = MaterialTheme.colorScheme.tertiary
+    val slideAccent by animateColorAsState(
+        targetValue =
+            when (pagerState.currentPage) {
+                0 -> primary
+                1 -> if (isDark) Color(0xFF7BE3F6) else Color(0xFF0284C7)
+                2 -> if (isDark) Color(0xFF4ADE80) else Color(0xFF0D9488)
+                else -> tertiary
+            },
+        animationSpec = tween(if (reduceMotion) 1 else 360, easing = FastOutSlowInEasing),
+        label = "tour_slide_accent",
+    )
 
     BackHandler {
         if (pagerState.currentPage > 0) {
@@ -107,160 +135,688 @@ fun OnboardingTourOverlay(
         }
     }
 
-    Surface(
-        modifier = modifier
-            .fillMaxSize()
-            .testTag("onboarding_tour_root"),
-        color = MaterialTheme.colorScheme.background,
-    ) {
-        Box(
-            modifier = Modifier
+    Box(
+        modifier =
+            modifier
                 .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding(),
+                .background(MaterialTheme.colorScheme.background)
+                .testTag("onboarding_tour_root"),
+    ) {
+        // Calm, restrained radial aura matched to the active stage
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val topGlow = Offset(size.width * 0.5f, size.height * 0.16f)
+            val bottomGlow = Offset(size.width * 0.85f, size.height * 0.88f)
+            drawCircle(
+                brush =
+                    Brush.radialGradient(
+                        colors = listOf(slideAccent.copy(alpha = if (isDark) 0.18f else 0.11f), Color.Transparent),
+                        center = topGlow,
+                        radius = size.width * 0.82f,
+                    ),
+                radius = size.width * 0.82f,
+                center = topGlow,
+            )
+            drawCircle(
+                brush =
+                    Brush.radialGradient(
+                        colors = listOf(tertiary.copy(alpha = if (isDark) 0.12f else 0.08f), Color.Transparent),
+                        center = bottomGlow,
+                        radius = size.width * 0.65f,
+                    ),
+                radius = size.width * 0.65f,
+                center = bottomGlow,
+            )
+        }
+
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding(),
             contentAlignment = Alignment.Center,
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .widthIn(max = 640.dp)
-                    .padding(horizontal = AuxioSpace.lg, vertical = AuxioSpace.md),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .widthIn(max = 560.dp)
+                        .padding(horizontal = AuxioSpace.lg, vertical = AuxioSpace.md),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // Top step counter + Skip button
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    AdaptiveBadge(
-                        text = stringResource(
-                            R.string.tour_step_fmt,
-                            pagerState.currentPage + 1,
-                            TOUR_PAGE_COUNT,
-                        ),
+                TourTopBar(
+                    currentStep = pagerState.currentPage + 1,
+                    totalSteps = TOUR_PAGE_COUNT,
+                    accent = slideAccent,
+                    isDark = isDark,
+                    reduceMotion = reduceMotion,
+                    onSkip = onFinish,
+                )
+
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                ) { page ->
+                    val pageOffset = (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
+                    val absOffset = abs(pageOffset).coerceIn(0f, 1f)
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    if (!reduceMotion) {
+                                        alpha = 1f - absOffset * 0.35f
+                                        val s = 0.96f + (1f - absOffset) * 0.04f
+                                        scaleX = s
+                                        scaleY = s
+                                    }
+                                }
+                                .verticalScroll(rememberScrollState()),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        when (page) {
+                            0 ->
+                                WelcomeStage(
+                                    isDark = isDark,
+                                    accent = slideAccent,
+                                    selectedLanguage = settings.appLanguage,
+                                    onSelectLanguage = onSelectLanguage,
+                                )
+                            1 -> LibraryPlaybackStage(isDark = isDark, accent = slideAccent)
+                            2 -> SmartAudioStage(isDark = isDark, accent = slideAccent)
+                            else ->
+                                AppearanceSetupStage(
+                                    selectedStyle = settings.visualStyle,
+                                    selectedThemeMode = settings.themeMode,
+                                    onSelectStyle = onSelectStyle,
+                                    onSelectThemeMode = onSelectThemeMode,
+                                )
+                        }
+                    }
+                }
+
+                TourStepDots(
+                    currentPage = pagerState.currentPage,
+                    pageCount = TOUR_PAGE_COUNT,
+                    accent = slideAccent,
+                )
+
+                TourNavigationFooter(
+                    currentPage = pagerState.currentPage,
+                    pageCount = TOUR_PAGE_COUNT,
+                    onBack = {
+                        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
+                    },
+                    onNext = {
+                        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                    },
+                    onFinish = onFinish,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TourTopBar(
+    currentStep: Int,
+    totalSteps: Int,
+    accent: Color,
+    isDark: Boolean,
+    reduceMotion: Boolean,
+    onSkip: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .clip(CircleShape)
+                    .background(accent.copy(alpha = if (isDark) 0.16f else 0.10f))
+                    .border(0.75.dp, accent.copy(alpha = 0.28f), CircleShape)
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+        ) {
+            AnimatedContent(
+                targetState = currentStep,
+                transitionSpec = {
+                    if (reduceMotion) {
+                        fadeIn(tween(1)) togetherWith fadeOut(tween(1))
+                    } else {
+                        (fadeIn(tween(180)) + slideInVertically { it / 2 }) togetherWith
+                            (fadeOut(tween(120)) + slideOutVertically { -it / 2 })
+                    }
+                },
+                label = "tour_step_counter",
+            ) { step ->
+                Text(
+                    text = stringResource(R.string.tour_step_fmt, step, totalSteps),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontFeatureSettings = "tnum",
+                    ),
+                    color = accent,
+                )
+            }
+        }
+
+        Box(
+            modifier =
+                Modifier
+                    .heightIn(min = 48.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onSkip)
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                    .testTag("tour_skip_button"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = stringResource(R.string.tour_skip),
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TourStepDots(
+    currentPage: Int,
+    pageCount: Int,
+    accent: Color,
+) {
+    Row(
+        modifier = Modifier.padding(vertical = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(pageCount) { idx ->
+            val active = currentPage == idx
+            val width by animateDpAsState(
+                targetValue = if (active) 28.dp else 8.dp,
+                animationSpec = spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
+                label = "tour_dot_w",
+            )
+            val dotColor by animateColorAsState(
+                targetValue = if (active) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f),
+                animationSpec = tween(200),
+                label = "tour_dot_c",
+            )
+            Box(
+                modifier =
+                    Modifier
+                        .height(8.dp)
+                        .width(width)
+                        .clip(CircleShape)
+                        .background(dotColor),
+            )
+        }
+    }
+}
+
+@Composable
+private fun TourNavigationFooter(
+    currentPage: Int,
+    pageCount: Int,
+    onBack: () -> Unit,
+    onNext: () -> Unit,
+    onFinish: () -> Unit,
+) {
+    val isLast = currentPage == pageCount - 1
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (currentPage > 0) {
+            AdaptiveButton(
+                onClick = onBack,
+                variant = InkletVariant.Outline,
+                cornerRadius = 26.dp,
+                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
+                modifier = Modifier.weight(1f).testTag("tour_back_button"),
+                seed = 3101,
+            ) {
+                Text(
+                    text = stringResource(R.string.tour_back),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+
+        AdaptiveButton(
+            onClick = if (isLast) onFinish else onNext,
+            variant = InkletVariant.Solid,
+            cornerRadius = 26.dp,
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
+            modifier =
+                Modifier
+                    .weight(if (currentPage > 0) 1.55f else 1f)
+                    .testTag(if (isLast) "tour_start_button" else "tour_next_button"),
+            seed = 3102,
+        ) {
+            Text(
+                text = stringResource(if (isLast) R.string.tour_start else R.string.tour_next),
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WelcomeStage(
+    isDark: Boolean,
+    accent: Color,
+    selectedLanguage: AppLanguage,
+    onSelectLanguage: (AppLanguage) -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = AuxioSpace.md),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
+        Box(
+            modifier = Modifier.size(152.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val c = Offset(size.width / 2f, size.height / 2f)
+                drawCircle(
+                    color = accent.copy(alpha = if (isDark) 0.22f else 0.16f),
+                    radius = size.minDimension * 0.48f,
+                    center = c,
+                    style = Stroke(width = 1.dp.toPx()),
+                )
+                drawCircle(
+                    color = accent.copy(alpha = if (isDark) 0.34f else 0.24f),
+                    radius = size.minDimension * 0.40f,
+                    center = c,
+                    style = Stroke(width = 1.25.dp.toPx()),
+                )
+            }
+            Image(
+                painter =
+                    painterResource(
+                        if (isDark) R.drawable.auxio_ink_icon_dark
+                        else R.drawable.auxio_ink_icon_art_1798451257212,
+                    ),
+                contentDescription = stringResource(R.string.app_name),
+                contentScale = ContentScale.Crop,
+                modifier =
+                    Modifier
+                        .size(104.dp)
+                        .clip(CircleShape)
+                        .border(1.5.dp, accent.copy(alpha = 0.40f), CircleShape),
+            )
+        }
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.tour_welcome_title),
+                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.tour_welcome_desc),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = AuxioSpace.sm),
+            )
+        }
+
+        val options =
+            listOf(
+                AppLanguage.ARABIC to stringResource(R.string.set_lang_ar),
+                AppLanguage.ENGLISH to stringResource(R.string.set_lang_en),
+                AppLanguage.SYSTEM to stringResource(R.string.set_lang_system),
+            )
+        AdaptiveCard(
+            modifier = Modifier.fillMaxWidth(),
+            containerColor = MaterialTheme.colorScheme.surface,
+            ink = MaterialTheme.colorScheme.outlineVariant,
+            cornerRadius = 22.dp,
+            seed = 3110,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                options.forEach { (lang, label) ->
+                    TourLanguagePill(
+                        label = label,
+                        selected = selectedLanguage == lang,
+                        accent = accent,
+                        isDark = isDark,
+                        onClick = { onSelectLanguage(lang) },
+                        modifier = Modifier.weight(1f).testTag("tour_lang_${lang.name.lowercase()}"),
                     )
-                    TextButton(
-                        onClick = onFinish,
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag("tour_skip_button"),
+                }
+            }
+        }
+
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            TourBadgePill(stringResource(R.string.tour_pill_offline), accent, isDark)
+            TourBadgePill(stringResource(R.string.tour_pill_private), accent, isDark)
+            TourBadgePill(stringResource(R.string.tour_pill_widget), accent, isDark)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LibraryPlaybackStage(
+    isDark: Boolean,
+    accent: Color,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = AuxioSpace.sm),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.tour_library_title),
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.tour_library_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+
+        AdaptiveCard(
+            modifier = Modifier.fillMaxWidth(),
+            containerColor = MaterialTheme.colorScheme.surface,
+            ink = MaterialTheme.colorScheme.outlineVariant,
+            cornerRadius = 24.dp,
+            seed = 3120,
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    TourIconFrame(AuxioIcon.LibraryMusic, accent, isDark)
+                    FlowRow(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        TourBadgePill(stringResource(R.string.lbl_songs), accent, isDark)
+                        TourBadgePill(stringResource(R.string.lbl_albums), accent, isDark)
+                        TourBadgePill(stringResource(R.string.lbl_artists), accent, isDark)
+                        TourBadgePill(stringResource(R.string.lbl_genres), accent, isDark)
+                        TourBadgePill(stringResource(R.string.lbl_playlists), accent, isDark)
+                    }
+                }
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        TourFeatureTile(
+                            icon = AuxioIcon.Equalizer,
+                            label = stringResource(R.string.tour_feat_eq),
+                            accent = accent,
+                            isDark = isDark,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TourFeatureTile(
+                            icon = AuxioIcon.Tune,
+                            label = stringResource(R.string.tour_feat_playback),
+                            accent = accent,
+                            isDark = isDark,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        TourFeatureTile(
+                            icon = AuxioIcon.Timer,
+                            label = stringResource(R.string.tour_feat_queue),
+                            accent = accent,
+                            isDark = isDark,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TourFeatureTile(
+                            icon = AuxioIcon.MusicNote,
+                            label = stringResource(R.string.tour_feat_widget),
+                            accent = accent,
+                            isDark = isDark,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SmartAudioStage(
+    isDark: Boolean,
+    accent: Color,
+) {
+    val demoCategories =
+        remember {
+            listOf(
+                AudioDeviceVisualCategory.TWS_IN_EAR,
+                AudioDeviceVisualCategory.OVER_EAR,
+                AudioDeviceVisualCategory.SMART_DISPLAY_CASE,
+                AudioDeviceVisualCategory.SPEAKER,
+            )
+        }
+    var categoryIdx by remember { mutableIntStateOf(0) }
+    var caseOpen by remember { mutableStateOf(true) }
+    val currentCategory = demoCategories[categoryIdx % demoCategories.size]
+    val view = LocalView.current
+
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = AuxioSpace.sm),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.tour_audio_title),
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.tour_audio_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+
+        // Card 1: AirPods & Bluetooth battery telemetry + interactive device preview
+        AdaptiveCard(
+            modifier = Modifier.fillMaxWidth(),
+            containerColor = MaterialTheme.colorScheme.surface,
+            ink = MaterialTheme.colorScheme.outlineVariant,
+            cornerRadius = 24.dp,
+            seed = 3130,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(116.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(accent.copy(alpha = if (isDark) 0.14f else 0.09f))
+                            .border(0.75.dp, accent.copy(alpha = 0.28f), RoundedCornerShape(20.dp))
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                            ) {
+                                LiquidGlassHaptics.tap(view)
+                                caseOpen = !caseOpen
+                                categoryIdx = (categoryIdx + 1) % demoCategories.size
+                            }
+                            .testTag("tour_bt_visual_preview"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AudioDeviceVisual(
+                        category = currentCategory,
+                        state =
+                            DeviceVisualState(
+                                connected = true,
+                                isCaseOpen = caseOpen,
+                                earbudsOut = true,
+                            ),
+                        interactiveTilt = true,
+                        modifier = Modifier.fillMaxSize().padding(10.dp),
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.tour_bt_title),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = stringResource(R.string.tour_bt_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TourBadgePill(
+                        label = stringResource(R.string.tour_bt_sample_battery),
+                        accent = accent,
+                        isDark = isDark,
+                    )
+                    Text(
+                        text = stringResource(R.string.tour_bt_hint),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = accent,
+                    )
+                }
+            }
+        }
+
+        // Card 2: Protected Recitation & 300% Stepped Headroom
+        AdaptiveCard(
+            modifier = Modifier.fillMaxWidth(),
+            containerColor = MaterialTheme.colorScheme.surface,
+            ink = MaterialTheme.colorScheme.outlineVariant,
+            cornerRadius = 24.dp,
+            seed = 3131,
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    TourIconFrame(AuxioIcon.GraphicEq, accent, isDark)
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         Text(
-                            text = stringResource(R.string.tour_skip),
+                            text = stringResource(R.string.tour_quran_title),
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = stringResource(R.string.tour_quran_desc),
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
 
-                // Swipeable tour slides
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                ) { page ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState()),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        when (page) {
-                            0 -> WelcomeLanguageSlide(
-                                isDark = isDark,
-                                reduceMotion = settings.reduceMotion,
-                                selectedLanguage = settings.appLanguage,
-                                onSelectLanguage = onSelectLanguage,
-                            )
-                            1 -> LibraryPlaybackSlide()
-                            2 -> BluetoothIntelligenceSlide()
-                            3 -> RecitationAndBoostSlide()
-                            else -> StylePickerSlide(
-                                selectedStyle = settings.visualStyle,
-                                selectedThemeMode = settings.themeMode,
-                                onSelectStyle = onSelectStyle,
-                                onSelectThemeMode = onSelectThemeMode,
-                            )
-                        }
-                    }
-                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
 
-                // Animated page indicators
                 Row(
-                    modifier = Modifier.padding(vertical = AuxioSpace.md),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.Top,
                 ) {
-                    repeat(TOUR_PAGE_COUNT) { idx ->
-                        val active = pagerState.currentPage == idx
-                        val width by animateDpAsState(
-                            targetValue = if (active) 28.dp else 8.dp,
-                            animationSpec = tween(220, easing = FastOutSlowInEasing),
-                            label = "tour_dot_w",
-                        )
-                        val color by animateColorAsState(
-                            targetValue = if (active) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.outlineVariant
-                            },
-                            animationSpec = tween(220),
-                            label = "tour_dot_c",
-                        )
-                        Box(
-                            modifier = Modifier
-                                .height(8.dp)
-                                .width(width)
-                                .clip(CircleShape)
-                                .background(color),
-                        )
-                    }
-                }
-
-                // Bottom navigation buttons
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(AuxioSpace.sm),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (pagerState.currentPage > 0) {
-                        AdaptiveButton(
-                            onClick = {
-                                scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
-                            },
-                            variant = InkletVariant.Outline,
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("tour_back_button"),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.tour_back),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-
-                    val isLast = pagerState.currentPage == TOUR_PAGE_COUNT - 1
-                    AdaptiveButton(
-                        onClick = {
-                            if (isLast) {
-                                onFinish()
-                            } else {
-                                scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
-                            }
-                        },
-                        variant = InkletVariant.Solid,
-                        modifier = Modifier
-                            .weight(if (pagerState.currentPage > 0) 1.6f else 1f)
-                            .testTag(if (isLast) "tour_start_button" else "tour_next_button"),
+                    TourIconFrame(AuxioIcon.VolumeUp, accent, isDark)
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Text(
-                            text = stringResource(if (isLast) R.string.tour_start else R.string.tour_next),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            text = stringResource(R.string.tour_boost_title),
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
+                        Text(
+                            text = stringResource(R.string.tour_boost_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            listOf("100%", "150%", "200%", "300%").forEachIndexed { idx, pct ->
+                                val stepAlpha = 0.08f + idx * 0.05f
+                                Box(
+                                    modifier =
+                                        Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(accent.copy(alpha = if (isDark) stepAlpha + 0.05f else stepAlpha))
+                                            .padding(vertical = 5.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = pct,
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontFeatureSettings = "tnum",
+                                        ),
+                                        color = accent,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -269,425 +825,176 @@ fun OnboardingTourOverlay(
 }
 
 @Composable
-private fun WelcomeLanguageSlide(
-    isDark: Boolean,
-    reduceMotion: Boolean,
-    selectedLanguage: AppLanguage,
-    onSelectLanguage: (AppLanguage) -> Unit,
-) {
-    val ringColor = MaterialTheme.colorScheme.primary
-    val pulse by if (reduceMotion) {
-        remember { mutableFloatStateOf(0.5f) }
-    } else {
-        rememberInfiniteTransition(label = "welcome_pulse").animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(2600, easing = LinearEasing),
-                repeatMode = RepeatMode.Restart,
-            ),
-            label = "welcome_ring",
-        )
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = AuxioSpace.md),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AuxioSpace.md),
-    ) {
-        Box(
-            modifier = Modifier.size(184.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val maxR = size.minDimension * 0.49f
-                val baseR = size.minDimension * 0.30f
-                val r1 = baseR + (maxR - baseR) * pulse
-                val r2 = baseR + (maxR - baseR) * ((pulse + 0.5f) % 1f)
-                drawCircle(
-                    color = ringColor.copy(alpha = (1f - pulse) * 0.32f),
-                    radius = r1,
-                    style = Stroke(width = 2.dp.toPx()),
-                )
-                drawCircle(
-                    color = ringColor.copy(alpha = (1f - ((pulse + 0.5f) % 1f)) * 0.25f),
-                    radius = r2,
-                    style = Stroke(width = 1.5.dp.toPx()),
-                )
-            }
-            Image(
-                painter = painterResource(
-                    if (isDark) R.drawable.auxio_ink_icon_dark
-                    else R.drawable.auxio_ink_icon_art_1798451257212,
-                ),
-                contentDescription = stringResource(R.string.app_name),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(104.dp)
-                    .clip(CircleShape)
-                    .border(1.5.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
-            )
-        }
-
-        Text(
-            text = stringResource(R.string.tour_welcome_title),
-            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onBackground,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = stringResource(R.string.tour_welcome_desc),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = AuxioSpace.sm),
-        )
-
-        Spacer(modifier = Modifier.height(AuxioSpace.xs))
-        val options = listOf(
-            AppLanguage.ARABIC to stringResource(R.string.set_lang_ar),
-            AppLanguage.ENGLISH to stringResource(R.string.set_lang_en),
-            AppLanguage.SYSTEM to stringResource(R.string.set_lang_system),
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(AuxioSpace.sm),
-        ) {
-            options.forEach { (lang, label) ->
-                TourSelectablePill(
-                    label = label,
-                    selected = selectedLanguage == lang,
-                    onClick = { onSelectLanguage(lang) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("tour_lang_${lang.name.lowercase()}"),
-                )
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun LibraryPlaybackSlide() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = AuxioSpace.md),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AuxioSpace.md),
-    ) {
-        AdaptiveCard(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(AuxioSpace.lg),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(AuxioSpace.md),
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    TourIconBubble(AuxioIcon.LibraryMusic)
-                    TourIconBubble(AuxioIcon.Search)
-                    TourIconBubble(AuxioIcon.QueueMusic)
-                }
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    AdaptiveBadge(stringResource(R.string.lbl_songs))
-                    AdaptiveBadge(stringResource(R.string.lbl_albums))
-                    AdaptiveBadge(stringResource(R.string.lbl_artists))
-                    AdaptiveBadge(stringResource(R.string.lbl_playlists))
-                }
-            }
-        }
-
-        Text(
-            text = stringResource(R.string.tour_library_title),
-            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onBackground,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = stringResource(R.string.tour_library_desc),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            AdaptiveBadge(stringResource(R.string.tour_chip_offline))
-            AdaptiveBadge(stringResource(R.string.tour_chip_media3))
-            AdaptiveBadge(stringResource(R.string.tour_chip_widget))
-        }
-    }
-}
-
-@Composable
-private fun BluetoothIntelligenceSlide() {
-    val demoCategories = remember {
-        listOf(
-            AudioDeviceVisualCategory.TWS_IN_EAR,
-            AudioDeviceVisualCategory.OVER_EAR,
-            AudioDeviceVisualCategory.SMART_DISPLAY_CASE,
-            AudioDeviceVisualCategory.SPEAKER,
-        )
-    }
-    var categoryIdx by remember { mutableStateOf(0) }
-    var caseOpen by remember { mutableStateOf(true) }
-    val currentCategory = demoCategories[categoryIdx % demoCategories.size]
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = AuxioSpace.md),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AuxioSpace.md),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(196.dp)
-                .clip(RoundedCornerShape(28.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(28.dp))
-                .clickable {
-                    caseOpen = !caseOpen
-                    categoryIdx = (categoryIdx + 1) % demoCategories.size
-                }
-                .testTag("tour_bt_visual_preview"),
-            contentAlignment = Alignment.Center,
-        ) {
-            AudioDeviceVisual(
-                category = currentCategory,
-                state = DeviceVisualState(
-                    connected = true,
-                    isCaseOpen = caseOpen,
-                    earbudsOut = true,
-                ),
-                interactiveTilt = true,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-            )
-        }
-        Text(
-            text = stringResource(R.string.tour_bt_hint),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        Text(
-            text = stringResource(R.string.tour_bt_title),
-            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onBackground,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = stringResource(R.string.tour_bt_desc),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-@Composable
-private fun RecitationAndBoostSlide() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = AuxioSpace.md),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AuxioSpace.md),
-    ) {
-        AdaptiveCard(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(AuxioSpace.lg),
-                horizontalArrangement = Arrangement.spacedBy(AuxioSpace.md),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TourIconBubble(AuxioIcon.GraphicEq)
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.tour_quran_title),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = stringResource(R.string.tour_quran_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-
-        AdaptiveCard(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(AuxioSpace.lg),
-                horizontalArrangement = Arrangement.spacedBy(AuxioSpace.md),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TourIconBubble(AuxioIcon.VolumeUp)
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        text = "100% → 150% → 200% → 300%",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = stringResource(R.string.tour_boost_note),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun StylePickerSlide(
+private fun AppearanceSetupStage(
     selectedStyle: AppVisualStyle,
     selectedThemeMode: ThemeMode,
     onSelectStyle: (AppVisualStyle) -> Unit,
     onSelectThemeMode: (ThemeMode) -> Unit,
 ) {
-    val styles = listOf(
-        AppVisualStyle.INKLET to stringResource(R.string.set_style_inklet),
-        AppVisualStyle.MATERIAL3 to stringResource(R.string.set_style_m3),
-        AppVisualStyle.LIQUID_GLASS to stringResource(R.string.set_style_liquid),
-        AppVisualStyle.BLUR_THEME to stringResource(R.string.set_style_blur),
-        AppVisualStyle.NOTHING_OS to stringResource(R.string.set_style_nothing),
-    )
-    val themes = listOf(
-        ThemeMode.LIGHT to stringResource(R.string.set_theme_light),
-        ThemeMode.DARK to stringResource(R.string.set_theme_dark),
-        ThemeMode.SYSTEM to stringResource(R.string.set_theme_auto),
-    )
-
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = AuxioSpace.md),
+        modifier = Modifier.fillMaxWidth().padding(vertical = AuxioSpace.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AuxioSpace.md),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        TourIconBubble(AuxioIcon.Palette, sizeDp = 64)
         Text(
             text = stringResource(R.string.tour_style_title),
-            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
         )
         Text(
             text = stringResource(R.string.tour_style_desc),
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            styles.forEach { (style, label) ->
-                TourSelectablePill(
-                    label = label,
-                    selected = selectedStyle == style,
-                    onClick = { onSelectStyle(style) },
-                    modifier = Modifier.testTag("tour_style_${style.name.lowercase()}"),
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(AuxioSpace.xs))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(AuxioSpace.sm),
-        ) {
-            themes.forEach { (mode, label) ->
-                TourSelectablePill(
-                    label = label,
-                    selected = selectedThemeMode == mode,
-                    onClick = { onSelectThemeMode(mode) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("tour_theme_${mode.name.lowercase()}"),
-                )
-            }
-        }
+        Spacer(modifier = Modifier.height(2.dp))
+        AppearanceModeSelector(
+            selectedMode = selectedThemeMode,
+            onSelect = onSelectThemeMode,
+        )
+        VisualStylePreviewGrid(
+            selectedStyle = selectedStyle,
+            onSelect = onSelectStyle,
+        )
     }
 }
 
 @Composable
-private fun TourIconBubble(
+private fun TourIconFrame(
     icon: AuxioIcon,
-    sizeDp: Int = 52,
+    accent: Color,
+    isDark: Boolean,
 ) {
     Box(
-        modifier = Modifier
-            .size(sizeDp.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer),
+        modifier =
+            Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(accent.copy(alpha = if (isDark) 0.18f else 0.11f)),
         contentAlignment = Alignment.Center,
     ) {
         AuxioThemedIcon(
             icon = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size((sizeDp * 0.48f).dp),
+            tint = accent,
+            modifier = Modifier.size(20.dp),
         )
     }
 }
 
 @Composable
-private fun TourSelectablePill(
+private fun TourFeatureTile(
+    icon: AuxioIcon,
+    label: String,
+    accent: Color,
+    isDark: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier =
+            modifier
+                .clip(RoundedCornerShape(14.dp))
+                .background(
+                    if (isDark) Color.White.copy(alpha = 0.05f)
+                    else Color.Black.copy(alpha = 0.035f),
+                )
+                .padding(horizontal = 10.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        AuxioThemedIcon(
+            icon = icon,
+            contentDescription = null,
+            tint = accent,
+            modifier = Modifier.size(18.dp),
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun TourBadgePill(
+    label: String,
+    accent: Color,
+    isDark: Boolean,
+) {
+    Box(
+        modifier =
+            Modifier
+                .clip(CircleShape)
+                .background(accent.copy(alpha = if (isDark) 0.16f else 0.10f))
+                .border(0.75.dp, accent.copy(alpha = 0.24f), CircleShape)
+                .padding(horizontal = 10.dp, vertical = 5.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = FontWeight.SemiBold,
+                fontFeatureSettings = "tnum",
+            ),
+            color = accent,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun TourLanguagePill(
     label: String,
     selected: Boolean,
+    accent: Color,
+    isDark: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(AuxioRadius.md)
+    val view = LocalView.current
+    val bg by animateColorAsState(
+        targetValue = if (selected) accent.copy(alpha = if (isDark) 0.24f else 0.14f) else Color.Transparent,
+        animationSpec = tween(180),
+        label = "tour_pill_bg",
+    )
+    val fg by animateColorAsState(
+        targetValue = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = tween(180),
+        label = "tour_pill_fg",
+    )
+    val shape = remember { RoundedCornerShape(16.dp) }
+
     Box(
-        modifier = modifier
-            .heightIn(min = 48.dp)
-            .clip(shape)
-            .background(
-                if (selected) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.surfaceVariant,
-            )
-            .border(
-                width = 1.dp,
-                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                shape = shape,
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+        modifier =
+            modifier
+                .heightIn(min = 48.dp)
+                .clip(shape)
+                .background(bg)
+                .then(
+                    if (selected) Modifier.border(1.dp, accent.copy(alpha = 0.45f), shape)
+                    else Modifier,
+                )
+                .clickable(
+                    role = Role.RadioButton,
+                    onClick = {
+                        LiquidGlassHaptics.tap(view)
+                        onClick()
+                    },
+                )
+                .semantics { this.selected = selected }
+                .padding(horizontal = 10.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelLarge.copy(
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            ),
+            color = fg,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

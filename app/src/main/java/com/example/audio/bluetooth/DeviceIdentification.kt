@@ -14,18 +14,38 @@ import com.example.audio.visual.DeviceClassificationHint
 object DeviceIdentification {
     @SuppressLint("MissingPermission")
     fun isAudioDevice(device: BluetoothDevice): Boolean {
-        val btClass = runCatching { device.bluetoothClass }.getOrNull() ?: return false
-        val major = btClass.majorDeviceClass
+        val btClass = runCatching { device.bluetoothClass }.getOrNull()
+        val major = btClass?.majorDeviceClass ?: 0
         if (major == BluetoothClass.Device.Major.AUDIO_VIDEO) return true
-        val uuids = runCatching { device.uuids }.getOrNull() ?: return false
-        return uuids.any { uuid ->
-            val s = uuid.uuid.toString().uppercase()
-            s.startsWith("0000110B") || // A2DP Sink
-                s.startsWith("0000110D") || // Advanced Audio Distribution
-                s.startsWith("0000111E") || // Handsfree
-                s.startsWith("00001108") || // Headset
-                s.startsWith("0000180F")    // Battery Service (commonly on BLE headsets)
+        val uuids = runCatching { device.uuids }.getOrNull().orEmpty()
+        if (uuids.any { uuid ->
+                val s = uuid.uuid.toString().uppercase()
+                s.startsWith("0000110B") || // A2DP Sink
+                    s.startsWith("0000110D") || // Advanced Audio Distribution
+                    s.startsWith("0000111E") || // Handsfree
+                    s.startsWith("00001108") || // Headset
+                    s.startsWith("0000180F")    // Battery Service (commonly on BLE headsets)
+            }
+        ) {
+            return true
         }
+        val name = runCatching { device.name }.getOrNull().orEmpty().lowercase()
+        return name.contains("airpod") ||
+            name.contains("beats") ||
+            name.contains("powerbeats") ||
+            name.contains("buds") ||
+            name.contains("earbud") ||
+            name.contains("freebuds") ||
+            name.contains("ear (") ||
+            name.contains("headphone") ||
+            name.contains("headset") ||
+            name.contains("soundcore") ||
+            name.contains("liberty") ||
+            name.contains("bose") ||
+            name.contains("wh-") ||
+            name.contains("wf-") ||
+            name.contains("tws") ||
+            name.contains("speaker")
     }
 
     @SuppressLint("MissingPermission")

@@ -13,6 +13,7 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.bluetooth.le.BluetoothLeScanner
 import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanFilter
 import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
 import android.content.BroadcastReceiver
@@ -209,7 +210,7 @@ class BluetoothDeviceIntelligenceEngine(
         val enabled = adapter?.isEnabled == true
         val nowMs = System.currentTimeMillis()
 
-        if (!permitted || !enabled || adapter == null) {
+        if (!permitted || !enabled) {
             lastActiveAddress = null
             lastInEarState = null
             _state.value = _state.value.copy(
@@ -278,8 +279,9 @@ class BluetoothDeviceIntelligenceEngine(
                 recordsDirty = true
             }
 
-            val battery = batteryEngine.buildSnapshot(address, isConnected, isActive, allowProximityFallback, nowMs)
-            val protoSubHint = batteryEngine.getProtocolSubHint(address, isActive, allowProximityFallback, nowMs)
+            val battery = batteryEngine.buildSnapshot(address, hwName, isConnected, allowProximityFallback, nowMs)
+            val protoSubHint = batteryEngine.getProtocolSubHint(address, hwName, allowProximityFallback, nowMs)
+            val detectedModel = batteryEngine.getDetectedModelName(address, hwName, allowProximityFallback, nowMs)
             val hint = DeviceIdentification.buildHint(
                 device = device,
                 audioOutput = matchingOutput,
@@ -312,6 +314,7 @@ class BluetoothDeviceIntelligenceEngine(
                 audio = audioCaps,
                 visualSpec = visualSpec,
                 userVisualOverride = record?.visualOverride,
+                detectedModelName = detectedModel,
                 lastSeenMs = updatedRecord.lastSeenMs,
             )
         }.sortedWith(
@@ -338,17 +341,21 @@ class BluetoothDeviceIntelligenceEngine(
             lastScanAtMs = nowMs,
         )
 
-        if (requestBleScan && active != null) {
-            candidates[active.address]?.let { activeBt ->
-                batteryEngine.readGattBatteryService(activeBt) { scheduleRefresh() }
+        if (requestBleScan) {
+            // Probe GATT Battery Services on connected devices (multi-instance BAS) and run
+            // a focused BLE burst scan even before A2DP/AudioDeviceInfo finishes matching.
+            candidates.values.filter { dev ->
+                a2dpConnected.any { it.address == dev.address } || hfpConnected.any { it.address == dev.address }
+            }.forEach { dev ->
+                batteryEngine.readGattBatteryService(dev) { scheduleRefresh() }
             }
-            startPassiveBleBurstScan(durationMs = 10_000L)
+            startPassiveBleBurstScan(durationMs = 15_000L)
         }
     }
 
-    /** Short, battery-friendly BLE burst scan (never continuous polling). */
+    /** Short, battery-friendly BLE burst scan targeted at Apple AirPods/Beats and Fast Pair frames. */
     @SuppressLint("MissingPermission")
-    fun startPassiveBleBurstScan(durationMs: Long = 10_000L) {
+    fun startPassiveBleBurstScan(durationMs: Long = 15_000L) {
         if (!hasScanPermission() || !isAdapterEnabled()) return
         val scanner: BluetoothLeScanner = bluetoothManager?.adapter?.bluetoothLeScanner ?: return
         stopBleScan()
@@ -366,15 +373,33 @@ class BluetoothDeviceIntelligenceEngine(
         val settings = ScanSettings.Builder()
             .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
             .build()
+        val filters = listOf(
+            ScanFilter.Builder()
+                .setManufacturerData(ProximityPairingProtocolPlugin.MANUFACTURER_ID, byteArrayOf())
+                .build(),
+            ScanFilter.Builder()
+                .setServiceData(FastPairBatteryProtocolPlugin.FAST_PAIR_UUID, byteArrayOf())
+                .build(),
+        )
 
-        runCatching {
-            scanner.startScan(null, settings, callback)
+        val started = runCatching {
+            scanner.startScan(filters, settings, callback)
+            true
+        }.getOrElse {
+            // Fallback for OEM stacks that reject empty serviceData masks in ScanFilter.
+            runCatching {
+                scanner.startScan(null, settings, callback)
+                true
+            }.getOrDefault(false)
+        }
+
+        if (started) {
             _state.value = _state.value.copy(isBleScanning = true)
             bleScanStopJob = scope.launch {
                 delay(durationMs)
                 stopBleScan()
             }
-        }.onFailure {
+        } else {
             bleScanCallback = null
             _state.value = _state.value.copy(isBleScanning = false)
         }

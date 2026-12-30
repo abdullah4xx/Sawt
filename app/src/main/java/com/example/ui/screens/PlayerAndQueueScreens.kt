@@ -100,7 +100,6 @@ import com.example.ui.theme.LocalAppVisualStyle
 import com.example.ui.theme.LocalBlurAmbientState
 import com.example.ui.theme.LocalBlurHazeState
 import com.example.ui.theme.LocalLiquidState
-import com.example.ui.theme.NothingDotBackdrop
 import com.example.ui.theme.liquidGlass
 import com.example.ui.theme.liquidTouchPointTracker
 import dev.chrisbanes.haze.hazeSource
@@ -127,22 +126,7 @@ fun NowPlayingScreen(
     val isM3 = style == AppVisualStyle.MATERIAL3
     val isLiquid = style == AppVisualStyle.LIQUID_GLASS
     val isBlur = style == AppVisualStyle.BLUR_THEME
-    val isNothing = style == AppVisualStyle.NOTHING_OS
     val playerLiquidState = if (isLiquid) rememberLayerBackdrop() else null
-
-    if (isNothing && song != null) {
-        NothingNowPlayingScreen(
-            song = song,
-            playbackState = playbackState,
-            favoriteIds = favoriteIds,
-            sleepTimerRemainingSec = sleepTimerRemainingSec,
-            viewModel = viewModel,
-            onClose = onClose,
-            onOpenQueue = onOpenQueue,
-            modifier = modifier,
-        )
-        return
-    }
 
     if (isBlur && song != null) {
         BlurNowPlayingScreen(
@@ -751,9 +735,6 @@ fun QueueScreen(
                 }
             } else {
             Box(modifier = Modifier.fillMaxSize()) {
-                if (visualStyle == AppVisualStyle.NOTHING_OS) {
-                    NothingDotBackdrop(modifier = Modifier.fillMaxSize())
-                }
                 if (isLiquid && queueLiquidState != null) {
                     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
                     LiquidGlassBackdropCanvas(
