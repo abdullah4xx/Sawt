@@ -76,6 +76,7 @@ import com.example.ui.theme.AdaptiveButton
 import com.example.ui.theme.AdaptiveCard as InkletCard
 import com.example.ui.theme.AdaptiveDivider as InkletDivider
 import com.example.ui.theme.AdaptiveToggle as InkletToggle
+import com.example.ui.theme.AppBackgroundCard
 import com.example.ui.theme.AppLanguage
 import com.example.ui.theme.AppLanguageManager
 import com.example.ui.theme.AppVisualStyle
@@ -565,6 +566,13 @@ private fun UiSettingsPage(
                     onSelect = { chosen ->
                         viewModel.updateSettings { it.copy(visualStyle = chosen) }
                     },
+                )
+            }
+            item(key = "app_background_card") {
+                Spacer(modifier = Modifier.height(AuxioSpace.xs))
+                AppBackgroundCard(
+                    style = settings.visualStyle,
+                    modifier = Modifier.testTag("setting_app_background"),
                 )
             }
             item(key = "sec_display") {
