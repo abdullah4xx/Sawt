@@ -127,7 +127,7 @@ jobs:
             if [ -n "$PREV_TAG" ]; then
               echo "### What changed"
               echo
-              git log --no-merges --pretty='- %s' "$PREV_TAG..HEAD" 2>/dev/null | grep -v '\[skip release\]' | grep -v '^$' | head -40 || true
+              git log --no-merges --pretty='- %s' "$PREV_TAG..HEAD" 2>/dev/null | grep -v '\[skip release\]' | grep -v '^$' | head -12 || true
               echo
             fi
             echo "Sawt-update.apk is the build the app downloads for itself; Sawt-$VERSION.apk is the universal build the website hands out."
