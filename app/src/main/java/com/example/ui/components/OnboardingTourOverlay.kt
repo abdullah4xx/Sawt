@@ -792,16 +792,18 @@ private fun SmartAudioStage(
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
-                            listOf("100%", "150%", "200%", "300%").forEachIndexed { idx, pct ->
-                                val stepAlpha = 0.08f + idx * 0.05f
+                            listOf("100%", "150%", "200%", "300%", "400%").forEachIndexed { idx, pct ->
+                                val isUltra = idx == 4
+                                val stepColor = if (isUltra) Color(0xFF00C8FF) else accent
+                                val stepAlpha = 0.08f + idx * 0.045f
                                 Box(
                                     modifier =
                                         Modifier
                                             .weight(1f)
                                             .clip(RoundedCornerShape(10.dp))
-                                            .background(accent.copy(alpha = if (isDark) stepAlpha + 0.05f else stepAlpha))
+                                            .background(stepColor.copy(alpha = if (isDark) stepAlpha + 0.05f else stepAlpha))
                                             .padding(vertical = 5.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
@@ -811,7 +813,7 @@ private fun SmartAudioStage(
                                             fontWeight = FontWeight.SemiBold,
                                             fontFeatureSettings = "tnum",
                                         ),
-                                        color = accent,
+                                        color = if (isUltra) Color(0xFF00B894) else accent,
                                         maxLines = 1,
                                     )
                                 }

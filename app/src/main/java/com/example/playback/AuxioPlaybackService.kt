@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.media.audiofx.LoudnessEnhancer
 import android.os.Build
 import android.os.Bundle
 import androidx.core.app.NotificationCompat
@@ -73,9 +72,10 @@ class AuxioPlaybackService : MediaSessionService() {
     private var mainPlayer: ExoPlayer? = null
     private var tailPlayer: ExoPlayer? = null
 
-    private var loudnessEnhancer: LoudnessEnhancer? = null
-    private var enhancerSessionId: Int = C.AUDIO_SESSION_ID_UNSET
+    private val mainBoostEngine = SmoothVolumeBoostEngine()
     private var currentBoostPercent: Int = 100
+    private var activeAppliedBoost: Float = 100f
+    private var boostRampJob: Job? = null
 
     private var crossfadeSec: Int = 0
     private var baseGain: Float = 1f
@@ -568,6 +568,15 @@ class AuxioPlaybackService : MediaSessionService() {
                 .build()
         tailPlayer = tail
 
+        val tailBoostEngine =
+            if (currentBoostPercent > 100 && tail.audioSessionId > 0) {
+                SmoothVolumeBoostEngine().apply {
+                    apply(tail.audioSessionId, currentBoostPercent.toFloat())
+                }
+            } else {
+                null
+            }
+
         tail.setMediaItem(outgoingItem, outgoingPositionMs)
         tail.playbackParameters = player.playbackParameters
         tail.volume = baseGain
@@ -598,6 +607,7 @@ class AuxioPlaybackService : MediaSessionService() {
                     }
                 } finally {
                     player.volume = baseGain
+                    runCatching { tailBoostEngine?.release() }
                     runCatching {
                         tail.stop()
                         tail.release()
@@ -625,38 +635,30 @@ class AuxioPlaybackService : MediaSessionService() {
     }
 
     private fun applyVolumeBoost(audioSessionId: Int, boostPercent: Int) {
-        val clamped = boostPercent.coerceIn(100, 300)
+        val clamped = boostPercent.coerceIn(100, 400)
         currentBoostPercent = clamped
         if (audioSessionId == C.AUDIO_SESSION_ID_UNSET || audioSessionId <= 0) return
 
-        if (enhancerSessionId != audioSessionId) {
-            runCatching { loudnessEnhancer?.release() }
-            loudnessEnhancer = null
-            enhancerSessionId = audioSessionId
+        val target = clamped.toFloat()
+        val start = activeAppliedBoost
+        boostRampJob?.cancel()
+        if (kotlin.math.abs(target - start) < 1f) {
+            activeAppliedBoost = target
+            mainBoostEngine.apply(audioSessionId, target)
+            return
         }
 
-        val gainMb =
-            when {
-                clamped <= 100 -> 0
-                clamped <= 150 -> 600
-                clamped <= 200 -> 1000
-                else -> 1500
-            }
-
-        runCatching {
-            if (gainMb <= 0) {
-                loudnessEnhancer?.apply {
-                    setTargetGain(0)
-                    enabled = false
+        boostRampJob =
+            serviceScope.launch {
+                val steps = 7
+                for (i in 1..steps) {
+                    val frac = i / steps.toFloat()
+                    val interpolated = start + (target - start) * frac
+                    activeAppliedBoost = interpolated
+                    mainBoostEngine.apply(audioSessionId, interpolated)
+                    if (i < steps) delay(20L)
                 }
-            } else {
-                val enhancer =
-                    loudnessEnhancer
-                        ?: LoudnessEnhancer(audioSessionId).also { loudnessEnhancer = it }
-                enhancer.setTargetGain(gainMb)
-                enhancer.enabled = true
             }
-        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? =
@@ -664,6 +666,8 @@ class AuxioPlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         stopWidgetTicker()
+        boostRampJob?.cancel()
+        boostRampJob = null
         favoritesObserverJob?.cancel()
         favoritesObserverJob = null
         if (timeAndConfigReceiverRegistered) {
@@ -673,9 +677,7 @@ class AuxioPlaybackService : MediaSessionService() {
         stopCrossfadeWatcher()
         cancelActiveCrossfade()
         serviceScope.cancel()
-        runCatching { loudnessEnhancer?.release() }
-        loudnessEnhancer = null
-        enhancerSessionId = C.AUDIO_SESSION_ID_UNSET
+        mainBoostEngine.release()
         mediaSession?.run {
             player.removeListener(playerListener)
             player.release()

@@ -54,7 +54,12 @@ class SettingsRepository(private val context: Context) {
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val CUSTOM_WALLPAPER_PATH = stringPreferencesKey("custom_wallpaper_path")
         val CUSTOM_WALLPAPER_DIM = floatPreferencesKey("custom_wallpaper_dim")
+        val CUSTOM_WALLPAPER_ENABLED = booleanPreferencesKey("custom_wallpaper_enabled")
+        val CUSTOM_WALLPAPER_ALL_THEMES = booleanPreferencesKey("custom_wallpaper_all_themes")
     }
+
+    private fun resolveWallpaperPreference(prefs: Preferences): String =
+        prefs[Keys.CUSTOM_WALLPAPER_PATH]?.takeUnless { it == "bundled://cosmic_nebula" } ?: ""
 
     val settings: Flow<AuxioSettings> =
         context.auxioDataStore.data.map { prefs ->
@@ -96,8 +101,10 @@ class SettingsRepository(private val context: Context) {
                         ?: AppLanguageManager.getSavedLanguage(context),
                 onboardingCompleted =
                     (prefs[Keys.ONBOARDING_COMPLETED] ?: false) || isFirstInstallOnboardingDone(),
-                customWallpaperPath = prefs[Keys.CUSTOM_WALLPAPER_PATH] ?: "",
+                customWallpaperPath = resolveWallpaperPreference(prefs),
                 customWallpaperDim = (prefs[Keys.CUSTOM_WALLPAPER_DIM] ?: 0.25f).coerceIn(0f, 0.78f),
+                customWallpaperEnabled = prefs[Keys.CUSTOM_WALLPAPER_ENABLED] ?: true,
+                customWallpaperAllThemes = prefs[Keys.CUSTOM_WALLPAPER_ALL_THEMES] ?: true,
             )
         }
 
@@ -141,8 +148,10 @@ class SettingsRepository(private val context: Context) {
                             ?: AppLanguageManager.getSavedLanguage(context),
                     onboardingCompleted =
                         (prefs[Keys.ONBOARDING_COMPLETED] ?: false) || isFirstInstallOnboardingDone(),
-                    customWallpaperPath = prefs[Keys.CUSTOM_WALLPAPER_PATH] ?: "",
+                    customWallpaperPath = resolveWallpaperPreference(prefs),
                     customWallpaperDim = (prefs[Keys.CUSTOM_WALLPAPER_DIM] ?: 0.25f).coerceIn(0f, 0.78f),
+                    customWallpaperEnabled = prefs[Keys.CUSTOM_WALLPAPER_ENABLED] ?: true,
+                    customWallpaperAllThemes = prefs[Keys.CUSTOM_WALLPAPER_ALL_THEMES] ?: true,
                 )
             val next = transform(current)
             prefs[Keys.THEME_MODE] = next.themeMode.name
@@ -169,6 +178,8 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.ONBOARDING_COMPLETED] = next.onboardingCompleted
             prefs[Keys.CUSTOM_WALLPAPER_PATH] = next.customWallpaperPath
             prefs[Keys.CUSTOM_WALLPAPER_DIM] = next.customWallpaperDim.coerceIn(0f, 0.78f)
+            prefs[Keys.CUSTOM_WALLPAPER_ENABLED] = next.customWallpaperEnabled
+            prefs[Keys.CUSTOM_WALLPAPER_ALL_THEMES] = next.customWallpaperAllThemes
         }
     }
 }

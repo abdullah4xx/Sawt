@@ -132,6 +132,8 @@ data class AuxioSettings(
     val onboardingCompleted: Boolean = false,
     val customWallpaperPath: String = "",
     val customWallpaperDim: Float = 0.25f,
+    val customWallpaperEnabled: Boolean = true,
+    val customWallpaperAllThemes: Boolean = true,
 )
 
 enum class SmartPlaylistType(val key: String) {

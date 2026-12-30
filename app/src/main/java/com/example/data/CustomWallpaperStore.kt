@@ -19,6 +19,27 @@ object CustomWallpaperStore {
     private const val MAX_EDGE_PX = 1920
     private const val JPEG_QUALITY = 88
 
+    fun resolveModel(path: String): File? =
+        if (path.isBlank()) null
+        else File(path).takeIf { it.exists() && it.length() > 0L }
+
+    /**
+     * Computes a readability veil alpha calibrated for both Light and Dark themes:
+     * - Light mode protects dark text over dark sky regions (64%..90% pearl veil).
+     * - Dark mode tames bright highlights while keeping starry detail vivid (28%..86% obsidian veil).
+     */
+    fun effectiveVeilAlpha(
+        dim: Float,
+        darkProgress: Float,
+    ): Float {
+        val clampedDim = dim.coerceIn(0f, 0.78f)
+        val norm = clampedDim / 0.78f
+        val lightAlpha = 0.64f + norm * 0.26f
+        val darkAlpha = 0.28f + norm * 0.58f
+        val d = darkProgress.coerceIn(0f, 1f)
+        return lightAlpha + (darkAlpha - lightAlpha) * d
+    }
+
     suspend fun saveFromUri(
         context: Context,
         uri: Uri,

@@ -24,7 +24,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import java.io.File
+import com.example.data.CustomWallpaperStore
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -90,12 +90,7 @@ fun BlurAmbientBackdrop(
 ) {
     val d = LocalLiquidDarkProgress.current.coerceIn(0f, 1f)
     val wallpaperPath = LocalCustomWallpaperPath.current
-    val wallpaperDim = LocalCustomWallpaperDim.current.coerceIn(0f, 0.78f)
-    val wallpaperFile =
-        remember(wallpaperPath) {
-            if (wallpaperPath.isBlank()) null
-            else File(wallpaperPath).takeIf { it.exists() && it.length() > 0L }
-        }
+    val hasCustomWallpaper = remember(wallpaperPath) { CustomWallpaperStore.resolveModel(wallpaperPath) != null }
     val topTone = lerp(Color(0xFFEEF2FC), Color(0xFF070912), d)
     val midTone = lerp(Color(0xFFF3F0FC), Color(0xFF0B0E1D), d)
     val bottomTone = lerp(Color(0xFFEAF1FA), Color(0xFF060811), d)
@@ -116,7 +111,7 @@ fun BlurAmbientBackdrop(
                 ),
             ),
     ) {
-        if (wallpaperFile == null) {
+        if (!hasCustomWallpaper) {
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val pA = ambientState?.phaseA?.value ?: 0f
                 val pB = ambientState?.phaseB?.value ?: 0f
@@ -195,37 +190,57 @@ fun BlurAmbientBackdrop(
                     center = c4,
                 )
             }
+        } else {
+            CustomWallpaperBackdrop(modifier = Modifier.fillMaxSize())
         }
-        if (wallpaperFile != null) {
-            val context = LocalContext.current
-            AsyncImage(
-                model =
-                    remember(wallpaperFile, context) {
-                        ImageRequest.Builder(context)
-                            .data(wallpaperFile)
-                            .crossfade(true)
-                            .build()
-                    },
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-            // Adaptive frosted veil keeps light/dark text legible over any photo
-            val veilBase = lerp(Color(0xFFF4F6FA), Color(0xFF080A10), d)
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .background(veilBase.copy(alpha = wallpaperDim))
-                        .background(
-                            Brush.verticalGradient(
-                                0f to veilBase.copy(alpha = (wallpaperDim * 0.45f).coerceIn(0f, 0.40f)),
-                                0.5f to Color.Transparent,
-                                1f to veilBase.copy(alpha = (wallpaperDim * 0.55f).coerceIn(0f, 0.45f)),
-                            ),
+    }
+}
+
+/**
+ * Renders either a bundled preset drawable or a user-selected wallpaper file with an
+ * adaptive frosted readability veil tuned for both Light and Dark themes.
+ */
+@Composable
+fun CustomWallpaperBackdrop(
+    modifier: Modifier = Modifier,
+    edgeVignetteScale: Float = 1f,
+) {
+    val wallpaperPath = LocalCustomWallpaperPath.current
+    val wallpaperModel = remember(wallpaperPath) { CustomWallpaperStore.resolveModel(wallpaperPath) } ?: return
+    val d = LocalLiquidDarkProgress.current.coerceIn(0f, 1f)
+    val wallpaperDim = LocalCustomWallpaperDim.current.coerceIn(0f, 0.78f)
+    val veilAlpha = CustomWallpaperStore.effectiveVeilAlpha(dim = wallpaperDim, darkProgress = d)
+    val context = LocalContext.current
+    val veilBase = lerp(Color(0xFFF3F5F9), Color(0xFF07090F), d)
+    val topVignette = (0.14f + wallpaperDim * 0.28f * edgeVignetteScale).coerceIn(0f, 0.42f)
+    val bottomVignette = (0.18f + wallpaperDim * 0.34f * edgeVignetteScale).coerceIn(0f, 0.48f)
+
+    Box(modifier = modifier) {
+        AsyncImage(
+            model =
+                remember(wallpaperModel, context) {
+                    ImageRequest.Builder(context)
+                        .data(wallpaperModel)
+                        .crossfade(true)
+                        .build()
+                },
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(veilBase.copy(alpha = veilAlpha))
+                    .background(
+                        Brush.verticalGradient(
+                            0f to veilBase.copy(alpha = topVignette),
+                            0.48f to Color.Transparent,
+                            1f to veilBase.copy(alpha = bottomVignette),
                         ),
-            )
-        }
+                    ),
+        )
     }
 }
 

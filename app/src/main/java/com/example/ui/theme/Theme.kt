@@ -215,6 +215,8 @@ fun AuxioInkTheme(
     animateThemeChanges: Boolean = true,
     customWallpaperPath: String = "",
     customWallpaperDim: Float = 0.25f,
+    customWallpaperEnabled: Boolean = true,
+    customWallpaperAllThemes: Boolean = true,
     holdBoil: () -> Boolean = { false },
     content: @Composable () -> Unit,
 ) {
@@ -298,10 +300,17 @@ fun AuxioInkTheme(
             )
         }
     val calmMotion = remember { InkletMotion(boilFrameMillis = 600) }
+    val effectiveWallpaperPath =
+        resolveEffectiveWallpaperPath(
+            wallpaperPath = customWallpaperPath,
+            visualStyle = visualStyle,
+            enabled = customWallpaperEnabled,
+            allThemes = customWallpaperAllThemes,
+        )
     CompositionLocalProvider(
         LocalAppVisualStyle provides visualStyle,
         LocalAppReduceMotion provides reduceMotion,
-        LocalCustomWallpaperPath provides customWallpaperPath,
+        LocalCustomWallpaperPath provides effectiveWallpaperPath,
         LocalCustomWallpaperDim provides customWallpaperDim.coerceIn(0f, 0.78f),
         LocalLiquidState provides liquidState,
         LocalOverlayLiquidState provides overlayLiquidState,
@@ -401,6 +410,18 @@ fun AuxioButtonInkScope(content: @Composable () -> Unit) {
             )
         }
     InkletTheme(style = buttonStyle, content = content)
+}
+
+internal fun resolveEffectiveWallpaperPath(
+    wallpaperPath: String,
+    visualStyle: AppVisualStyle,
+    enabled: Boolean,
+    allThemes: Boolean,
+): String {
+    if (!enabled || wallpaperPath.isBlank()) return ""
+    val isGlassOrBlur =
+        visualStyle == AppVisualStyle.BLUR_THEME || visualStyle == AppVisualStyle.LIQUID_GLASS
+    return if (allThemes || isGlassOrBlur) wallpaperPath else ""
 }
 
 private fun Context.findActivity(): Activity? {

@@ -156,7 +156,7 @@
     <string name="about_highlight_bt">ذكاء أجهزة البلوتوث بقراءات بطارية حقيقية و14 مجسمًا أصليًا بدون شعارات</string>
     <string name="about_highlight_quran">حماية التلاوات القرآنية والأذكار داخل محرّك التشغيل نفسه</string>
     <string name="about_highlight_themes">4 أنماط تصميم متكاملة مع أيقونات تطبيق مطابقة بالوضعين الفاتح والداكن</string>
-    <string name="about_highlight_privacy">تشغيل محلي كامل مع مضاعفة الصوت حتى 300% وتحديثات موثّقة بـ SHA-256</string>
+    <string name="about_highlight_privacy">تشغيل محلي كامل مع مضاعفة الصوت حتى 400% وتحديثات موثّقة بـ SHA-256</string>
     <string name="about_links_title">المشروع والروابط</string>
     <string name="about_link_website">الموقع الرسمي</string>
     <string name="about_link_github">GitHub</string>
@@ -230,13 +230,14 @@
     <string name="notif_update_channel">تحديثات التطبيق</string>
     <string name="notif_update_title">الإصدار %1$s من Sawt جاهز</string>
     <string name="notif_update_body">اضغط لفتح صفحة التحديثات</string>
-    <string name="lbl_volume_boost" formatted="false">تضخيم الصوت (300%)</string>
-    <string name="set_volume_boost_desc" formatted="false">اضغط زر رفع الصوت عند 100% للرفع إلى 150% ثم 200% ثم 300%</string>
+    <string name="lbl_volume_boost" formatted="false">تضخيم الصوت (400%)</string>
+    <string name="set_volume_boost_desc" formatted="false">اضغط زر رفع الصوت عند 100% للرفع إلى 150% ثم 200% ثم 300% ثم 400%</string>
     <string name="lbl_volume_boost_active">تضخيم الصوت</string>
     <string name="lbl_volume_boost_tag">1.5× معزّز</string>
     <string name="lbl_volume_boost_turbo">2.0× مضاعف</string>
     <string name="lbl_volume_boost_max">3.0× أقصى قوة</string>
-    <string name="lbl_open_volume_bar" formatted="false">شريط الصوت (0%–300%)</string>
+    <string name="lbl_volume_boost_ultra">4.0× ألترا</string>
+    <string name="lbl_open_volume_bar" formatted="false">شريط الصوت (0%–400%)</string>
     <string name="fmt_volume_bar_desc">الحالي: %1$d%% • اضغط للتعديل</string>
     <string name="set_rest_settings">كل الإعدادات</string>
     <string name="lbl_smart_lists">قوائم ذكية</string>
@@ -413,16 +414,20 @@
 
     <!-- Custom wallpaper for Blur & Liquid Glass -->
     <string name="set_wallpaper_title">خلفية مخصصة</string>
-    <string name="set_wallpaper_desc">تظهر في ستايل البلور والليكود جلاس</string>
+    <string name="set_wallpaper_desc">تظهر خلف جميع الستايلات وبضبابية في البلور والليكود جلاس</string>
     <string name="set_wallpaper_pick">اختيار صورة</string>
     <string name="set_wallpaper_change">تغيير الصورة</string>
     <string name="set_wallpaper_remove">إزالة</string>
     <string name="set_wallpaper_dim">تعتيم الخلفية</string>
-    <string name="set_wallpaper_active_hint">مفعّلة الآن في البلور والليكود جلاس</string>
-    <string name="set_wallpaper_style_hint">تظهر تلقائيًا عند اختيار ستايل البلور أو الليكود جلاس</string>
+    <string name="set_wallpaper_active_hint">مفعّلة في جميع المظاهر</string>
+    <string name="set_wallpaper_style_hint">تظهر خلف جميع الستايلات تلقائيًا</string>
     <string name="set_wallpaper_error">تعذّر تحميل الصورة المختارة</string>
     <string name="set_wallpaper_default">التدرّج الافتراضي</string>
     <string name="set_wallpaper_custom_active">تم تعيين صورة مخصصة</string>
+    <string name="set_wallpaper_disabled_all">الخلفية متوقفة على كل الثيمات</string>
+    <string name="set_wallpaper_all_themes_title">تطبيق الخلفية على كل الثيمات</string>
+    <string name="set_wallpaper_all_themes_on">تظهر في الإنك والماتيريال 3 والبلور والليكود جلاس</string>
+    <string name="set_wallpaper_all_themes_off">تظهر في الليكود جلاس والبلور فقط</string>
     <string name="cd_wallpaper_preview">معاينة الخلفية</string>
 
     <!-- In-app updater -->

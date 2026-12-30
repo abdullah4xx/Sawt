@@ -105,10 +105,11 @@ import kotlin.math.exp
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-// Track partition geometry: 0..100% takes 48%, then 150%, 200%, 300% chambers take ~17.3% each.
-private const val FRAC_100 = 0.48f
-private const val FRAC_150 = 0.653f
-private const val FRAC_200 = 0.826f
+// Track partition geometry: 0..100% takes 40%, then 150%, 200%, 300%, 400% chambers take 15% each.
+private const val FRAC_100 = 0.40f
+private const val FRAC_150 = 0.55f
+private const val FRAC_200 = 0.70f
+private const val FRAC_300 = 0.85f
 
 private val DecelerateExpoEasing = AuxioMotion.DecelerateExpo
 private val AccelerateExitEasing = AuxioMotion.AccelerateExit
@@ -184,7 +185,7 @@ fun VolumeBoostOverlay(
         )
 
     val isBoosted = targetPercent > 100
-    val boostLevelIntensity = ((targetPercent - 100) / 200f).coerceIn(0f, 1f)
+    val boostLevelIntensity = ((targetPercent - 100) / 300f).coerceIn(0f, 1f)
 
     // Continuous harmonic energy shimmer when boosted
     val shimmerPhase =
@@ -281,7 +282,7 @@ fun VolumeBoostOverlay(
                 }
             }
         } else if (seqChanged && dir != 0) {
-            // Hitting 300% ceiling or 0% floor: snappy horizontal boundary rebound
+            // Hitting 400% ceiling or 0% floor: snappy horizontal boundary rebound
             launch {
                 boundaryKickX.snapTo(dir * 7f)
                 boundaryKickX.animateTo(
@@ -352,6 +353,7 @@ fun VolumeBoostOverlay(
                     targetValue =
                         when {
                             isBlur -> MaterialTheme.colorScheme.onSurface
+                            targetPercent >= 400 -> if (d >= 0.5f) Color(0xFF1DE9B6) else Color(0xFF00897B)
                             targetPercent >= 300 -> Color(0xFFFF5722)
                             targetPercent >= 200 -> Color(0xFFFF7A00)
                             isBoosted -> Color(0xFFFF9E00)
@@ -423,6 +425,7 @@ fun VolumeBoostOverlay(
                         ) {
                             val tierBucket =
                                 when {
+                                    targetPercent >= 400 -> 4
                                     targetPercent >= 300 -> 3
                                     targetPercent >= 200 -> 2
                                     else -> 1
@@ -431,11 +434,12 @@ fun VolumeBoostOverlay(
                                 animateColorAsState(
                                     targetValue =
                                         when {
-                                            isBlur && tierBucket == 3 ->
+                                            isBlur && tierBucket >= 3 ->
                                                 lerp(Color(0xFF141414), Color(0xFFFFFFFF), d)
                                             isBlur && tierBucket == 2 ->
                                                 lerp(Color(0x40000000), Color(0x47FFFFFF), d)
                                             isBlur -> lerp(Color(0x22000000), Color(0x2BFFFFFF), d)
+                                            tierBucket == 4 -> Color(0xFF00BFA5)
                                             tierBucket == 3 -> Color(0xFFFF4D00)
                                             tierBucket == 2 -> Color(0xFFFF7A00)
                                             else -> Color(0x36FF9800)
@@ -447,7 +451,7 @@ fun VolumeBoostOverlay(
                                 animateColorAsState(
                                     targetValue =
                                         when {
-                                            isBlur && tierBucket == 3 ->
+                                            isBlur && tierBucket >= 3 ->
                                                 lerp(Color.White, Color.Black, d)
                                             isBlur -> MaterialTheme.colorScheme.onSurface
                                             tierBucket >= 2 -> Color.White
@@ -456,11 +460,21 @@ fun VolumeBoostOverlay(
                                     animationSpec = tween(220, easing = DecelerateExpoEasing),
                                     label = "boost_badge_fg",
                                 )
+                            val badgeShape = remember { RoundedCornerShape(10.dp) }
+                            val ultraFireBrush =
+                                remember {
+                                    Brush.horizontalGradient(
+                                        listOf(Color(0xFF00C853), Color(0xFF00B8D4), Color(0xFF2962FF)),
+                                    )
+                                }
                             Box(
                                 modifier =
                                     Modifier
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(badgeBg)
+                                        .clip(badgeShape)
+                                        .then(
+                                            if (!isBlur && tierBucket == 4) Modifier.background(ultraFireBrush)
+                                            else Modifier.background(badgeBg),
+                                        )
                                         .padding(horizontal = 8.dp, vertical = 3.dp),
                             ) {
                                 AnimatedContent(
@@ -477,6 +491,7 @@ fun VolumeBoostOverlay(
                                     Text(
                                         text =
                                             when (tier) {
+                                                4 -> stringResource(R.string.lbl_volume_boost_ultra)
                                                 3 -> stringResource(R.string.lbl_volume_boost_max)
                                                 2 -> stringResource(R.string.lbl_volume_boost_turbo)
                                                 else -> stringResource(R.string.lbl_volume_boost_tag)
@@ -782,13 +797,25 @@ private fun HarmonicReactorVolumeBar(
         if (isBlurTheme) lerp(Color(0xFF0E0E0E), Color(0xFFF2F2F2), darkProgress)
         else Color(0xFFFF7043)
     val boost300Color =
-        if (isBlurTheme) lerp(Color(0xFF000000), Color(0xFFFFFFFF), darkProgress)
+        if (isBlurTheme) lerp(Color(0xFF050505), Color(0xFFF8F8F8), darkProgress)
         else Color(0xFFFF3D00)
+    val boost400Green =
+        if (isBlurTheme) lerp(Color(0xFF000000), Color(0xFFFFFFFF), darkProgress)
+        else Color(0xFF00E676)
+    val boost400Cyan =
+        if (isBlurTheme) lerp(Color(0xFF000000), Color(0xFFFFFFFF), darkProgress)
+        else Color(0xFF00E5FF)
+    val boost400Blue =
+        if (isBlurTheme) lerp(Color(0xFF000000), Color(0xFFFFFFFF), darkProgress)
+        else Color(0xFF2979FF)
 
     val cursorGlowColor =
-        if (isBlurTheme) lerp(Color(0xFF000000), Color(0xFFFFFFFF), darkProgress)
-        else if (targetFraction > FRAC_100) Color(0xFFFF6D00)
-        else MaterialTheme.colorScheme.primary
+        when {
+            isBlurTheme -> lerp(Color(0xFF000000), Color(0xFFFFFFFF), darkProgress)
+            targetFraction > FRAC_300 -> Color(0xFF00D6FF)
+            targetFraction > FRAC_100 -> Color(0xFFFF6D00)
+            else -> MaterialTheme.colorScheme.primary
+        }
 
     fun fractionToPercent(rawFraction: Float): Int {
         val f = rawFraction.coerceIn(0f, 1f)
@@ -797,14 +824,16 @@ private fun HarmonicReactorVolumeBar(
             f <= FRAC_100 -> ((f / FRAC_100) * 100f).roundToInt().coerceIn(0, 100)
             f <= (FRAC_100 + FRAC_150) * 0.5f -> 100
             f <= (FRAC_150 + FRAC_200) * 0.5f -> 150
-            f <= (FRAC_200 + 1f) * 0.5f -> 200
-            else -> 300
+            f <= (FRAC_200 + FRAC_300) * 0.5f -> 200
+            f <= (FRAC_300 + 1f) * 0.5f -> 300
+            else -> 400
         }
     }
 
     fun emitStepIfCrossed(pct: Int) {
         val bucket =
             when {
+                pct >= 400 -> 14
                 pct >= 300 -> 13
                 pct >= 200 -> 12
                 pct >= 150 -> 11
@@ -951,21 +980,22 @@ private fun HarmonicReactorVolumeBar(
                     )
                 }
 
-                // 3. Sculpted High-Output Boost Chambers (150%, 200%, 300%)
+                // 3. Sculpted High-Output Boost Chambers (150%, 200%, 300%, and 400% Green-Blue Fire Ultra)
                 if (boostFeatureEnabled) {
                     val gap = 4.dp.toPx()
-                    val chamberStarts = listOf(FRAC_100, FRAC_150, FRAC_200)
-                    val chamberEnds = listOf(FRAC_150, FRAC_200, 1f)
-                    val chamberColors =
+                    val chamberStarts = listOf(FRAC_100, FRAC_150, FRAC_200, FRAC_300)
+                    val chamberEnds = listOf(FRAC_150, FRAC_200, FRAC_300, 1f)
+                    val chamberPalettes =
                         listOf(
-                            boost150Color to boost150Color,
-                            boost150Color to boost200Color,
-                            boost200Color to boost300Color,
+                            listOf(boost150Color, boost150Color),
+                            listOf(boost150Color, boost200Color),
+                            listOf(boost200Color, boost300Color),
+                            listOf(boost400Green, boost400Cyan, boost400Blue),
                         )
 
-                    for (idx in 0..2) {
+                    for (idx in 0..3) {
                         val cStart = size.width * chamberStarts[idx] + if (idx == 0) 2.dp.toPx() else gap / 2f
-                        val cEnd = size.width * chamberEnds[idx] - if (idx == 2) 4.dp.toPx() else gap / 2f
+                        val cEnd = size.width * chamberEnds[idx] - if (idx == 3) 4.dp.toPx() else gap / 2f
                         val cW = (cEnd - cStart).coerceAtLeast(4f)
 
                         val chamberFill = ((leadX - cStart) / cW).coerceIn(0f, 1f)
@@ -996,9 +1026,8 @@ private fun HarmonicReactorVolumeBar(
                                 }
                             clipPath(chamberPath) {
                                 val filledW = cW * chamberFill
-                                val (cColA, cColB) = chamberColors[idx]
                                 drawRect(
-                                    brush = Brush.horizontalGradient(listOf(cColA, cColB), cStart, cEnd),
+                                    brush = Brush.horizontalGradient(chamberPalettes[idx], cStart, cEnd),
                                     topLeft = Offset(cStart, cY),
                                     size = Size(filledW, cH),
                                 )
@@ -1112,15 +1141,22 @@ private fun SteppedTierPillsRow(
     reduceMotion: Boolean,
     onTapTier: (Int) -> Unit,
 ) {
-    // Clean proportional stepped pills aligned under 0-100%, 100%, 150%, 200%, 300%
+    // Clean proportional stepped pills aligned under 0-100%, 100%, 150%, 200%, 300%, 400% Ultra
     val tiers =
         listOf(
-            Triple(50, "0–100%", 0.30f),
-            Triple(100, "100%", 0.175f),
-            Triple(150, "150%", 0.175f),
-            Triple(200, "200%", 0.175f),
-            Triple(300, "300%", 0.175f),
+            Triple(50, "0–100%", 0.22f),
+            Triple(100, "100%", 0.15f),
+            Triple(150, "150%", 0.155f),
+            Triple(200, "200%", 0.155f),
+            Triple(300, "300%", 0.155f),
+            Triple(400, "400%", 0.165f),
         )
+    val ultraFireBrush =
+        remember {
+            Brush.horizontalGradient(
+                listOf(Color(0xFF00C853), Color(0xFF00B8D4), Color(0xFF2962FF)),
+            )
+        }
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -1133,7 +1169,8 @@ private fun SteppedTierPillsRow(
                     100 -> activePercent == 100
                     150 -> activePercent in 101..174
                     200 -> activePercent in 175..249
-                    else -> activePercent >= 250
+                    300 -> activePercent in 250..349
+                    else -> activePercent >= 350
                 }
             val isBoostTier = tapPct > 100
             val activeBg =
@@ -1141,6 +1178,7 @@ private fun SteppedTierPillsRow(
                     !selected -> Color.Transparent
                     isBlurTheme && tapPct >= 300 -> lerp(Color(0xFF141414), Color(0xFFFFFFFF), darkProgress)
                     isBlurTheme -> lerp(Color(0x1E000000), Color(0x2EFFFFFF), darkProgress)
+                    tapPct >= 400 -> Color(0xFF00BFA5)
                     tapPct >= 300 -> Color(0xFFFF4D00)
                     tapPct >= 200 -> Color(0xFFFF7A00)
                     isBoostTier -> Color(0x36FF9800)
@@ -1186,6 +1224,7 @@ private fun SteppedTierPillsRow(
                         ),
                 contentAlignment = Alignment.Center,
             ) {
+                val pillShape = RoundedCornerShape(10.dp)
                 Box(
                     modifier =
                         Modifier
@@ -1194,15 +1233,21 @@ private fun SteppedTierPillsRow(
                                 scaleX = pillScale
                                 scaleY = pillScale
                             }
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(pillBg)
+                            .clip(pillShape)
+                            .then(
+                                if (selected && !isBlurTheme && tapPct >= 400) {
+                                    Modifier.background(ultraFireBrush)
+                                } else {
+                                    Modifier.background(pillBg)
+                                },
+                            )
                             .then(
                                 if (selected) {
                                     Modifier.border(
                                         0.65.dp,
                                         if (isBlurTheme) lerp(Color(0x33000000), Color(0x3DFFFFFF), darkProgress)
                                         else pillFg.copy(alpha = 0.28f),
-                                        RoundedCornerShape(10.dp),
+                                        pillShape,
                                     )
                                 } else {
                                     Modifier
@@ -1215,7 +1260,7 @@ private fun SteppedTierPillsRow(
                         text = label,
                         style =
                             MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 10.5.sp,
+                                fontSize = 10.sp,
                                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
                                 fontFeatureSettings = "tnum",
                             ),
@@ -1230,11 +1275,12 @@ private fun SteppedTierPillsRow(
 }
 
 private fun percentToTrackFraction(effectivePercent: Int): Float {
-    val p = effectivePercent.coerceIn(0, 300)
+    val p = effectivePercent.coerceIn(0, 400)
     return when {
         p <= 100 -> (p / 100f) * FRAC_100
         p <= 150 -> FRAC_100 + ((p - 100f) / 50f) * (FRAC_150 - FRAC_100)
         p <= 200 -> FRAC_150 + ((p - 150f) / 50f) * (FRAC_200 - FRAC_150)
-        else -> FRAC_200 + ((p - 200f) / 100f) * (1f - FRAC_200)
+        p <= 300 -> FRAC_200 + ((p - 200f) / 100f) * (FRAC_300 - FRAC_200)
+        else -> FRAC_300 + ((p - 300f) / 100f) * (1f - FRAC_300)
     }.coerceIn(0f, 1f)
 }

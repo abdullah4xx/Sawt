@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -50,12 +51,14 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.R
 import com.example.data.AuxioSettings
+import com.example.data.CustomWallpaperStore
 import com.example.ui.AuxioViewModel
 import com.example.ui.components.AuxioTopBar
 import com.example.ui.components.creativeItemEntrance
 import com.example.ui.theme.AdaptiveButton
 import com.example.ui.theme.AdaptiveCard
 import com.example.ui.theme.AdaptiveSlider
+import com.example.ui.theme.AdaptiveToggle
 import com.example.ui.theme.AppBackground
 import com.example.ui.theme.AppVisualStyle
 import com.example.ui.theme.AuxioIcon
@@ -65,7 +68,6 @@ import com.example.ui.theme.BlurFloatingTopBarScaffold
 import com.example.ui.theme.LocalAppVisualStyle
 import com.example.ui.theme.LocalLiquidDarkProgress
 import dev.ggoggam.inklet.material3.InkletVariant
-import java.io.File
 
 @Composable
 internal fun UiSettingsPage(
@@ -132,6 +134,10 @@ internal fun UiSettingsPage(
                 WallpaperSettingsCard(
                     wallpaperPath = settings.customWallpaperPath,
                     wallpaperDim = settings.customWallpaperDim,
+                    wallpaperEnabled = settings.customWallpaperEnabled,
+                    onToggleEnabled = { enabled ->
+                        viewModel.updateSettings { it.copy(customWallpaperEnabled = enabled) }
+                    },
                     onPickWallpaper = { uri ->
                         val errMsg = context.getString(R.string.set_wallpaper_error)
                         AppBackground.remove(context)
@@ -149,11 +155,28 @@ internal fun UiSettingsPage(
                     modifier = Modifier.creativeItemEntrance(5),
                 )
             }
+            item(key = "custom_wallpaper_all_themes") {
+                SettingToggleRow(
+                    title = stringResource(R.string.set_wallpaper_all_themes_title),
+                    subtitle =
+                        stringResource(
+                            if (settings.customWallpaperAllThemes) R.string.set_wallpaper_all_themes_on
+                            else R.string.set_wallpaper_all_themes_off,
+                        ),
+                    checked = settings.customWallpaperAllThemes,
+                    onCheckedChange = { allThemes ->
+                        viewModel.updateSettings { it.copy(customWallpaperAllThemes = allThemes) }
+                    },
+                    testTag = "setting_wallpaper_all_themes",
+                    seed = 2051,
+                    modifier = Modifier.creativeItemEntrance(6),
+                )
+            }
             item(key = "sec_display") {
                 Spacer(modifier = Modifier.height(4.dp))
                 SettingSectionHeader(
                     title = stringResource(R.string.set_sec_display),
-                    modifier = Modifier.creativeItemEntrance(6),
+                    modifier = Modifier.creativeItemEntrance(7),
                 )
             }
             item(key = "round_covers") {
@@ -190,6 +213,8 @@ internal fun UiSettingsPage(
 private fun WallpaperSettingsCard(
     wallpaperPath: String,
     wallpaperDim: Float,
+    wallpaperEnabled: Boolean,
+    onToggleEnabled: (Boolean) -> Unit,
     onPickWallpaper: (Uri) -> Unit,
     onRemoveWallpaper: () -> Unit,
     onDimChange: (Float) -> Unit,
@@ -206,10 +231,9 @@ private fun WallpaperSettingsCard(
                 onPickWallpaper(uri)
             }
         }
-    val wallpaperFile =
+    val wallpaperModel =
         remember(wallpaperPath) {
-            if (wallpaperPath.isBlank()) null
-            else File(wallpaperPath).takeIf { it.exists() && it.length() > 0L }
+            CustomWallpaperStore.resolveModel(wallpaperPath)
         }
     var localDim by remember(wallpaperDim) { mutableFloatStateOf(wallpaperDim.coerceIn(0f, 0.78f)) }
     val thumbShape = remember { RoundedCornerShape(14.dp) }
@@ -243,25 +267,25 @@ private fun WallpaperSettingsCard(
                             .background(primary.copy(alpha = if (isDark) 0.16f else 0.10f))
                             .border(
                                 0.75.dp,
-                                if (wallpaperFile != null) primary.copy(alpha = 0.55f)
+                                if (wallpaperModel != null) primary.copy(alpha = 0.55f)
                                 else MaterialTheme.colorScheme.outlineVariant,
                                 thumbShape,
                             )
                             .clickable(onClick = pickPhoto),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (wallpaperFile != null) {
+                    if (wallpaperModel != null) {
                         AsyncImage(
                             model =
-                                remember(wallpaperFile, context) {
+                                remember(wallpaperModel, context) {
                                     ImageRequest.Builder(context)
-                                        .data(wallpaperFile)
+                                        .data(wallpaperModel)
                                         .crossfade(true)
                                         .build()
                                 },
                             contentDescription = stringResource(R.string.cd_wallpaper_preview),
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier.fillMaxSize().alpha(if (wallpaperEnabled) 1f else 0.45f),
                         )
                     } else {
                         AuxioThemedIcon(
@@ -287,8 +311,11 @@ private fun WallpaperSettingsCard(
                     Text(
                         text =
                             stringResource(
-                                if (wallpaperFile != null) R.string.set_wallpaper_custom_active
-                                else R.string.set_wallpaper_default,
+                                when {
+                                    !wallpaperEnabled -> R.string.set_wallpaper_disabled_all
+                                    wallpaperModel != null -> R.string.set_wallpaper_custom_active
+                                    else -> R.string.set_wallpaper_default
+                                },
                             ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -297,79 +324,92 @@ private fun WallpaperSettingsCard(
                     )
                 }
 
+                AdaptiveToggle(
+                    checked = wallpaperEnabled,
+                    onCheckedChange = onToggleEnabled,
+                    modifier = Modifier.testTag("wallpaper_enabled_toggle"),
+                    seed = 2047,
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 AdaptiveButton(
                     onClick = pickPhoto,
                     variant = InkletVariant.Outline,
                     cornerRadius = 14.dp,
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("wallpaper_pick_button"),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("wallpaper_pick_button"),
                     seed = 2049,
                 ) {
                     Text(
                         text =
                             stringResource(
-                                if (wallpaperFile != null) R.string.set_wallpaper_change
+                                if (wallpaperModel != null) R.string.set_wallpaper_change
                                 else R.string.set_wallpaper_pick,
                             ),
                         maxLines = 1,
                     )
                 }
-            }
-
-            AnimatedVisibility(
-                visible = wallpaperFile != null,
-                enter = expandVertically() + fadeIn(tween(200)),
-                exit = shrinkVertically() + fadeOut(tween(140)),
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(
-                                    if (isDark) Color.White.copy(alpha = 0.05f)
-                                    else Color.Black.copy(alpha = 0.035f),
-                                )
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.set_wallpaper_dim),
-                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                text = "${(localDim * 100f).toInt()}%",
-                                style = MaterialTheme.typography.labelMedium.copy(
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontFeatureSettings = "tnum",
-                                ),
-                                color = primary,
-                            )
-                        }
-                        AdaptiveSlider(
-                            value = localDim,
-                            onValueChange = { localDim = it.coerceIn(0f, 0.78f) },
-                            onValueChangeFinished = { onDimChange(localDim) },
-                            valueRange = 0f..0.78f,
-                            modifier = Modifier.fillMaxWidth().testTag("wallpaper_dim_slider"),
-                        )
-                    }
+                if (wallpaperModel != null) {
                     AdaptiveButton(
                         onClick = onRemoveWallpaper,
                         variant = InkletVariant.Outline,
                         cornerRadius = 14.dp,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("wallpaper_remove_button"),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("wallpaper_remove_button"),
                         seed = 2050,
                     ) {
                         Text(stringResource(R.string.set_wallpaper_remove), maxLines = 1)
                     }
+                }
+            }
+
+            AnimatedVisibility(
+                visible = wallpaperEnabled && wallpaperModel != null,
+                enter = expandVertically() + fadeIn(tween(200)),
+                exit = shrinkVertically() + fadeOut(tween(140)),
+            ) {
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(
+                                if (isDark) Color.White.copy(alpha = 0.05f)
+                                else Color.Black.copy(alpha = 0.035f),
+                            )
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.set_wallpaper_dim),
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = "${(localDim * 100f).toInt()}%",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.SemiBold,
+                                fontFeatureSettings = "tnum",
+                            ),
+                            color = primary,
+                        )
+                    }
+                    AdaptiveSlider(
+                        value = localDim,
+                        onValueChange = { localDim = it.coerceIn(0f, 0.78f) },
+                        onValueChangeFinished = { onDimChange(localDim) },
+                        valueRange = 0f..0.78f,
+                        modifier = Modifier.fillMaxWidth().testTag("wallpaper_dim_slider"),
+                    )
                 }
             }
         }

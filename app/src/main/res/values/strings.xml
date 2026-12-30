@@ -156,7 +156,7 @@
     <string name="about_highlight_bt">Bluetooth Audio Device Intelligence with real battery sources and 14 original device shapes</string>
     <string name="about_highlight_quran">Quran recitation safeguard enforced directly inside the playback engine</string>
     <string name="about_highlight_themes">Four cohesive visual styles (Inklet, Material 3, Liquid Glass, Blur) with matching icons</string>
-    <string name="about_highlight_privacy">Local-first playback with volume boost up to 300% and SHA-256 verified self-updates</string>
+    <string name="about_highlight_privacy">Local-first playback with volume boost up to 400% and SHA-256 verified self-updates</string>
     <string name="about_links_title">Project &amp; links</string>
     <string name="about_link_website">Website</string>
     <string name="about_link_github">GitHub</string>
@@ -230,13 +230,14 @@
     <string name="notif_update_channel">App updates</string>
     <string name="notif_update_title">Sawt %1$s is ready</string>
     <string name="notif_update_body">Tap to open the updates page</string>
-    <string name="lbl_volume_boost" formatted="false">Volume boost (300%)</string>
-    <string name="set_volume_boost_desc" formatted="false">Press Volume Up at 100% to boost to 150%, 200%, and 300%</string>
+    <string name="lbl_volume_boost" formatted="false">Volume boost (400%)</string>
+    <string name="set_volume_boost_desc" formatted="false">Press Volume Up at 100% to boost to 150%, 200%, 300%, and 400%</string>
     <string name="lbl_volume_boost_active">Volume Boost</string>
     <string name="lbl_volume_boost_tag">1.5× BOOST</string>
     <string name="lbl_volume_boost_turbo">2.0× TURBO</string>
-    <string name="lbl_volume_boost_max">3.0× ULTRA</string>
-    <string name="lbl_open_volume_bar" formatted="false">Volume bar (0%–300%)</string>
+    <string name="lbl_volume_boost_max">3.0× MAX</string>
+    <string name="lbl_volume_boost_ultra">4.0× ULTRA</string>
+    <string name="lbl_open_volume_bar" formatted="false">Volume bar (0%–400%)</string>
     <string name="fmt_volume_bar_desc">Current: %1$d%% • Tap to adjust</string>
     <string name="set_rest_settings">All settings</string>
     <string name="lbl_smart_lists">Smart lists</string>
@@ -399,8 +400,8 @@
 
     <string name="tour_quran_title">Quran &amp; adhan protection</string>
     <string name="tour_quran_desc">Recitations, adhan, ruqyah, and dua are never crossfaded or cut early.</string>
-    <string name="tour_boost_title">300% safe volume boost</string>
-    <string name="tour_boost_note">Stepped headroom up to 300% for quiet recordings.</string>
+    <string name="tour_boost_title">400% ultra volume boost</string>
+    <string name="tour_boost_note">Stepped headroom up to 400% Ultra for quiet recordings.</string>
 
     <string name="tour_style_title">Choose your look</string>
     <string name="tour_style_desc">Pick your light or dark mode and visual style—you can always change them later in Settings.</string>
@@ -413,16 +414,20 @@
 
     <!-- Custom wallpaper for Blur & Liquid Glass -->
     <string name="set_wallpaper_title">Custom wallpaper</string>
-    <string name="set_wallpaper_desc">Displayed across Blur and Liquid Glass themes</string>
+    <string name="set_wallpaper_desc">Displayed across all styles, frosted in Blur &amp; Liquid Glass</string>
     <string name="set_wallpaper_pick">Choose image</string>
     <string name="set_wallpaper_change">Change image</string>
     <string name="set_wallpaper_remove">Remove</string>
     <string name="set_wallpaper_dim">Overlay dim</string>
-    <string name="set_wallpaper_active_hint">Active in Blur &amp; Liquid Glass</string>
-    <string name="set_wallpaper_style_hint">Applies when using Blur or Liquid Glass style</string>
+    <string name="set_wallpaper_active_hint">Active across themes</string>
+    <string name="set_wallpaper_style_hint">Applies behind all visual styles</string>
     <string name="set_wallpaper_error">Couldn\'t load the selected image</string>
     <string name="set_wallpaper_default">Built-in gradient</string>
     <string name="set_wallpaper_custom_active">Custom image active</string>
+    <string name="set_wallpaper_disabled_all">Wallpaper disabled for all themes</string>
+    <string name="set_wallpaper_all_themes_title">Apply to all themes</string>
+    <string name="set_wallpaper_all_themes_on">Shown across Ink, Material 3, Blur &amp; Liquid Glass</string>
+    <string name="set_wallpaper_all_themes_off">Shown only in Blur &amp; Liquid Glass styles</string>
     <string name="cd_wallpaper_preview">Wallpaper preview</string>
 
     <!-- In-app updater -->

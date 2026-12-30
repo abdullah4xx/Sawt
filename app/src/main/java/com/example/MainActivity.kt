@@ -1,10 +1,7 @@
 package com.example
 
-import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
@@ -51,11 +48,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.LibraryLoadState
@@ -63,11 +61,7 @@ import com.example.data.MusicLibrary
 import com.example.ui.ActiveSheet
 import com.example.ui.AuxioViewModel
 import com.example.ui.RootDestination
-import com.example.update.EXTRA_OPEN_UPDATES
-import com.example.update.Updater
-import com.example.update.UpdateWorker
 import com.example.ui.SettingsCategory
-import androidx.compose.ui.zIndex
 import com.example.ui.components.AuxioDialogsHost
 import com.example.ui.components.CornerDockMenu
 import com.example.ui.components.LaunchIntroOverlay
@@ -83,10 +77,9 @@ import com.example.ui.screens.NowPlayingScreen
 import com.example.ui.screens.QueueScreen
 import com.example.ui.screens.SearchScreen
 import com.example.ui.screens.SettingsScreen
-import androidx.compose.foundation.Canvas
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import com.example.update.EXTRA_OPEN_UPDATES
+import com.example.update.UpdateWorker
+import com.example.update.Updater
 import com.example.ui.theme.AppBackground
 import com.example.ui.theme.AppBackgroundLayer
 import com.example.ui.theme.AppIconSwitcher
@@ -261,23 +254,28 @@ private fun AuxioInkApp(
         }
     }
 
-    val audioPermission =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            Manifest.permission.READ_MEDIA_AUDIO
-        } else {
-            Manifest.permission.READ_EXTERNAL_STORAGE
-        }
+    val audioPermission = remember { StartupPermissions.audioPermission() }
 
     val permissionLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            viewModel.onPermissionResult(granted)
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+            val audioGranted = results[audioPermission] ?: StartupPermissions.hasAudioPermission(context)
+            viewModel.onPermissionResult(audioGranted)
+            viewModel.onBluetoothPermissionsResult()
         }
 
-    LaunchedEffect(audioPermission) {
-        val granted =
-            ContextCompat.checkSelfPermission(context, audioPermission) ==
-                PackageManager.PERMISSION_GRANTED
-        viewModel.onPermissionResult(granted)
+    LaunchedEffect(Unit) {
+        viewModel.onPermissionResult(StartupPermissions.hasAudioPermission(context))
+    }
+
+    var startupPermissionsPrompted by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(settingsLoaded, showIntro, onboardingDone, settings.onboardingCompleted) {
+        if (settingsLoaded && !showIntro && (onboardingDone || settings.onboardingCompleted) && !startupPermissionsPrompted) {
+            startupPermissionsPrompted = true
+            val missing = StartupPermissions.missingPermissions(context)
+            if (missing.isNotEmpty()) {
+                permissionLauncher.launch(missing.toTypedArray())
+            }
+        }
     }
 
     val library = (libraryState as? LibraryLoadState.Ready)?.library ?: MusicLibrary()
@@ -319,6 +317,8 @@ private fun AuxioInkApp(
         animateThemeChanges = themeSettled,
         customWallpaperPath = settings.customWallpaperPath,
         customWallpaperDim = settings.customWallpaperDim,
+        customWallpaperEnabled = settings.customWallpaperEnabled,
+        customWallpaperAllThemes = settings.customWallpaperAllThemes,
         holdBoil = { touching },
     ) {
         val liquidState = LocalLiquidState.current
@@ -394,7 +394,11 @@ private fun AuxioInkApp(
                             )
                         }
                     }
-                    else -> Unit
+                    else -> {
+                        com.example.ui.theme.CustomWallpaperBackdrop(
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
                 }
                 }
             }
@@ -526,7 +530,11 @@ private fun AuxioInkApp(
                                             showFavoritesOnly = showFavoritesOnly,
                                             viewModel = viewModel,
                                             onRequestPermission = {
-                                                permissionLauncher.launch(audioPermission)
+                                                val missing = StartupPermissions.missingPermissions(context)
+                                                val targets =
+                                                    if (missing.isNotEmpty()) missing.toTypedArray()
+                                                    else arrayOf(audioPermission)
+                                                permissionLauncher.launch(targets)
                                             },
                                         )
                                     }

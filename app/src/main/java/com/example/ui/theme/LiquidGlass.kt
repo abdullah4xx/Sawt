@@ -47,7 +47,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -57,12 +56,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
-import androidx.compose.ui.platform.LocalContext
 import com.example.R
 import com.example.data.AuxioSettings
-import java.io.File
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.drawBackdrop
@@ -800,13 +795,6 @@ fun LiquidGlassBackdropCanvas(
     // Soft chalk-pearl (#F2F2F7 -> #E7E8EE) in Light and deep obsidian (#090A0E -> #14161D) in Dark
     // so Liquid Glass specular rims, shadows, and scrolled-row refraction pop cleanly.
     val d = LocalLiquidDarkProgress.current.coerceIn(0f, 1f)
-    val wallpaperPath = LocalCustomWallpaperPath.current
-    val wallpaperDim = LocalCustomWallpaperDim.current.coerceIn(0f, 0.78f)
-    val wallpaperFile =
-        remember(wallpaperPath) {
-            if (wallpaperPath.isBlank()) null
-            else File(wallpaperPath).takeIf { it.exists() && it.length() > 0L }
-        }
     val topTone = lerp(Color(0xFFF2F2F7), Color(0xFF090A0E), d)
     val bottomTone = lerp(Color(0xFFE7E8EE), Color(0xFF14161D), d)
     val bloomTint = lerp(Color(0xFFFFFFFF), Color(0xFF202534), d)
@@ -822,36 +810,10 @@ fun LiquidGlassBackdropCanvas(
                     ),
                 ),
     ) {
-        if (wallpaperFile != null) {
-            val context = LocalContext.current
-            AsyncImage(
-                model =
-                    remember(wallpaperFile, context) {
-                        ImageRequest.Builder(context)
-                            .data(wallpaperFile)
-                            .crossfade(true)
-                            .build()
-                    },
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-            // Sheer optical veil preserves real lens refraction while ensuring text contrast
-            val veilBase = lerp(Color(0xFFF2F4F8), Color(0xFF090A0F), d)
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .background(veilBase.copy(alpha = wallpaperDim))
-                        .background(
-                            Brush.verticalGradient(
-                                0f to veilBase.copy(alpha = (wallpaperDim * 0.40f).coerceIn(0f, 0.36f)),
-                                0.5f to Color.Transparent,
-                                1f to veilBase.copy(alpha = (wallpaperDim * 0.48f).coerceIn(0f, 0.40f)),
-                            ),
-                        ),
-            )
-        }
+        CustomWallpaperBackdrop(
+            modifier = Modifier.fillMaxSize(),
+            edgeVignetteScale = 0.88f,
+        )
     }
 }
 

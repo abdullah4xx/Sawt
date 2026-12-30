@@ -482,9 +482,9 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
             val effectiveStep = if (afterStep > beforeStep) afterStep else (beforeStep + 1).coerceAtMost(maxStep)
             applyBoostPercent(100, showHud = true, overrideSystemStep = effectiveStep, direction = 1)
         } else if (boostEnabled) {
-            // Stop at 100% when holding Vol+ from below 100%; each discrete press above 100% steps 150 -> 200 -> 300.
+            // Stop at 100% when holding Vol+ from below 100%; each discrete press above 100% steps 150 -> 200 -> 300 -> 400.
             if (isRepeat) {
-                showVolumeHud(direction = if (currentBoost >= 300) 1 else 0)
+                showVolumeHud(direction = if (currentBoost >= 400) 1 else 0)
                 return
             }
             val nextBoost =
@@ -492,7 +492,7 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
                     currentBoost < 150 -> 150
                     currentBoost < 200 -> 200
                     currentBoost < 300 -> 300
-                    else -> 300
+                    else -> 400
                 }
             applyBoostPercent(nextBoost, showHud = true, overrideSystemStep = maxStep, direction = 1)
         } else {
@@ -510,6 +510,7 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
             }
             val nextBoost =
                 when {
+                    currentBoost > 300 -> 300
                     currentBoost > 200 -> 200
                     currentBoost > 150 -> 150
                     else -> 100
@@ -527,7 +528,7 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
     fun setTargetVolumePercent(percent: Int) {
         val maxStep = (audioManager?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) ?: 15).coerceAtLeast(1)
         val boostEnabled = settings.value.volumeBoostEnabled
-        val maxAllowed = if (boostEnabled) 300 else 100
+        val maxAllowed = if (boostEnabled) 400 else 100
         val clamped = percent.coerceIn(0, maxAllowed)
         val prevEffective = _volumeState.value.effectivePercent
         val dir = if (clamped > prevEffective) 1 else if (clamped < prevEffective) -1 else 0
@@ -542,7 +543,8 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
                 when {
                     clamped < 175 -> 150
                     clamped < 250 -> 200
-                    else -> 300
+                    clamped < 350 -> 300
+                    else -> 400
                 }
             applyBoostPercent(snappedTier, showHud = true, overrideSystemStep = maxStep, direction = dir)
         }
@@ -622,7 +624,7 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
             lastVolumeOverrideAtMs = android.os.SystemClock.elapsedRealtime()
         }
         volumeEventSeq += 1L
-        val safeBoost = if (settings.value.volumeBoostEnabled) boostPercent.coerceIn(100, 300) else 100
+        val safeBoost = if (settings.value.volumeBoostEnabled) boostPercent.coerceIn(100, 400) else 100
         playbackController.setVolumeBoostPercent(safeBoost)
         _volumeState.value =
             readSystemVolumeSnapshot(
@@ -645,7 +647,7 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
         val maxStep = (audioManager?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) ?: 15).coerceAtLeast(1)
         val step = (overrideSystemStep ?: audioManager?.getStreamVolume(AudioManager.STREAM_MUSIC) ?: 0).coerceIn(0, maxStep)
         val systemPercent = ((step.toFloat() / maxStep.toFloat()) * 100f).let { kotlin.math.round(it).toInt() }.coerceIn(0, 100)
-        val activeBoost = if (step >= maxStep) boostPercent.coerceIn(100, 300) else 100
+        val activeBoost = if (step >= maxStep) boostPercent.coerceIn(100, 400) else 100
         val effective = if (step >= maxStep && activeBoost > 100) activeBoost else systemPercent
         return VolumeControlState(
             systemStep = step,
@@ -868,7 +870,12 @@ class AuxioViewModel(application: Application) : AndroidViewModel(application) {
                     previousPath = prevPath,
                 )
             if (savedPath != null) {
-                settingsRepository.update { it.copy(customWallpaperPath = savedPath) }
+                settingsRepository.update {
+                    it.copy(
+                        customWallpaperPath = savedPath,
+                        customWallpaperEnabled = true,
+                    )
+                }
                 onResult(true)
             } else {
                 onResult(false)

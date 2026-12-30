@@ -27,15 +27,118 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.security.SecureRandom
+import java.util.Random
 import kotlin.math.pow
 
 class PlaybackController(private val context: Context) {
+    internal data class QueuePlan(
+        val queue: List<Song>,
+        val startIndex: Int,
+        val originalQueue: List<Song>,
+        val shuffleActive: Boolean,
+    )
+
+    companion object ShuffleEngine {
+        internal fun buildInitialQueue(
+            songs: List<Song>,
+            startIndex: Int,
+            shuffleRequested: Boolean,
+            keepShuffle: Boolean,
+            currentlyShuffled: Boolean,
+            lastPlayedSongId: Long? = null,
+            random: Random = SecureRandom(),
+        ): QueuePlan {
+            if (songs.isEmpty()) {
+                return QueuePlan(emptyList(), -1, emptyList(), false)
+            }
+            val safeIndex = startIndex.coerceIn(0, songs.lastIndex)
+            val effectiveShuffle = shuffleRequested || (keepShuffle && currentlyShuffled)
+            return when {
+                shuffleRequested -> {
+                    val shuffled = songs.shuffled(random)
+                    val adjusted =
+                        if (shuffled.size > 1 && lastPlayedSongId != null && shuffled.first().id == lastPlayedSongId) {
+                            shuffled.drop(1) + shuffled.first()
+                        } else {
+                            shuffled
+                        }
+                    QueuePlan(
+                        queue = adjusted,
+                        startIndex = 0,
+                        originalQueue = songs,
+                        shuffleActive = true,
+                    )
+                }
+                effectiveShuffle -> {
+                    val chosen = songs[safeIndex]
+                    val remaining = songs.filterIndexed { i, _ -> i != safeIndex }.shuffled(random)
+                    QueuePlan(
+                        queue = listOf(chosen) + remaining,
+                        startIndex = 0,
+                        originalQueue = songs,
+                        shuffleActive = true,
+                    )
+                }
+                else -> {
+                    QueuePlan(
+                        queue = songs,
+                        startIndex = safeIndex,
+                        originalQueue = songs,
+                        shuffleActive = false,
+                    )
+                }
+            }
+        }
+
+        internal fun toggleShuffleQueue(
+            currentQueue: List<Song>,
+            originalQueue: List<Song>,
+            currentIndex: Int,
+            enableShuffle: Boolean,
+            random: Random = SecureRandom(),
+        ): QueuePlan {
+            if (currentQueue.isEmpty()) {
+                return QueuePlan(emptyList(), -1, originalQueue, enableShuffle)
+            }
+            val safeIdx = currentIndex.coerceIn(0, currentQueue.lastIndex)
+            val currentSong = currentQueue[safeIdx]
+            return if (enableShuffle) {
+                val remaining = currentQueue.filterIndexed { i, _ -> i != safeIdx }.shuffled(random)
+                val baseOriginal = if (originalQueue.size == currentQueue.size) originalQueue else currentQueue
+                QueuePlan(
+                    queue = listOf(currentSong) + remaining,
+                    startIndex = 0,
+                    originalQueue = baseOriginal,
+                    shuffleActive = true,
+                )
+            } else {
+                val baseIds = currentQueue.map { it.id }.toSet()
+                val restoredFromOriginal = originalQueue.filter { it.id in baseIds }
+                val restoredOriginalIds = restoredFromOriginal.map { it.id }.toSet()
+                val extraQueued = currentQueue.filter { it.id !in restoredOriginalIds }
+                val restored =
+                    if (restoredFromOriginal.isNotEmpty()) restoredFromOriginal + extraQueued
+                    else currentQueue
+                val restoredIdx = restored.indexOfFirst { it.id == currentSong.id }.coerceAtLeast(0)
+                QueuePlan(
+                    queue = restored,
+                    startIndex = restoredIdx,
+                    originalQueue = restored,
+                    shuffleActive = false,
+                )
+            }
+        }
+    }
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var mediaController: MediaController? = null
     private var tickerJob: Job? = null
     private var currentSettings = AuxioSettings()
     private var currentBoostPercent = 100
+    private var originalQueue: List<Song> = emptyList()
+    private var isShuffleActive: Boolean = false
     private val pendingActions = mutableListOf<(MediaController) -> Unit>()
 
     private val _state = MutableStateFlow(PlaybackState())
@@ -136,7 +239,7 @@ class PlaybackController(private val context: Context) {
     }
 
     fun setVolumeBoostPercent(percent: Int) {
-        val clamped = percent.coerceIn(100, 300)
+        val clamped = percent.coerceIn(100, 400)
         currentBoostPercent = clamped
         val existing = mediaController
         if (existing != null) {
@@ -157,18 +260,21 @@ class PlaybackController(private val context: Context) {
 
     fun playSongs(songs: List<Song>, startIndex: Int = 0, shuffle: Boolean = false) {
         if (songs.isEmpty()) return
-        val safeIndex = startIndex.coerceIn(0, songs.lastIndex)
-        val queueList =
-            if (shuffle) {
-                val chosen = songs[safeIndex]
-                listOf(chosen) + songs.filterIndexed { i, _ -> i != safeIndex }.shuffled()
-            } else {
-                songs
-            }
-        val targetIndex = if (shuffle) 0 else safeIndex
+        val plan =
+            ShuffleEngine.buildInitialQueue(
+                songs = songs,
+                startIndex = startIndex,
+                shuffleRequested = shuffle,
+                keepShuffle = currentSettings.keepShuffle,
+                currentlyShuffled = isShuffleActive,
+                lastPlayedSongId = _state.value.currentSong?.id,
+            )
+        originalQueue = plan.originalQueue
+        isShuffleActive = plan.shuffleActive
+        val queueList = plan.queue
+        val targetIndex = plan.startIndex
         val controller = mediaController
         val wasPaused = controller != null && !controller.isPlaying && currentSettings.rememberPause
-        val keepShuffle = currentSettings.keepShuffle && _state.value.shuffleEnabled
 
         _state.update {
             it.copy(
@@ -176,7 +282,7 @@ class PlaybackController(private val context: Context) {
                 currentIndex = targetIndex,
                 positionMs = 0L,
                 durationMs = queueList[targetIndex].durationMs,
-                shuffleEnabled = shuffle || keepShuffle,
+                shuffleEnabled = plan.shuffleActive,
                 isPlaying = !wasPaused,
             )
         }
@@ -184,7 +290,9 @@ class PlaybackController(private val context: Context) {
         withController { ctrl ->
             val items = queueList.map { it.toMediaItem() }
             ctrl.setMediaItems(items, targetIndex, 0L)
-            ctrl.shuffleModeEnabled = shuffle || keepShuffle
+            // PlaybackController manages the randomized queue order directly so ExoPlayer
+            // advances deterministically through the shuffled list shown in the Queue screen.
+            ctrl.shuffleModeEnabled = false
             ctrl.prepare()
             if (!wasPaused) ctrl.play()
             syncState()
@@ -325,15 +433,52 @@ class PlaybackController(private val context: Context) {
     }
 
     fun clearQueue() {
+        originalQueue = emptyList()
+        isShuffleActive = false
         mediaController?.stop()
         mediaController?.clearMediaItems()
         _state.value = PlaybackState()
     }
 
     fun toggleShuffle() {
-        val next = !_state.value.shuffleEnabled
-        mediaController?.shuffleModeEnabled = next
-        _state.update { it.copy(shuffleEnabled = next) }
+        val stateSnap = _state.value
+        val nextShuffle = !isShuffleActive
+        isShuffleActive = nextShuffle
+        val plan =
+            ShuffleEngine.toggleShuffleQueue(
+                currentQueue = stateSnap.queue,
+                originalQueue = originalQueue,
+                currentIndex = stateSnap.currentIndex,
+                enableShuffle = nextShuffle,
+            )
+        originalQueue = plan.originalQueue
+        _state.update {
+            it.copy(
+                queue = plan.queue,
+                currentIndex = plan.startIndex,
+                shuffleEnabled = nextShuffle,
+            )
+        }
+        val controller = mediaController ?: return
+        controller.shuffleModeEnabled = false
+        if (plan.queue.isEmpty() || controller.mediaItemCount == 0) return
+
+        val ctrlIdx = controller.currentMediaItemIndex.coerceIn(0, controller.mediaItemCount - 1)
+        if (ctrlIdx + 1 < controller.mediaItemCount) {
+            controller.removeMediaItems(ctrlIdx + 1, controller.mediaItemCount)
+        }
+        if (ctrlIdx > 0) {
+            controller.removeMediaItems(0, ctrlIdx)
+        }
+        val before = plan.queue.take(plan.startIndex).map { it.toMediaItem() }
+        val after = plan.queue.drop(plan.startIndex + 1).map { it.toMediaItem() }
+        if (before.isNotEmpty()) {
+            controller.addMediaItems(0, before)
+        }
+        if (after.isNotEmpty()) {
+            controller.addMediaItems(after)
+        }
+        syncState()
     }
 
     fun cycleRepeatMode() {
@@ -400,7 +545,7 @@ class PlaybackController(private val context: Context) {
                 isPlaying = controller.isPlaying,
                 positionMs = controller.currentPosition.coerceAtLeast(0L),
                 durationMs = duration,
-                shuffleEnabled = controller.shuffleModeEnabled,
+                shuffleEnabled = isShuffleActive,
                 repeatMode = repeat,
                 playbackSpeed = controller.playbackParameters.speed,
             )
