@@ -1,0 +1,144 @@
+name: Updater proof
+
+# Two checks on a real Android emulator, run after a release is published:
+#  - proof:  a previously released build finds the newest GitHub release by itself, downloads it in
+#            the background, posts its notification, the notification opens the updates screen, and
+#            the install finishes with the app reporting the new version.
+#  - stills: every design style's Now Playing screen, twice per style (so the motion can be
+#            measured), plus a photo set as the app background.
+# Screenshots and logs land in the "updater-proof" and "theme-stills" artifacts.
+
+on:
+  workflow_dispatch:
+    inputs:
+      old_apk_url:
+        description: "Previously released APK to start from (default: v1.0.3)"
+        required: false
+        default: "https://github.com/abdullah4xx/Sawt/releases/download/v1.0.3/Sawt-1.0.3.apk"
+
+permissions:
+  contents: write
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Download the previous release
+        env:
+          OLD_URL: ${{ inputs.old_apk_url }}
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          curl -sSL "$OLD_URL" -o old.apk
+          ls -l old.apk
+
+      - name: Run the proof on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          profile: pixel_6
+          arch: x86_64
+          disable-animations: true
+          script: |
+            cd "$GITHUB_WORKSPACE"
+            adb wait-for-device
+            for i in $(seq 1 40); do adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1 && break; sleep 5; done
+            python3 "$GITHUB_WORKSPACE/scripts/prove-updater.py" "$GITHUB_WORKSPACE/proof" "$GITHUB_WORKSPACE/old.apk"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: updater-proof
+          path: proof/
+          if-no-files-found: warn
+
+      - name: Publish the proof stills to the proof branch
+        if: always()
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "sawt-proof"
+          git config user.email "proof@sawt.local"
+          git checkout -B proof
+          git add -f proof
+          git commit -m "proof: updater run $GITHUB_RUN_ID" || true
+          git push -f origin proof
+
+  stills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Download the newest release APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          ASSET=$(gh release view --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.name | endswith(".apk")) | select(.name | contains("update") | not) | .url' | head -1)
+          echo "release asset: $ASSET"
+          gh api "$ASSET" -H "Accept: application/octet-stream" > app.apk
+          ls -l app.apk
+
+      - name: Seed a track and a photo
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p seed
+          ffmpeg -loglevel error -y -f lavfi -i "color=c=0x1b2a4a:s=600x600" -frames:v 1 seed/cover.png
+          ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=260:duration=40" -i seed/cover.png -map 0:a -map 1:v -c:a libmp3lame -b:a 192k -c:v mjpeg -id3v2_version 3 -metadata title="Amber Light" -metadata artist="Nour Ensemble" -metadata album="First Light" seed/1-amber-light.mp3
+          ffmpeg -loglevel error -y -f lavfi -i "gradients=s=1200x2400:c0=0x2b1b3a:c1=0xd98b4a:x0=0:y0=0:x1=1200:y1=2400" -frames:v 1 seed/sawt-bg.jpg || ffmpeg -loglevel error -y -f lavfi -i "color=c=0x3a2b4a:s=1200x2400" -frames:v 1 seed/sawt-bg.jpg
+          ls -l seed
+
+      - name: Capture the styles on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          profile: pixel_6
+          arch: x86_64
+          disable-animations: false
+          script: |
+            cd "$GITHUB_WORKSPACE"
+            adb wait-for-device
+            for i in $(seq 1 40); do adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1 && break; sleep 5; done
+            for i in $(seq 1 10); do adb install -r "$GITHUB_WORKSPACE/app.apk" && break; sleep 5; done
+            adb shell mkdir -p /sdcard/Music
+            adb shell mkdir -p /sdcard/Pictures
+            adb push "$GITHUB_WORKSPACE/seed/1-amber-light.mp3" /sdcard/Music/
+            adb push "$GITHUB_WORKSPACE/seed/sawt-bg.jpg" /sdcard/Pictures/
+            adb shell content call --uri content://media --method scan_volume --arg external_primary
+            sleep 12
+            python3 "$GITHUB_WORKSPACE/scripts/capture-themes.py" "$GITHUB_WORKSPACE/theme-stills"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: theme-stills
+          path: theme-stills/
+          if-no-files-found: warn
+
+      - name: Publish the stills to the stills branch
+        if: always()
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "sawt-proof"
+          git config user.email "proof@sawt.local"
+          git checkout -B stills
+          git add -f theme-stills
+          git commit -m "stills: run $GITHUB_RUN_ID" || true
+          git push -f origin stills
