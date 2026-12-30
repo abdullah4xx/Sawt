@@ -87,6 +87,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.example.ui.theme.AppBackground
+import com.example.ui.theme.AppBackgroundLayer
 import com.example.ui.theme.AppIconSwitcher
 import com.example.ui.theme.AppLanguageManager
 import com.example.ui.theme.AppVisualStyle
@@ -132,6 +134,7 @@ class MainActivity : ComponentActivity() {
             openUpdatesRequest.value += 1
         }
         Updater.adoptDownloaded(applicationContext)
+        AppBackground.load(applicationContext)
         Updater.maybeCheck(applicationContext)
         UpdateWorker.schedule(applicationContext)
         setContent {
@@ -336,6 +339,25 @@ private fun AuxioInkApp(
                 label = "backdrop_style_crossfade",
                 modifier = Modifier.fillMaxSize(),
             ) { activeStyle ->
+                if (AppBackground.uri != null) {
+                    // A photo the user picked is the backdrop itself, tagged as the haze and liquid
+                    // source, so the blur and glass surfaces refract the photo instead of covering it.
+                    AppBackgroundLayer(
+                        style = activeStyle,
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .then(
+                                    when {
+                                        activeStyle == AppVisualStyle.BLUR_THEME && blurHazeState != null ->
+                                            Modifier.hazeSource(blurHazeState)
+                                        activeStyle == AppVisualStyle.LIQUID_GLASS && liquidState != null ->
+                                            Modifier.layerBackdrop(liquidState)
+                                        else -> Modifier
+                                    },
+                                ),
+                    )
+                } else {
                 when (activeStyle) {
                     AppVisualStyle.NOTHING_OS -> {
                         NothingDotBackdrop(modifier = Modifier.fillMaxSize())
@@ -364,6 +386,7 @@ private fun AuxioInkApp(
                         }
                     }
                     else -> Unit
+                }
                 }
             }
 
